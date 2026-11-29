@@ -1,5 +1,5 @@
-# Комітяться лише src/, tests/, README.md, CLAUDE.md, AGENTS.md, план.
-# Решта — локальна (методологія, розділ Git-ігнорує).
+# Only src/, tests/, README.md, CLAUDE.md, AGENTS.md and the plan are committed.
+# The rest stays local (methodology, the section on what Git ignores).
 
 docs/
 plans/
@@ -18,10 +18,10 @@ pcsx_rearmed/
 # A PCSX save state holds a whole copy of the BIOS and the memory of the game: it stays off the public repository.
 *.sav
 
-# Логи EKA2L1, якщо його випадково запустили з кореня проєкту
+# EKA2L1 logs, if it was started by accident from the project root
 EKA2L1*.log
 
-# Артефакти складання
+# Build artifacts
 *.o
 *.obj
 *.lib
@@ -36,7 +36,7 @@ epoc32/
 # runtime cache: last-seen daemon IP
 tools-patches/.daemon_ip
 
-# Тимчасовий файл deploy.cmd (шлях останнього каталогу прогону)
+# Temporary file of deploy.cmd (path of the last run directory)
 .rundir.tmp
 src/symbian/slidekeys/group/ABLD.BAT
 tools-patches/ps1ren/group/ABLD.BAT

@@ -1,48 +1,48 @@
-### Зупинка продовження: локальний PowerShell, 2026-10-05 15:56
+### Stop of continuation: local PowerShell, 2026-10-05 15:56
 
-Прийнято 48 прогонів у 16 трійках для восьми ігор на C5/N95-stock.
-Нових виміряних рядків після цього немає. N95 лишається stock; cpu50
-не застосовано. Оригінальні файли після поточного тестування ще НЕ
-повернено; попередні аудити відновлення стосуються попередньої фази.
-Тимчасову авторизацію KOMPUTER у Bluetooth C5 також ще не повернено.
+48 runs in 16 triples for eight games on C5/N95-stock were accepted.
+There are no new measured rows after this. The N95 remains stock; cpu50
+was not applied. The original files have NOT YET been returned after the
+current testing; the earlier restoration audits concern the previous phase.
+The temporary KOMPUTER authorisation in the C5 Bluetooth has also not yet been returned.
 
-Зупинка за правилом трьох спроб усунення збою стенду: локальний запуск
-pwsh без профілю, Windows PowerShell без профілю (звичайна/encoded проста
-команда Write-Output 123) і окремий дочірній Windows PowerShell із
-PSModulePath лише на наявний каталог Windows не дали stdout/stderr.
-Остання перевірка обмежена 15 с: ETIMEDOUT, SIGTERM; точний маркер
-shell-startup-check.json. cmd, Node та читання D: працюють. Причину
-затримки PowerShell не встановлено; вона не доводить відключення C5.
-Нові підключення до телефонів не виконувались після діагностики.
+A stop under the rule of three attempts to eliminate a bench failure: local launch
+pwsh without profile, Windows PowerShell without profile (plain/encoded simple
+command Write-Output 123) and a separate child Windows PowerShell with
+PSModulePath pointing only to the existing Windows directory produced no stdout/stderr.
+The last check was limited to 15 s: ETIMEDOUT, SIGTERM; exact marker
+shell-startup-check.json. cmd, Node and reading D: work. The cause
+of the PowerShell delay is not established; it does not prove that the C5 is disconnected.
+New connections to the phones were not made after the diagnostics.
 
-C5 Trek nav2/proc49 зберегла frame14000, ранній FB verification/proc50
-показав корабель/HUD та навчання R2. Nav3/proc51 зберегла frame23000
-rc=0 size1835418; GET повний, shutdown frames3001 ms74490, exit0.
-Клієнт сценарію перевищив 330 с; локального повного scenario.log немає.
-Цей стан НЕ прийнятий у manifest без раннього FB/SHOT після завантаження.
-Після відновлення ПК перевірити живі процеси C5 перед запуском proc52.
+The C5 Trek nav2/proc49 saved frame14000; the early FB verification/proc50
+showed the ship/HUD and the R2 training. Nav3/proc51 saved frame23000
+rc=0 size 1835418; GET complete, shutdown frames 3001 ms 74490, exit0.
+The scenario client exceeded 330 s; there is no local complete scenario.log.
+This state is NOT accepted into the manifest without an early FB/SHOT after loading.
+After the PC is restored, check the live C5 processes before launching proc52.
 
-N95 Colin nav6/proc65 зберегла frame42500, nav7/proc66 — frame52000
-rc=0 size1173050. Обидва SHOT nav7 показують карту/підготовку до етапу,
-а не gameplay; стан не прийнятий. Наступна навігація — спроба8/10,
-proc67: перейти з Information на вкладку Race, потім почати етап.
-Trek3/10, Colin7/10; інші лічильники попереднього розділу незмінні.
+The N95 Colin nav6/proc65 saved frame42500, nav7/proc66 — frame52000
+rc=0 size 1173050. Both nav7 SHOTs show the map/preparation for the stage,
+not gameplay; the state is not accepted. The next navigation is attempt 8/10,
+proc67: switch from Information to the Race tab, then start the stage.
+Trek 3/10, Colin 7/10; other counters of the previous section are unchanged.
 
-Наступна робота після відновлення локального PowerShell: INFO/PS обох
-телефонів, перевірка Trek23000 та Colin навігація8; завершити stock,
-лише тоді cpu50. Перед остаточним завершенням повернути файли і звірити
-SHA256 зворотним читанням, повернути C5 KOMPUTER до неавторизованого
-стану останньою дією, N95 після cpu50 не повертати до stock.
+Next work after restoring the local PowerShell: INFO/PS of both
+phones, check of Trek 23000 and Colin navigation 8; complete stock,
+only then cpu50. Before final completion, return the files and verify
+by SHA256 read-back, return the C5 KOMPUTER to the unauthorised
+state as the last action; do not return the N95 to stock after cpu50.
 
 
-Додаткова діагностика: два локальні читання зрештою завершилися
-із затримкою приблизно 5–6 хвилин (15:51→15:56 та 15:52→15:58).
-Це затримка запуску, а не доведена остаточна відмова PowerShell.
-Свіжа проста команда о15:58 знову не дала відповіді за 10 с;
-нормальний запуск у межах клієнтських таймаутів не відновлено.
+Additional diagnostics: two local reads eventually completed
+with a delay of about 5–6 minutes (15:51→15:56 and 15:52→15:58).
+This is a launch delay, not a proven final failure of PowerShell.
+A fresh simple command at 15:58 again gave no answer within 10 s;
+normal launch within the client timeouts has not been restored.
 
-Окремий C5 Cast proc38 відхилено через Bluetooth-діалог:
-DSA covered=0 rgn=5, тому його FPS не прийнято. Повторна трійка
-proc41–43 після тимчасової авторизації KOMPUTER має повну область DSA
-і включена в 48 прогонів. Відхилені журнали збережено окремо.
+The separate C5 Cast proc38 was rejected because of a Bluetooth dialog:
+DSA covered=0 rgn=5, therefore its FPS was not accepted. The repeated triple
+proc41–43, after the temporary KOMPUTER authorisation, has the full DSA area
+and is included in the 48 runs. The rejected journals are kept separately.
 

@@ -1,1 +1,1 @@
-See [CLAUDE.md](./CLAUDE.md) — головні правила проекту (стек, обмеження, конвенції, ролі, протоколи). Цей файл існує для AI-агентів, що шукають `AGENTS.md`; зміст ідентичний, підтримувати їх синхронно.
+See [CLAUDE.md](./CLAUDE.md) — the main project rules (stack, constraints, conventions, roles, protocols). This file exists for AI agents that look for `AGENTS.md`; its content is identical, so keep the two in sync.

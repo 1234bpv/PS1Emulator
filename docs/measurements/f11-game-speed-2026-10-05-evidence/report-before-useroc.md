@@ -1,60 +1,60 @@
-# F11: швидкість ігор alpha 1.3, 2026-10-05
+# F11: game speed of alpha 1.3, 2026-10-05
 
-Стан на 2026-10-05 22:21: 72 дійсні штатні прогони. N95 знову недоступний; файли обох апаратів повернуто. Завдання не завершено.
+Status at 2026-10-05 22:21: 72 valid stock runs. The N95 is again unavailable; the files of both phones are restored. The task is not completed.
 
-## Остання перевірка N95, 2026-10-05 22:20
+## Last N95 check, 2026-10-05 22:20
 
-**Початкові файли обох апаратів повернуто: C5 14/14, N95 18/18; SHA-256 збігаються.** [Зворотне читання N95](f11-game-speed-2026-10-05-evidence/n95-final2-restoration-verification.json) завершено о22:15:36, тимчасові input_prev та interp відсутні за STAT. Нижче збережено історичні повідомлення про попереднє неповернення; вони більше не описують стан файлів.
+**Original files of both phones restored: C5 14/14, N95 18/18; SHA-256 match.** [Read-back of the N95](f11-game-speed-2026-10-05-evidence/n95-final2-restoration-verification.json) completed at 22:15:36; the temporary input_prev and interp are absent per STAT. Below, the historical messages about the earlier non-restoration are kept; they no longer describe the state of the files.
 
-За новим дорученням користувача знову перевірено доступ. INFO .22 спершу не відповів, але scan знайшов N95 о22:13:50 з tick178401/startTick64815. Новий uptime свідчить про черговий перезапуск; виконавець його не робив. Read-only stock-регістри: PLL00056400, MPU2, CORE04360644; DSP000023C3. Усі початкові файли повернуто до наступних дій із тактуванням.
+Under the user's new instruction, access was checked again. INFO .22 did not answer at first, but the scan found the N95 at 22:13:50 with tick178401/startTick64815. The new uptime indicates another restart; the executor did not perform it. Read-only stock registers: PLL00056400, MPU2, CORE04360644; DSP000023C3. All original files were restored before any further actions on the clock configuration.
 
-Повна перевірка виявила, що попередній CORE04360846 компенсував L3, але DSS1 був +12,5%, SSI і VLYNQ +50%; DSP /3 при фактичному CORE990720 також давав330240 замість220160 кГц. Ці попередні cpu50 спроби не відповідали новій вимозі користувача. Жодна не мала дійсного виміряного результату.
+The full check showed that the previous CORE04360846 compensated L3, but DSS1 was +12.5%, SSI and VLYNQ +50%; DSP /3 at the actual CORE990720 also gave 330240 instead of 220160 kHz. These earlier cpu50 attempts did not meet the user's new requirement. None had a valid measured result.
 
-Користувач обрав: не перевищувати штатні частоти інших блоків; нижчі допустимі. Через ocgui, з покроковими SHOT, підготовлено MANUAL, m129, MPU/2, L3/6, L4/2, DSS1/12, DSS2=0, VLYNQ/18, SSI/6, USB=2, DSP/6, KEEP ON EXIT=ТАК. DSP застосовано окремо до зміни ЦП, потім APPLY/CONFIRM. ocgui штатно закрито з KEEP: його ShutdownL скасовує таймер DSP і зберігає частоти. L3 лише4→6; boot.dat не записували.
+The user chose: do not exceed the stock frequencies of the other blocks; lower ones are acceptable. Via ocgui, with step-by-step SHOTs, MANUAL, m129, MPU/2, L3/6, L4/2, DSS1/12, DSS2=0, VLYNQ/18, SSI/6, USB=2, DSP/6, KEEP ON EXIT=ТАК (YES) were prepared. DSP was applied separately before the CPU change, then APPLY/CONFIRM. ocgui was closed normally with KEEP: its ShutdownL cancels the DSP timer and keeps the frequencies. L3 only 4→6; boot.dat was not written.
 
-Підтверджені регістри — [CORE/PLL/MPU](f11-game-speed-2026-10-05-evidence/N95-retry3-switch-clock.log) і [окремий DSP після виходу з ocgui](f11-game-speed-2026-10-05-evidence/N95-retry3-dsp6.log): PLL00081400, MPU00000002, CORE04690C46, DSP000023C6. Історичний рядок `firmware math` у DSP-пробі використовує stock CORE660480, а фактичні частоти нижче розраховані з реального CORE990720.
+Confirmed registers: [CORE/PLL/MPU](f11-game-speed-2026-10-05-evidence/N95-retry3-switch-clock.log) and [separate DSP after exiting ocgui](f11-game-speed-2026-10-05-evidence/N95-retry3-dsp6.log): PLL00081400, MPU00000002, CORE04690C46, DSP000023C6. The historical line `firmware math` in the DSP probe uses the stock CORE660480, while the actual frequencies below are calculated from the real CORE990720.
 
-| Блок | Штатно, МГц | Після зміни, МГц | Дільник |
+| Block | Stock, MHz | After change, MHz | Divider |
 |---|---:|---:|---:|
-| ЦП |330,24|495,36|2|
-| L3/SDRAM |165,12|165,12|6|
-| L4 |82,56|82,56|2 від L3|
-| DSS1 |110,08|82,56|12|
-| DSP |220,16|165,12|6|
-| SSI |220,16|165,12|6|
-| VLYNQ |55,04|55,04|18|
-| USB interface |82,56|82,56|2 від L3|
-| IVA1 domain |220,16|330,24|3, не компенсований|
+| CPU |330.24|495.36|2|
+| L3/SDRAM |165.12|165.12|6|
+| L4 |82.56|82.56|2 from L3|
+| DSS1 |110.08|82.56|12|
+| DSP |220.16|165.12|6|
+| SSI |220.16|165.12|6|
+| VLYNQ |55.04|55.04|18|
+| USB interface |82.56|82.56|2 from L3|
+| IVA1 domain |220.16|330.24|3, not compensated|
 
-**Умову для всіх інших блоків повністю не виконано:** DSP-регістр містить окремий IVA[12:8]=3; встановлений ocgui не має керування цим полем. IVA1 є окремим ARM7-блоком, його джерело CORE, а подальший MPU-дільник2 також зберігає пропорційне перевищення. USB interface походить від L3, функціональний USB — від окремого48MHz джерела. Це підтверджує [первинний код дерева тактування OMAP2420, TI/Nokia](https://android.googlesource.com/kernel/common/+/320f5ea0cedc08ef65d67e056bcb9d181386ef2c/arch/arm/mach-omap2/clock2420_data.c). Повного аудиту всіх інших периферійних доменів не отримано. [Машинний опис](f11-game-speed-2026-10-05-evidence/retry3-configuration-audit.json) явно має allNonCpuClocksVerifiedStockOrLower=false. Гру не запускали.
+**The condition for all other blocks is not fully met:** the DSP register contains a separate IVA[12:8]=3; the installed ocgui has no control over this field. IVA1 is a separate ARM7 block, its source is CORE, and the subsequent MPU divider 2 also preserves the proportional excess. USB interface comes from L3; the functional USB comes from a separate 48 MHz source. This is confirmed by [primary clock-tree code of the OMAP2420, TI/Nokia](https://android.googlesource.com/kernel/common/+/320f5ea0cedc08ef65d67e056bcb9d181386ef2c/arch/arm/mach-omap2/clock2420_data.c). A full audit of all other peripheral domains was not obtained. [Machine description](f11-game-speed-2026-10-05-evidence/retry3-configuration-audit.json) explicitly has allNonCpuClocksVerifiedStockOrLower=false. The game was not run.
 
-Після зміни телефон утратив доступ ще під час підготовки, без запуску емулятора:
+After the change the phone lost access already during preparation, without launching the emulator:
 
-1. GET EXE 22:18:58–22:19:43: timeout=true, межа45с, лише38608 із1431280 байтів; фінальний EXE не звірений, частковий файл не є доказом.
-2. GET boot.dat 22:19:43–22:19:45: `daemon not responding at 192.168.3.22`, exitCode1; фінальний boot.dat не отримано.
+1. GET EXE 22:18:58–22:19:43: timeout=true, limit 45 s, only 38608 of 1431280 bytes; the final EXE is not verified, a partial file is not evidence.
+2. GET boot.dat 22:19:43–22:19:45: `daemon not responding at 192.168.3.22`, exitCode1; the final boot.dat was not received.
 3. Scan 22:20:03–22:20:19: `no daemon found on the LAN - is it running and on WiFi?`, exitCode1.
 
-Після трьох невдач звернення зупинено. Причина не встановлена; тепер збій зафіксовано без запуску гри, тому приписувати його Castlevania не можна. Поточні регістри після втрати доступу невідомі. Дані залишаються72 штатні прогони, cpu50=0. Нові параметри не підміняють попередню конфігурацію у звіті. Код емулятора не змінювали, REBOOT і зменшення L3 не виконували. Наступні дії потребують відновлення доступу та способу перевірити/компенсувати IVA через дозволений UI.
+After three failures the access attempts were stopped. The cause is not established; the failure is now recorded without launching the game, so it cannot be attributed to Castlevania. The current registers after the loss of access are unknown. The data remain 72 stock runs, cpu50=0. The new parameters do not replace the previous configuration in the report. The emulator code was not changed; REBOOT and reduction of L3 were not performed. Further actions require restoring access and a way to check or compensate IVA through the permitted UI.
 
-Повторний аудит доказів:72 прогонів,12 станів,24 штатних перевірки регістрів,32 відновлені файли з повторним локальним SHA-256 і38 посилань на наявні знімки. [Аудит виконання за вимогами](f11-game-speed-2026-10-05-evidence/completion-audit-current.json) має complete=false: новий режим для всіх периферійних блоків не підтверджений, cpu50-серії відсутні, поточні регістри після втрати зв'язку не прочитані.
+Repeated audit of the evidence: 72 runs, 12 states, 24 stock register checks, 32 restored files with a repeated local SHA-256 and 38 references to existing snapshots. [Audit of execution against the requirements](f11-game-speed-2026-10-05-evidence/completion-audit-current.json) has complete=false: the new mode for all peripheral blocks is not confirmed, cpu50 series are absent, and the current registers were not read after the connection was lost.
 
-Аудит первинного дерева тактування окремо показує, що GFX отримує частоту від L3, а камера має інтерфейс від L4 та функціональне джерело96MHz. За умови незмінних їхніх селекторів компенсація L3/L4 не прискорює ці блоки; це висновок із дерева, а не нове читання їхніх регістрів на N95. IVA залежить від CORE й залишається непідтвердженим щодо вимоги користувача. Список статичних батьків і SHA-256 первинного коду включено в аудит; апаратних команд під час цього аудиту не виконували.
+The audit of the primary clock tree separately shows that GFX receives its frequency from L3, and the camera has an interface from L4 and a functional source of 96 MHz. Provided their selectors are unchanged, the L3/L4 compensation does not speed up these blocks; this is a conclusion from the tree, not a new reading of their registers on the N95. IVA depends on CORE and remains unconfirmed with respect to the user's requirement. The list of static parents and the SHA-256 of the primary code are included in the audit; no hardware commands were run during this audit.
 
-## Умови
+## Conditions
 
-Дата: 2026-10-05, Europe/Helsinki. Гілка measure/game-speed, без push.
-Емулятор alpha 1.3, EXE 1 431 280 байтів, SHA-256
+Date: 2026-10-05, Europe/Helsinki. Branch measure/game-speed, no push.
+Emulator alpha 1.3, EXE 1 431 280 bytes, SHA-256
 `4CE2F9720F00FA69A8E2C262B2CFED6393E9B4197AC6B8B80E6FF3E6F0099EE4`.
-EXE обох телефонів звірені повним GET. На C5 за дорученням користувача
-замінено старий EXE готовим релізом і відповідним C:\sys\hash\ps1stage1.exe
-(SHA-1 962048C437A7D6770CE095C695EFC8A0829882C6). Код емулятора не змінювали й не перезбирали.
+The EXEs of both phones were verified with a full GET. On the C5, per the user's instruction,
+the old EXE was replaced with the ready release and the matching C:\sys\hash\ps1stage1.exe
+(SHA-1 962048C437A7D6770CE095C695EFC8A0829882C6). The emulator code was not changed or rebuilt.
 
-C5: Bluetooth A8448113EA78, COM12, прямий RFCOMM до SDP-служби
-PS1 deploy daemon, канал 13. N95: WiFi 192.168.3.22:2323.
-На картках однакові дванадцять образів; назви й розміри — games.json.
-C5 штатний. N95-stock: m=86, ядро 330240 кГц, шина 165120 кГц,
-L3=4, CM_CLKSEL1_CORE=04360644. Повні read-only ocprobe-журнали
-до й після кожної завершеної трійки закінчуються == end ==.
+C5: Bluetooth A8448113EA78, COM12, direct RFCOMM to the SDP service
+PS1 deploy daemon, channel 13. N95: WiFi 192.168.3.22:2323.
+Both memory cards carry the same twelve disc images; names and sizes are in games.json.
+The C5 is at stock settings. N95-stock: m=86, core 330240 kHz, bus 165120 kHz,
+L3=4, CM_CLKSEL1_CORE=04360644. Full read-only ocprobe journals
+before and after each completed triple end with == end ==.
 - [N95-cpu50-cast-clock-before.log](f11-game-speed-2026-10-05-evidence/N95-cpu50-cast-clock-before.log)
 - [N95-stock-cast-clock-after.log](f11-game-speed-2026-10-05-evidence/N95-stock-cast-clock-after.log)
 - [N95-stock-cast-clock-before.log](f11-game-speed-2026-10-05-evidence/N95-stock-cast-clock-before.log)
@@ -79,17 +79,17 @@ L3=4, CM_CLKSEL1_CORE=04360644. Повні read-only ocprobe-журнали
 - [N95-stock-wing-clock-before.log](f11-game-speed-2026-10-05-evidence/N95-stock-wing-clock-before.log)
 - [N95-stock-wipeout-clock-after.log](f11-game-speed-2026-10-05-evidence/N95-stock-wipeout-clock-after.log)
 - [N95-stock-wipeout-clock-before.log](f11-game-speed-2026-10-05-evidence/N95-stock-wipeout-clock-before.log)
-- [GT stock, регістри перед серією](f11-game-speed-2026-10-05-evidence/resume-n95-clock-before.log) — початкова назва журналу; прочитано 00:58 перед GT r1 о01:04.
+- [GT stock, registers before the series](f11-game-speed-2026-10-05-evidence/resume-n95-clock-before.log) — original journal name; read at 00:58 before GT r1 at 01:04.
 
-N95-cpu50 застосовано й підтверджено перед першою спробою; дійсних cpu50-прогонів немає.
-N95-cpu50: m=129, MPU=495360 кГц, CORE=990720 кГц, BUS=165120 кГц, L3=6, CM_CLKSEL1_CORE=04360846. Перехід зроблено через ocgui після всіх N95-stock; KEEP увімкнений.
-[Регістри після перемикання](f11-game-speed-2026-10-05-evidence/N95-cpu50-switch-clock.log).
-Виконавець не перезавантажував телефони. Пізніші ручні увімкнення N95 і зміни uptime описані в останніх перевірках. boot.dat не записували; його фінальне порівняння після втрати доступу недоступне. У встановленому ocgui 2.3.0 немає окремого рядка BUS GUARD; жодного захисту не перемикали. Зміна L3 лише 4 → 6, шина до й після переходу 165120 кГц; зворотний перехід не робили.
-Множник береться з фактичного CM_CLKSEL1_PLL[21:12], дільники — з CORE і MPU. Довідковий рядок stock у ocprobe описує початкові частоти й не є доказом поточного тактування; фактичні регістри наведені нижче нього. HAL ECPUSpeed також не використовували як частоту ядра.
+N95-cpu50 was applied and confirmed before the first attempt; there are no valid cpu50 runs.
+N95-cpu50: m=129, MPU=495360 kHz, CORE=990720 kHz, BUS=165120 kHz, L3=6, CM_CLKSEL1_CORE=04360846. The switch was made via ocgui after all N95-stock runs; KEEP enabled.
+[Registers after the switch](f11-game-speed-2026-10-05-evidence/N95-cpu50-switch-clock.log).
+The executor did not reboot the phones. Later manual N95 switch-ons and uptime changes are described in the latest checks. boot.dat was not written; its final comparison after the loss of access is not available. The installed ocgui 2.3.0 has no separate BUS GUARD line; no protection was toggled. The L3 change is only 4 → 6, the bus before and after the switch is 165120 kHz; no reverse switch was made.
+The multiplier is taken from the actual CM_CLKSEL1_PLL[21:12], the dividers from CORE and MPU. The reference stock line in ocprobe describes the initial frequencies and is not evidence of the current clock configuration; the actual registers are given below it. HAL ECPUSpeed was also not used as the core frequency.
 
-Sound=ON, volume=0, профілі вимкнено. STAR x2 після WAITFG за UID
-e0001002 дає vol step=0 перед clocks start; це перевіряється в кожному прогоні.
-Єдина змінна в шаблоні налаштувань — шлях до потрібного образу:
+Sound=ON, volume=0, profiles disabled. STAR x2 after WAITFG by UID
+e0001002 gives vol step=0 before clocks start; this is checked in every run.
+The only variable in the settings template is the path to the required image:
 
 ```ini
 game=E:\PS1\games\Castlevania - Symphony of the Night (USA.pbp
@@ -135,21 +135,21 @@ btn12=50 -1 0
 btn13=56 -1 0
 ```
 
-## Метод і сцени
+## Method and scenes
 
-Рівно 1200 фактичних кадрів PS1 після LoadState; початкові VBlank не включені.
-Регіон із reset у JSONL: NTSC → 60, PAL → 50 кадрів за секунду.
-Швидкість = 1200 / (gui_ms / 1000) / частоту регіону × 100%.
-Час береться з gui: frames=1200 ms=…, а не з тривалості сценарію.
-Окремий emuMs реліз без PS1_BENCH не журналює: н/д.
+Exactly 1200 actual PS1 frames after LoadState; the initial VBlanks are not included.
+Region from the reset in the JSONL: NTSC → 60, PAL → 50 frames per second.
+Speed = 1200 / (gui_ms / 1000) / region frequency × 100%.
+Time is taken from gui: frames=1200 ms=…, not from the scenario duration.
+The separate emuMs: the release without PS1_BENCH does not log it: n/a.
 
-Показані FPS = сума пʼяти лічильників dsa rows / 240 / (gui_ms / 1000).
-Перевірений шлях: active1 gl0 pixB4 covered1 fbOk1 rowCopy0 scr320×240 fxaa0.
-Це частота блітів емулятора, включно з повторними оновленнями; унікальність
-кожного зображення не доведена. screen presented рахує кадри PS1 й не використовується як видимий FPS.
-Серія не робить SHOT, діагностичних дампів чи збережень у вимірюваному інтервалі.
+Shown FPS = sum of five dsa rows counters / 240 / (gui_ms / 1000).
+Verified path: active1 gl0 pixB4 covered1 fbOk1 rowCopy0 scr320×240 fxaa0.
+This is the emulator's blit rate, including repeated updates; the uniqueness
+of each image is not proven. screen presented counts PS1 frames and is not used as the visible FPS.
+The series makes no SHOT, diagnostic dumps or saves within the measured interval.
 
-| Гра | Стан / логічний loadframe | SHA-256 | Доказ сцени |
+| Game | State / logical loadframe | SHA-256 | Scene evidence |
 |---|---|---|---|
 | gt | gt-race.sav / 7700 | 8AA4F9A1ED7C5C280204126C22FE9BC3BDE33263F1828DE56BE893EA37162D13 | resume-c5-gt-late.png; resume-n95-gt-late.png |
 | crash | crash-start.sav / 4700 | 5FC5B6D32744A239016EDC7DDF65105923AC9222ED50C8356C457641AA17FCC6 | C5-crash-verify.png; N95-stock-crash-verify.png |
@@ -162,34 +162,34 @@ btn13=56 -1 0
 | trek | trek-flight.sav / 23000 | 68CF57B4983C7C6FE7C40FAD931D8D76703A624690D5D494D7CF4A7DCE0544F9 | C5-clean-continue3-trek-verify.png; C5-continue3-trek-verify-early.png; C5-clean-continue3-trek-verify.png; N95-stock-continue3-trek-verify-early.png; N95-clean-continue3-trek-verify.png |
 | colin | colin-start.sav / 67000 | 8CDD564384D0AD17739A5512B1EA8C77F8EB5E6E848C26852AEC8AD872573D4B | N95-clean-continue3-colin-verify.png; N95-stock-continue3-colin-verify-early.png; N95-colin-nav9-04.png; Finland stage 1, player car on track, HUD timer 00:11:37; C5-continue4-colin-verify-early.png; C5-clean-continue4-colin-verify.png |
 | warzone | warzone-start.sav / 45000 | 01A9000F16513001BD9A1F291B9E02B57D196ACEE2EEFF2BB53A99F7B660CDE7 | C5-clean-continue3-warzone-verify.png; C5-continue3-warzone-verify-early.png; C5-warzone-nav5-03.png; Normal campaign first mission, vehicles, terrain, resource 1500 and player cursor; N95-stock-continue4-warzone-verify-early.png; N95-clean-continue4-warzone-verify.png |
-| wing | wing-flight.sav / 56000 | 27728255081328CC19DB60D93031A1037632FE96CF7B58CCB9197B0B5B2312A7 | C5-clean-retry4-wing-verify.png; C5-continue4-wing-verify-early.png; C5-wing-nav6-04.png; Player cockpit after takeoff, speed420, radar, weapon HUD; C5-continue4-wing-verify-early.png; N95-stock-continue4-wing-verify-early.png; C5-clean-retry4-wing-verify.png; N95-clean-continue4-wing-verify.png |
+| wing | wing-flight.sav / 56000 | 27728255081328CC19DB60D93031A1037632FE96CF7B58CCB9197B0B5B2312A7 | C5-clean-retry4-wing-verify.png; C5-continue4-wing-verify-early.png; C5-wing-nav6-04.png; Player cockpit after takeoff, speed 420, radar, weapon HUD; C5-continue4-wing-verify-early.png; N95-stock-continue4-wing-verify-early.png; C5-clean-retry4-wing-verify.png; N95-clean-continue4-wing-verify.png |
 
-Кожний стан прийнято після savestate rc=0 і візуального підтвердження gameplay.
-Для нових сцен зберігається також фактичний framebuffer третього кадру після load.
-Діагностика dumpat після читання малює тестовий візерунок; у Rayman він лишається
-на пізньому SHOT. Тому доказ там — ранній framebuffer і окремий SHOT без dumpat.
-C5 іноді має портретний SHOT 240×320 із обрізаним правим краєм; оригінальні BMP збережено.
+Each state was accepted after savestate rc=0 and visual confirmation of the gameplay.
+For new scenes the actual framebuffer of the third frame after load is also kept.
+The dumpat diagnostic after reading draws a test pattern; in Rayman it remains
+on the late SHOT. Therefore the evidence there is an early framebuffer and a separate SHOT without dumpat.
+The C5 sometimes has a portrait SHOT 240×320 with a cropped right edge; the original BMPs are kept.
 
-## Результати
+## Results
 
-У клітинках — медіана трьох прогонів: показані FPS / швидкість PS1. «—» — завершеної дійсної трійки ще немає.
+The cells contain the median of three runs: shown FPS / PS1 speed. “—” means a completed valid triple does not yet exist.
 
-| Гра | Регіон | Рідні FPS | C5 | N95-stock | N95-cpu50 |
+| Game | Region | Native FPS | C5 | N95-stock | N95-cpu50 |
 |---|---|---|---|---|---|
-| Castlevania - Symphony of the Night (USA.pbp | NTSC | не встановлено | 34.087 / 56.812% | 18.715 / 31.191% | — |
-| Colin McRae Rally 2.0 (USA) (En,Fr,Es).pbp | NTSC | не встановлено | 9.514 / 31.980% | 5.478 / 18.413% | — |
-| Colony Wars (USA) (Disc 1).pbp | NTSC | 30, висновок¹ | 19.526 / 64.979% | 10.376 / 34.528% | — |
+| Castlevania - Symphony of the Night (USA.pbp | NTSC | not established | 34.087 / 56.812% | 18.715 / 31.191% | — |
+| Colin McRae Rally 2.0 (USA) (En,Fr,Es).pbp | NTSC | not established | 9.514 / 31.980% | 5.478 / 18.413% | — |
+| Colony Wars (USA) (Disc 1).pbp | NTSC | 30, inferred¹ | 19.526 / 64.979% | 10.376 / 34.528% | — |
 | Crash Bandicoot (USA).pbp | NTSC | 30 | 15.872 / 52.818% | 7.889 / 26.254% | — |
 | gt.pbp | NTSC | 30 | 17.504 / 58.250% | 9.212 / 30.655% | — |
-| Need for Speed - Porsche Unleashed (USA).pbp | NTSC | не встановлено | 13.768 / 46.670% | 7.691 / 26.071% | — |
-| Rayman (USA).pbp | NTSC | не встановлено | 39.600 / 66.000% | 23.681 / 39.469% | — |
-| RC Helicopter (USA).pbp | NTSC | не встановлено | 31.886 / 53.143% | 17.591 / 29.318% | — |
-| Star Trek - Invasion (USA).pbp | NTSC | не встановлено | 25.399 / 84.663% | 12.573 / 41.909% | — |
-| Warzone 2100 (USA).pbp | NTSC | не встановлено | 16.467 / 82.335% | 7.416 / 37.078% | — |
-| Wing Commander III - Heart of the Tiger (USA) (Disc 1).pbp | NTSC | не встановлено | 24.018 / 100.075% | 10.595 / 44.144% | — |
+| Need for Speed - Porsche Unleashed (USA).pbp | NTSC | not established | 13.768 / 46.670% | 7.691 / 26.071% | — |
+| Rayman (USA).pbp | NTSC | not established | 39.600 / 66.000% | 23.681 / 39.469% | — |
+| RC Helicopter (USA).pbp | NTSC | not established | 31.886 / 53.143% | 17.591 / 29.318% | — |
+| Star Trek - Invasion (USA).pbp | NTSC | not established | 25.399 / 84.663% | 12.573 / 41.909% | — |
+| Warzone 2100 (USA).pbp | NTSC | not established | 16.467 / 82.335% | 7.416 / 37.078% | — |
+| Wing Commander III - Heart of the Tiger (USA) (Disc 1).pbp | NTSC | not established | 24.018 / 100.075% | 10.595 / 44.144% | — |
 | WipEout (USA).pbp | NTSC | 30 | 20.555 / 68.517% | 10.546 / 35.152% | — |
 
-| Серія | gui_ms, повтори 1/2/3 | Показані FPS min–max | Швидкість PS1 min–max |
+| Series | gui_ms, repeats 1/2/3 | Shown FPS min–max | PS1 speed min–max |
 |---|---|---|---|
 | C5-cast (3/3) | 34565/35309/35204 | 33.986–34.717 | 56.643–57.862% |
 | C5-colin (3/3) | 62539/62438/62618 | 9.502–9.529 | 31.940–32.032% |
@@ -216,90 +216,90 @@ C5 іноді має портретний SHOT 240×320 із обрізаним 
 | N95-stock-wing (3/3) | 45244/45306/45566 | 10.534–10.609 | 43.892–44.205% |
 | N95-stock-wipeout (3/3) | 56751/57893/56895 | 10.364–10.573 | 34.546–35.242% |
 
-Різниці в межах розкиду не трактуються як виграш. Повна швидкість означає 100% PS1.
+Differences within the spread are not interpreted as a gain. Full speed means 100% PS1.
 
-Рідні FPS: GT 30 — задано в дорученні; Crash 30 — [інтервʼю Andy Gavin](https://arstechnica.com/video/watch/war-stories-how-crash-bandicoot-hacked-the-playstation-to-run/);
-WipEout 30 — [опис оригінального коду автором його перенесення](https://phoboslab.org/log/2023/08/rewriting-wipeout).
-¹ Colony Wars 30 — висновок із опису успадкованого рушія попередніх ігор, зафіксованого
-на двох відеокадрах (30 NTSC / 25 PAL), у [Julian Gold, postmortem Red Sun, Game Developer серпень 2000, с.54–55](https://media.gdcvault.com/GD_Mag_Archives/GDM_August_2000.pdf).
-Це не прямий замір оригінального диска. Пошуки інших ігор не дали чисельного первинного
-джерела; VBlank 60 і FPS пізніших портів не підмінюють рідну частоту PS1. Нотатки — native-fps-sources.txt.
+Native FPS: GT 30 — stated in the assignment; Crash 30 — [interview with Andy Gavin](https://arstechnica.com/video/watch/war-stories-how-crash-bandicoot-hacked-the-playstation-to-run/);
+WipEout 30 — [description of the original code by its port's author](https://phoboslab.org/log/2023/08/rewriting-wipeout).
+¹ Colony Wars 30 — an inference from the description of the inherited engine of earlier games, recorded
+on two video frames (30 NTSC / 25 PAL), in [Julian Gold, postmortem Red Sun, Game Developer, August 2000, pp. 54–55](https://media.gdcvault.com/GD_Mag_Archives/GDM_August_2000.pdf).
+This is not a direct measurement of the original disc. The searches for other games did not yield a numerical primary
+source; VBlank 60 and the FPS of later ports do not replace the native PS1 frequency. Notes: native-fps-sources.txt.
 
-## Стенд, відхилені результати й залишок
+## Bench, rejected results and remainder
 
-### Повторне відновлення і зупинка, 2026-10-05 21:05
+### Repeated restoration and stop, 2026-10-05 21:05
 
-Після повідомлення користувача про увімкнення N95 INFO о20:53:26 відповів на 192.168.3.22: tick1604352, startTick1556547, boot0, IDLE, PS ps1stage1=0. Новий uptime підтвердив перезапуск після попередньої сесії. Виконавець перезапуск не робив. [Отриманий журнал перерваного першого прогону](f11-game-speed-2026-10-05-evidence/N95-return-failed-cast.jsonl) закінчується loadstate17500 rc0 та clocks start, без shutdown, pass і exit: прогін недійсний. Перші артефакти з префіксом N95-cpu50-cast збережені в interrupted-cpu50-2026-10-05-2027/. Історичні посилання першого інциденту з такими іменами слід читати в цьому підкаталозі.
+After the user's report that the N95 had been switched on, INFO at 20:53:26 answered at 192.168.3.22: tick1604352, startTick1556547, boot0, IDLE, PS ps1stage1=0. The new uptime confirmed a restart after the previous session. The executor did not perform the restart. [Journal of the interrupted first run obtained](f11-game-speed-2026-10-05-evidence/N95-return-failed-cast.jsonl) ends with loadstate17500 rc0 and clocks start, without shutdown, pass or exit: the run is invalid. The first artifacts with the prefix N95-cpu50-cast are kept in interrupted-cpu50-2026-10-05-2027/. Historical references of the first incident with such names should be read in that subfolder.
 
-[Регістри після повернення](f11-game-speed-2026-10-05-evidence/N95-return-clock.log) штатні: m86, PLL00056400, MPU2, CORE04360644, L3=4. RESTORE STOCK не потрібний. Через ocgui повторно підготовлено m129, MPU/2, L3/6; KEEP ON EXIT = ТАК, APPLY і CONFIRM. Після перезапуску стрілки працювали у звичайній орієнтації; усі неприкладені рухи збережені знімками. [Повна перевірка після перемикання](f11-game-speed-2026-10-05-evidence/N95-return-cpu50-switch-clock.log): m129, PLL00081400, MPU2, CORE04360846, L3=6, ядро495360 кГц, шина165120 кГц. Перед серією probe3 підтвердив ті самі регістри.
+[Registers after return](f11-game-speed-2026-10-05-evidence/N95-return-clock.log) are stock: m86, PLL00056400, MPU2, CORE04360644, L3=4. RESTORE STOCK is not needed. Via ocgui, m129, MPU/2, L3/6 were prepared again; KEEP ON EXIT = ТАК (YES), APPLY and CONFIRM. After the restart the arrow keys worked in the normal orientation; all unintended movements were kept as snapshots. [Full check after the switch](f11-game-speed-2026-10-05-evidence/N95-return-cpu50-switch-clock.log): m129, PLL00081400, MPU2, CORE04360846, L3=6, core 495360 kHz, bus 165120 kHz. Before the series probe3 confirmed the same registers.
 
-Повторний Castlevania r1, proc4, знову втратив зв'язок після WAITFG та початку SLEEP86126. Три перевірки:
+The repeated Castlevania r1, proc4, again lost the connection after WAITFG and the start of SLEEP 86126. Three checks:
 
-1. N95-cpu50-cast-r1-scenario: 21:01:43–21:05:20, сім `link lost while scripting - reconnecting ...`; GET trace завершився `ObjectDisposedException`, `System.Net.Sockets.NetworkStream`; exitCode1, timeout=false, межа220с.
+1. N95-cpu50-cast-r1-scenario: 21:01:43–21:05:20, seven `link lost while scripting - reconnecting ...`; the GET trace ended with `ObjectDisposedException`, `System.Net.Sockets.NetworkStream`; exitCode1, timeout=false, limit 220 s.
 2. N95-return-connect-check2: 21:05:27–21:05:29, `daemon not responding at 192.168.3.22 (explicit -Ip, not scanning; use -Ip scan to search)`; exitCode1.
 3. N95-return-connect-check3-scan: 21:05:29–21:05:45, `no daemon found on the LAN - is it running and on WiFi?`; exitCode1.
 
-Після трьох перевірок звернення зупинено. Повторення на тому самому етапі зафіксоване, але причину не встановлено: транспортні повідомлення самі не доводять аварію живлення чи процесора. Дійсних прогонів залишається72, cpu50=0. Післясерійні регістри, фінальний boot.dat та повернення18 файлів N95 недоступні. C5 не чіпали; його остаточне повернення чинне. Автономні REBOOT, зменшення L3 та запис boot.dat не виконувалися. Цей розділ описує останній стан; нижче збережена історія першої зупинки.
+After three checks the access attempts were stopped. The repetition at the same stage is recorded, but the cause is not established: the transport messages themselves do not prove a power or processor failure. Valid runs remain 72, cpu50=0. The post-series registers, the final boot.dat and the return of 18 N95 files are unavailable. The C5 was not touched; its final return is valid. No autonomous REBOOT, L3 reduction or boot.dat write was performed. This section describes the latest state; the history of the first stop is kept below.
 
 
-### Зупинка N95-cpu50, 2026-10-05 20:27
+### Stop of N95-cpu50, 2026-10-05 20:27
 
-Усі 12 ігор виміряні на C5 і N95-stock: 72 дійсні прогони, 24 трійки. Після успішного переходу в cpu50 перший сценарій Castlevania втратив WiFi-зʼєднання. JSONL, повний trace та післясерійні регістри не отримано; прогін не прийнято. Перевірки:
+All 12 games were measured on the C5 and N95-stock: 72 valid runs, 24 triples. After the successful switch to cpu50 the first Castlevania scenario lost the WiFi connection. The JSONL, the full trace and the post-series registers were not received; the run is not accepted. Checks:
 
-1. N95-cpu50-cast-r1-scenario, 20:22:48–20:26:23: SCRIPT запущено, після WAITFG і SLEEP 86126 клієнт сім разів написав `link lost while scripting - reconnecting ...`; отримання журналу закінчилося `ObjectDisposedException`, `System.Net.Sockets.NetworkStream`, exitCode=1. Клієнт повернувся сам до межі 220 с.
-2. INFO за 192.168.3.22, 20:26:53–20:26:55: `daemon not responding at 192.168.3.22 (explicit -Ip, not scanning; use -Ip scan to search)`, exitCode=1.
-3. `-Ip scan -Device n95 -Info`, 20:27:26–20:27:42: сканування всіх мереж, включно з 192.168.3.0/24, закінчилося `no daemon found on the LAN - is it running and on WiFi?`, exitCode=1.
+1. N95-cpu50-cast-r1-scenario, 20:22:48–20:26:23: SCRIPT started; after WAITFG and SLEEP 86126 the client wrote seven times `link lost while scripting - reconnecting ...`; receiving the journal ended with `ObjectDisposedException`, `System.Net.Sockets.NetworkStream`, exitCode=1. The client returned on its own to the limit of 220 s.
+2. INFO for 192.168.3.22, 20:26:53–20:26:55: `daemon not responding at 192.168.3.22 (explicit -Ip, not scanning; use -Ip scan to search)`, exitCode=1.
+3. `-Ip scan -Device n95 -Info`, 20:27:26–20:27:42: a scan of all networks, including 192.168.3.0/24, ended with `no daemon found on the LAN - is it running and on WiFi?`, exitCode=1.
 
-Після цих трьох перевірок звернення до телефона зупинено за правилом завдання. Причину втрати доступу не встановлено; зависання або перезавантаження телефона не доведені. Точні stdout/stderr і маркери мають префікси трьох перевірок вище; [машинний опис зупинки](f11-game-speed-2026-10-05-evidence/stand-stop.json).
+After these three checks the calls to the phone were stopped under the task rule. The cause of the loss of access is not established; a freeze or reboot of the phone is not proven. The exact stdout/stderr and markers carry the prefixes of the three checks above; [machine description of the stop](f11-game-speed-2026-10-05-evidence/stand-stop.json).
 
-Останні підтверджені регістри — probe102 перед Castlevania: m129, PLL00081400, CORE04360846, MPU00000002. Поточний стан після втрати доступу не перевірено. RESTORE STOCK, REBOOT, повторне перемикання й запис boot.dat не виконувалися. Сцени всіх дванадцяти ігор готові; жодну гру не пропущено через ліміт навігації.
+The last confirmed registers — probe102 before Castlevania: m129, PLL00081400, CORE04360846, MPU00000002. The current state after the loss of access has not been checked. RESTORE STOCK, REBOOT, a repeated switch and a boot.dat write were not performed. The scenes of all twelve games are ready; no game was omitted because of the navigation limit.
 
 
-Три попередні C5 Castlevania зі стану frame15000 виключені: раннє повторне
-завантаження на N95 показало вступ із вежами замку. Артефакти — rejected-cast-intro/.
-Новий стан frame17500 показує Richter із HUD на сходах і використовується для нових серій.
-Nav4 Cast не зберегла потрібний кадр; попередній bench не прийнято як новий стан.
-Окремий C5 Cast proc38 виключено через BT-діалог: covered0/rgn5, показаний FPS не доведено.
-Артефакти — rejected-cast-dsa-overlay/. Прийнята повторна трійка proc41–43 має covered1.
-На час серій парний KOMPUTER у BTUI C5 тимчасово авторизований; початково він неавторизований.
-Після фінального зворотного читання файлів авторизацію KOMPUTER повернуто в початковий стан: lock зник; PAVLO не змінювали. Доказ — c5-bt-authorization-restored.json і c5-bt-final-restored.png.
+The three earlier C5 Castlevania runs from the frame15000 state were excluded: the early repeated
+reload on the N95 showed the intro with the castle towers. Artifacts: rejected-cast-intro/.
+The new frame17500 state shows Richter with the HUD on the stairs and is used for the new series.
+Nav4 Cast did not save the required frame; the earlier bench is not accepted as a new state.
+The separate C5 Cast proc38 was excluded because of a BT dialog: covered0/rgn5, the shown FPS is not proven.
+Artifacts: rejected-cast-dsa-overlay/. The accepted repeated triple proc41–43 has covered1.
+During the series the paired KOMPUTER in the C5 BTUI was temporarily authorised; originally it was unauthorised.
+After the final read-back of the files, the KOMPUTER authorisation was returned to its initial state: the lock disappeared; PAVLO was not changed. Evidence: c5-bt-authorization-restored.json and c5-bt-final-restored.png.
 
-Попередні великі GET C5 через віртуальний COM втрачали блоки по 1008 байтів
-і чекали оголошеного розміру до таймауту. Це не означало відʼєднання телефона:
-INFO відповідав. Прямий native RFCOMM дав повний початковий bench 1713024 байти
-з SHA256 8AA4F9A…62D13 і повний EXE з потрібним SHA256. Локальні PC-скрипти
-збережені; оригінальний deploy_net.ps1 не змінено.
-WAIT зависав після виходу емулятора; відновлено лише демон командою RESTART.
-Далі застосовуються SLEEP і ENDAPP/KILL/PS. WAITFG використовує UID, бо назва PS1 збігалася з демоном.
-О15:43–15:59 запуск локального PowerShell затримувався на 5–6 хвилин; збережено маркери таймаутів.
-О17:44 запуск відновився, INFO C5 і N95 відповіли, сценарій Trek nav3 підтверджено DONE29.
-Ці локальні затримки не вважаються відключенням телефона чи виміряною швидкістю гри.
+Earlier large GETs of the C5 through the virtual COM lost blocks of 1008 bytes
+and waited for the announced size until the timeout. This did not mean that the phone had disconnected:
+INFO still answered. Direct native RFCOMM gave the full initial bench of 1713024 bytes
+with SHA256 8AA4F9A…62D13 and the full EXE with the required SHA256. The local PC scripts
+are kept; the original deploy_net.ps1 was not changed.
+WAIT hung after the emulator exited; only the daemon was restored with the RESTART command.
+Further, SLEEP and ENDAPP/KILL/PS are applied. WAITFG uses the UID because the PS1 name coincided with the daemon's name.
+From 15:43 to 15:59 the launch of the local PowerShell was delayed by 5–6 minutes; timeout markers were kept.
+At 17:44 the launch recovered, INFO of the C5 and N95 answered, the Trek nav3 scenario was confirmed as DONE29.
+These local delays are not considered a disconnection of the phone or a measured game speed.
 
-Пропущені через втрату доступу: N95-cpu50 для всіх дванадцяти ігор. Для завершення потрібне відновлення WiFi/демона, перевірка фактичних регістрів і продовження серій.
-Ліміт навігації — 10 спроб на гру; збої стенду — максимум три послідовні спроби.
+Omitted because of the loss of access: N95-cpu50 for all twelve games. Completion requires restoring the WiFi/daemon, checking the actual registers and continuing the series.
+The navigation limit is 10 attempts per game; bench failures — at most three consecutive attempts.
 
-## Повернення файлів і артефакти
+## File restoration and artifacts
 
-**C5: остаточно повернуто й звірено 14/14 початкових файлів і профілів, SHA-256 ідентичні.** input, input_prev та interp відсутні за STAT. Релізний EXE повторно прочитаний: 1431280 байтів, SHA-256 4CE2F972…99EE4. C:/sys/hash/ps1stage1.exe містить потрібні 20 байтів SHA-1 962048C4…9882C6. Тимчасову авторизацію KOMPUTER скасовано останнім BT-сеансом; SHOT і GET виконані в тому самому зʼєднанні. PAVLO лишився авторизованим.
+**C5: finally restored and verified 14/14 original files and profiles, SHA-256 identical.** input, input_prev and interp are absent per STAT. The release EXE was re-read: 1431280 bytes, SHA-256 4CE2F972…99EE4. C:/sys/hash/ps1stage1.exe contains the required 20 bytes of SHA-1 962048C4…9882C6. The temporary KOMPUTER authorisation was revoked in the last BT session; SHOT and GET were performed in the same connection. PAVLO remained authorised.
 
-[C5, 14 перевірок](f11-game-speed-2026-10-05-evidence/c5-final2-restoration-verification.json), [BT після повернення](f11-game-speed-2026-10-05-evidence/c5-bt-final-restored.png).
+[C5, 14 checks](f11-game-speed-2026-10-05-evidence/c5-final2-restoration-verification.json), [BT after return](f11-game-speed-2026-10-05-evidence/c5-bt-final-restored.png).
 
-**N95: поточні початкові файли ще НЕ повернуто й остаточний стан не перевірено.** Оригінали 18 файлів збережені з SHA-256. Останніми на телефон встановлено тимчасові stock-Castlevania налаштування та cast-gameplay bench; input/interp після навігації також потребують повернення. Попередній аудит відновлення стосувався попередньої фази й не підтверджує теперішнього стану N95.
+**N95: the current original files are still NOT restored and the final state is not verified.** Originals of 18 files are saved with SHA-256. The last things installed on the phone were the temporary stock Castlevania settings and the cast-gameplay bench; input/interp after navigation also need to be restored. The earlier restoration audit concerned the previous phase and does not confirm the current state of the N95.
 
-boot.dat прочитано до переходу: 68 байтів, SHA-256 3522F5C7A85D48D8807EE8E776CCC73999CBA8C70611EF66FA106C7CF1003FF3. Його не записували; фінальний повторний GET недоступний. Останнє підтверджене тактування N95 — cpu50; після втрати доступу його не чіпали.
+boot.dat was read before the switch: 68 bytes, SHA-256 3522F5C7A85D48D8807EE8E776CCC73999CBA8C70611EF66FA106C7CF1003FF3. It was not written; the final repeated GET is unavailable. The last confirmed N95 clock configuration is cpu50; after the loss of access it was not touched.
 
-Сирі журнали, SHOT і стани: plans/runs/2026-10-05_game-speed/. Копія для коміту — [evidence/](f11-game-speed-2026-10-05-evidence/), [машинне зведення](f11-game-speed-2026-10-05-evidence/summary-progress.json), [аудит 72 прогонів](f11-game-speed-2026-10-05-evidence/current-run-audit.json). Архів оновлено й перевірено за SHA-256; код емулятора не змінено.
-## Висновок
+Raw logs, SHOTs and states: plans/runs/2026-10-05_game-speed/. Copy for the commit — [evidence/](f11-game-speed-2026-10-05-evidence/), [machine summary](f11-game-speed-2026-10-05-evidence/summary-progress.json), [audit of 72 runs](f11-game-speed-2026-10-05-evidence/current-run-audit.json). The archive was updated and verified by SHA-256; the emulator code was not changed.
+## Conclusion
 
-Повної швидкості за медіаною досягли: C5-wing (100.075%).
-Внесок розгону ядра ще не виміряно.
-Прийняті стани придатні для повторних замірів і відеозйомки.
+By median, full speed was reached: C5-wing (100.075%).
+The contribution of the core overclocking has not yet been measured.
+The accepted states are suitable for repeated measurements and video recording.
 
-## Окремі прогони
+## Individual runs
 
-У кожному посиланні на JSON збережені точні gui/pass/Loaded CD Image; сирий JSONL має ту саму назву без .result. emuMs для всіх прогонів н/д у цьому релізі. Розміри завантажених образів перевірені проти games.json.
+Each JSON link keeps the exact gui/pass/Loaded CD Image values; the raw JSONL has the same name without .result. emuMs for all runs is n/a in this release. The sizes of the loaded images were checked against games.json.
 
-| Прогін / точні рядки | gui: frames | gui: ms | Показані кадри | error | Loaded bytes |
+| Run / exact lines | gui: frames | gui: ms | Shown frames | error | Loaded bytes |
 |---|---:|---:|---:|---:|---:|
 | [C5-cast-r1](f11-game-speed-2026-10-05-evidence/C5-cast-r1.result.json) | 1200 | 34565 | 1200 | 0 | 398057383 |
 | [C5-cast-r2](f11-game-speed-2026-10-05-evidence/C5-cast-r2.result.json) | 1200 | 35309 | 1200 | 0 | 398057383 |

@@ -1,249 +1,249 @@
-# Портування емулятора PlayStation під Symbian: план дослідження та реалізації
+# Porting the PlayStation emulator to Symbian: research and implementation plan
 
-**Редакція 2.** Статус: проєктна пропозиція, підлягає верифікації на фізичному обладнанні.
-
----
-
-## 0. Пояснення базових понять
-
-Оскільки предметна область поєднує апаратну архітектуру (знайому) з методами емуляції та специфікою платформи Symbian (менш знайомими), доцільно спершу зафіксувати термінологію, яка далі вживається без пояснень.
-
-**Емуляція процесора.** Гра для PlayStation складається з машинних інструкцій процесора MIPS R3000A. Телефон має процесор ARM. Отже, потрібен механізм трансляції одного набору інструкцій в інший. Існують два підходи:
-
-- *Інтерпретація* — програма зчитує чергову інструкцію MIPS, визначає її тип і виконує еквівалентну дію засобами ARM. Це просто, надійно, але повільно: накладні витрати на кожну інструкцію становлять десятки тактів.
-- *Динамічна рекомпіляція* (динарек, JIT-компіляція) — програма аналізує цілий блок інструкцій MIPS, один раз транслює його у власне згенерований машинний код ARM, зберігає результат у пам'яті й далі виконує вже цей нативний код напряму. Швидкість зростає на порядок, але з'являється принципова вимога: **програма мусить під час роботи записувати дані в пам'ять і потім виконувати їх як код**.
-
-Саме ця вимога і є центральною технічною проблемою всього проєкту, бо операційні системи традиційно забороняють таке поєднання прав з міркувань безпеки.
-
-**Специфіка Symbian.** Symbian має механізм *платформної безпеки* (platform security), запроваджений з версії 9.1, який регламентує, що саме застосунок має право робити. Для нашої задачі істотні два системні поняття:
-
-- `RChunk` — системний об'єкт «ділянка пам'яті» в Symbian, аналог області, отриманої через `mmap` у POSIX-системах. Саме через нього запитується пам'ять із дозволом на виконання.
-- `User::IMB_Range()` — системний виклик Symbian, що виконує *Instruction Memory Barrier*. Апаратно процесори ARM11 мають роздільні кеші інструкцій (I-cache) і даних (D-cache), які не є автоматично когерентними між собою. Якщо програма щойно записала байти нового коду, ці байти перебувають у D-кеші, тоді як блок вибірки інструкцій читає з I-кеша й може отримати застарілий вміст. `IMB_Range()` скидає D-кеш і анулює відповідний діапазон I-кеша, роблячи щойно згенерований код коректно виконуваним. У Linux аналогічну роль виконує `__clear_cache`.
-
-**Емулятори як інструмент розробки.** У проєкті фігурують два різні за призначенням емулятори Symbian, і їх не слід ототожнювати:
-
-- *Емулятор із комплекту Symbian SDK* (ціль складання WINS/WINSCW) — компілює код застосунку в нативний x86 і виконує його як звичайну програму Windows. Процесор ARM він не емулює взагалі.
-- *EKA2L1* — емулятор рівня системи, що виконує справжній ARM-код гостя на хості.
+**Revision 2.** Status: project proposal, subject to verification on physical hardware.
 
 ---
 
-## 1. Обґрунтування вибору кодової бази
+## 0. Explanation of basic concepts
 
-### 1.1 Наявний стан емуляції PlayStation під Symbian
+Because the subject area combines a hardware architecture (familiar) with emulation methods and the specifics of the Symbian platform (less familiar), it is advisable to first fix the terminology that is used below without further explanation.
 
-Твердження «під Symbian емулятора PlayStation не існувало» є неточним і потребує уточнення. Наявні щонайменше дві спроби:
+**Processor emulation.** A PlayStation game consists of machine instructions for the MIPS R3000A processor. The phone has an ARM processor. Therefore a mechanism is needed to translate one instruction set into another. There are two approaches:
 
-- **EQ pcsx** — порт проєкту `psx4all` під S60v3, здійснений розробником Summeli приблизно у 2009–2010 рр. Методологічно він полягав у тому, що автор узяв готовий емітер ARM-коду та обв'язку SDL зі свого ж порту gpSP (емулятора Game Boy Advance) і поєднав їх із кодовою базою psx4all. Результат: звук відсутній, сумісність низька, вимоги — S60v3 (Symbian 9.2), понад 30 МБ вільної пам'яті, тактова частота понад 220 МГц і **наявність тривимірного прискорювача**: у переліку сумісних апаратів фігурують саме N82, N95 8GB, E90/E90i та інші моделі Nokia з 3D-акселератором. Окремо зазначалося, що на повністю сенсорних апаратах S60v5/Symbian^3 емулятор не працював через відсутність екранних елементів керування. Наслідки цієї вимоги розглянуто в п. 3.5.
-- **EmiPSX** — емулятор для Symbian^3/Belle з інтерфейсом на Qt, alpha-реліз березня 2013 р. (автор — André, проєкт aletitbe). Швидкодія була прийнятною для 2D-ігор, проте реалізація лишилася незавершеною: неповний набір елементів керування, часті зависання та збої. За свідченнями користувачів, тривимірні ігри йшли вкрай повільно (порядку 5 кадрів/с на Nokia 701). Автор публічно зазначав, що подальша робота потребує знання асемблера ARM, і **вихідні коди не оприлюднив** — на прямі запити (зокрема від xsacha, автора порту PPSSPP) відповіді не було.
+- *Interpretation* — the program reads the next MIPS instruction, determines its type and performs an equivalent action with ARM means. This is simple and reliable but slow: the overhead for each instruction amounts to tens of cycles.
+- *Dynamic recompilation* (dynarec, JIT compilation) — the program analyses an entire block of MIPS instructions, translates it once into its own generated ARM machine code, stores the result in memory and from then on executes this native code directly. Speed grows by an order of magnitude, but a fundamental requirement appears: **the program must, during operation, write data into memory and then execute it as code**.
 
-**Висновок:** ніша не порожня, але й не зайнята. Обидві спроби зупинилися на стадії, де бракувало якісного динареку, а друга з них ще й недоступна для продовження через закритість коду. Це усуває варіант «доопрацювати EmiPSX» і залишає два: писати з нуля або портувати зрілу кодову базу.
+Precisely this requirement is the central technical problem of the entire project, because operating systems traditionally forbid such a combination of rights for security reasons.
 
-### 1.2 Чому саме PCSX-ReARMed
+**Symbian specifics.** Symbian has a mechanism called *platform security*, introduced from version 9.1, which governs what an application is allowed to do. For our task two system concepts are essential:
 
-Аргументи на користь порту, а не написання з нуля:
+- `RChunk` — the Symbian system object "memory chunk", an analogue of a region obtained through `mmap` in POSIX systems. It is through it that memory with execute permission is requested.
+- `User::IMB_Range()` — a Symbian system call that performs an *Instruction Memory Barrier*. In hardware, ARM11 processors have separate instruction (I-cache) and data (D-cache) caches, which are not automatically coherent with each other. If a program has just written the bytes of new code, those bytes sit in the D-cache, whereas the instruction fetch reads from the I-cache and may obtain stale contents. `IMB_Range()` flushes the D-cache and invalidates the corresponding range of the I-cache, making the newly generated code correctly executable. In Linux the same role is played by `__clear_cache`.
 
-1. **Готовий динарек Ari64** — зрілий транслятор MIPS→ARM, який розроблявся й налагоджувався роками. Написання власного динареку є найтрудомісткішою частиною будь-якого емулятора; саме на ній зупинилися обидві попередні спроби.
-2. **Наявність програмного растеризатора `gpu_unai` без залежності від NEON.** Це критично: NEON — векторне розширення архітектури ARMv7 (ядра Cortex-A). Усі розглянуті пристрої побудовані на ядрах ARM11 (архітектура ARMv6), де NEON відсутній принципово. Отже, будь-який код, оптимізований під NEON, для нас недоступний.
-3. **Активність проєкту** — понад 2000 комітів, підтримка триває.
-4. **Ліцензія GPL-2.0** — форк і публікація власних змін цілком правомірні за умови збереження відкритості.
+**Emulators as a development tool.** The project involves two Symbian emulators with different purposes, which should not be equated:
 
-Написання з нуля лишається привабливим як навчальна задача (архітектура PlayStation задокументована вичерпно — специфікація nocash psx-spx, читабельна референсна реалізація DuckStation), проте на частотах 330–600 МГц інтерпретатор не забезпечить прийнятної швидкодії, тож писати динарек довелося б однаково.
+- *The emulator from the Symbian SDK kit* (WINS/WINSCW build target) — compiles application code into native x86 and runs it as an ordinary Windows program. It does not emulate the ARM processor at all.
+- *EKA2L1* — a system-level emulator that runs real ARM guest code on the host.
 
-### 1.3 Цільові пристрої
+---
 
-| Пристрій | Платформа | SoC / ядро | Частота | Графіка | ОЗП |
+## 1. Rationale for the choice of codebase
+
+### 1.1 The existing state of PlayStation emulation on Symbian
+
+The claim "there was no PlayStation emulator under Symbian" is inaccurate and needs clarification. There are at least two existing attempts:
+
+- **EQ pcsx** — a port of the `psx4all` project to S60v3, made by the developer Summeli around 2009–2010. Methodologically, the author took a ready-made ARM-code emitter and the SDL wrapper from the author's own port of gpSP (a Game Boy Advance emulator) and combined them with the psx4all codebase. Result: no sound, low compatibility, requirements — S60v3 (Symbian 9.2), more than 30 MB of free memory, a clock frequency above 220 MHz and **the presence of a three-dimensional accelerator**: the list of compatible devices includes precisely the N82, N95 8GB, E90/E90i and other Nokia models with a 3D accelerator. It was also noted separately that on fully touch-screen S60v5/Symbian^3 devices the emulator did not work, owing to the absence of on-screen controls. The consequences of this requirement are discussed in section 3.5.
+- **EmiPSX** — an emulator for Symbian^3/Belle with a Qt interface, an alpha release of March 2013 (author André, project aletitbe). Speed was acceptable for 2D games, but the implementation remained unfinished: an incomplete set of controls, frequent freezes and crashes. According to user reports, three-dimensional games ran very slowly (of the order of 5 frames/s on the Nokia 701). The author publicly noted that further work requires knowledge of ARM assembler, and **did not publish the source code**; direct requests (among them from xsacha, the author of the PPSSPP port) went unanswered.
+
+**Conclusion:** the niche is not empty, but neither is it occupied. Both attempts stopped at a stage where a high-quality dynarec was lacking, and the second of them is additionally unavailable for continuation because its code is closed. This eliminates the option of "finishing EmiPSX" and leaves two: writing from scratch or porting a mature codebase.
+
+### 1.2 Why PCSX-ReARMed
+
+Arguments in favour of a port rather than writing from scratch:
+
+1. **A ready Ari64 dynarec** — a mature MIPS→ARM translator that was developed and debugged over years. Writing one's own dynarec is the most labour-intensive part of any emulator; it is precisely at this point that both earlier attempts stopped.
+2. **The availability of the software rasteriser `gpu_unai` without NEON.** This is critical: NEON is the vector extension of the ARMv7 architecture (Cortex-A cores). All the devices considered are built on ARM11 cores (ARMv6 architecture), where NEON is absent by design. Therefore any code optimised for NEON is unavailable to us.
+3. **Project activity** — more than 2000 commits; support continues.
+4. **GPL-2.0 licence** — forking and publishing our own changes is entirely legitimate, provided openness is preserved.
+
+Writing from scratch remains attractive as a learning exercise (the PlayStation architecture is documented exhaustively — the nocash psx-spx specification, the readable reference implementation DuckStation), but at frequencies of 330–600 MHz an interpreter will not provide acceptable speed, so a dynarec would have to be written in any case.
+
+### 1.3 Target devices
+
+| Device | Platform | SoC / core | Clock | Graphics | RAM |
 |---|---|---|---|---|---|
-| **Nokia N95 8GB** *(еталонний)* | S60v3 FP1, Symbian 9.2 | TI OMAP 2420, ARM1136 | 332 МГц | PowerVR MBX | 128 МБ |
-| Nokia E90 | S60v3 FP1, Symbian 9.2 | TI OMAP 2420, ARM1136 | 330 МГц | PowerVR MBX | ~80 МБ вільно |
-| Nokia C5-00.2 | S60v3 FP2 | ARMv6 | ~600 МГц | — | — |
-| Nokia 701 | Symbian Belle | Broadcom BCM2763 | 1000 МГц | VideoCore IV (OpenGL ES 2.0) | 512 МБ |
+| **Nokia N95 8GB** *(reference)* | S60v3 FP1, Symbian 9.2 | TI OMAP 2420, ARM1136 | 332 MHz | PowerVR MBX | 128 MB |
+| Nokia E90 | S60v3 FP1, Symbian 9.2 | TI OMAP 2420, ARM1136 | 330 MHz | PowerVR MBX | ~80 MB free |
+| Nokia C5-00.2 | S60v3 FP2 | ARMv6 | ~600 MHz | — | — |
+| Nokia 701 | Symbian Belle | Broadcom BCM2763 | 1000 MHz | VideoCore IV (OpenGL ES 2.0) | 512 MB |
 
-**Про роль N95 8GB.** Цей апарат обрано за подвійною ознакою. По-перше, він належить до найкраще протестованих спільнотою EKA2L1 моделей, тож у разі збою можна впевнено відрізнити помилку власного коду від екзотики конкретної прошивки. По-друге — і це важливіше — він є фактичним апаратним двійником Nokia E90: та сама система на кристалі OMAP 2420, те саме ядро ARM1136 із практично тотожною частотою, та сама графіка PowerVR MBX. Отже, всі вимірювання швидкодії, отримані на N95 8GB, переносяться на E90 майже без поправок.
+**On the role of the N95 8GB.** This phone was chosen for a dual reason. Firstly, it is among the models best tested by the EKA2L1 community, so in case of a failure one can confidently distinguish an error in one's own code from the quirks of a particular firmware. Secondly — and this is more important — it is the actual hardware twin of the Nokia E90: the same OMAP 2420 system-on-chip, the same ARM1136 core at practically identical frequency, the same PowerVR MBX graphics. Therefore all speed measurements obtained on the N95 8GB carry over to the E90 almost without correction.
 
-> **Примітка щодо сигнального процесора OMAP 2420.** У складі системи на кристалі є другий обчислювальний блок — TMS320C55x із частотою 220 МГц. Він є обчислювальним ядром підсистеми IVA (Imaging and Video Accelerator) і призначений для кодування та декодування відео, обробки зображень із камери й звукових кодеків. Раніше в цьому документі помилково стверджувалося, що його зайнято під задачі базової смуги; це не так — стільниковий модем у телефонах Nokia реалізовано окремою мікросхемою, а та сама OMAP 2420 застосована в інтернет-планшеті Nokia N800, який модему не має взагалі.
+> **Note on the OMAP 2420 signal processor.** The system-on-chip contains a second computing unit — a TMS320C55x running at 220 MHz. It is the computing core of the IVA (Imaging and Video Accelerator) subsystem and is intended for video encoding and decoding, image processing from the camera, and audio codecs. Earlier in this document it was mistakenly claimed that it was occupied with baseband tasks; this is not so — the cellular modem in Nokia phones is implemented as a separate chip, and the same OMAP 2420 is used in the Nokia N800 internet tablet, which has no modem at all.
 >
-> Попри це, залучити його як прискорювач емуляції неможливо, і причин дві. Перша — відсутність доступу: в Symbian немає публічного інтерфейсу для завантаження власного коду на сигнальний процесор (механізм завантаження та синхронізації закритий у драйвері рівня ядра), тож скористатися ним можна лише опосередковано, через платформні підсистеми DevSound, MMF, ICL та сервер камери. Друга — архітектурна невідповідність: C55x є шістнадцятибітним процесором із фіксованою комою, малою внутрішньою пам'яттю та адресацією, розрахованою на регулярні цикли обробки сигналів. Емуляція центрального процесора (рясна умовними переходами, тридцятидвобітна) і растеризація (випадковий доступ до мегабайта відеопам'яті) для нього протипоказані. Єдине навантаження з нашого набору, що концептуально пасувало б, — звуковий процесор PlayStation (декодування ADPCM, інтерполяція, обвідні, реверберація), але це водночас найдешевша частина обчислень, тож навіть за доступності виграш був би незначним. Додатковий чинник: сигнальний процесор ділить із ядром ARM зовнішню шину пам'яті.
+> Nevertheless, it is impossible to enlist it as an emulation accelerator, and there are two reasons. The first is lack of access: Symbian has no public interface for loading one's own code onto the signal processor (the loading and synchronisation mechanism is closed off in the kernel-level driver), so it can be used only indirectly, through the platform subsystems DevSound, MMF, ICL and the camera server. The second is an architectural mismatch: the C55x is a sixteen-bit fixed-point processor with small internal memory and addressing designed for regular signal-processing loops. Emulation of the central processor (abundant in conditional branches, thirty-two-bit) and rasterisation (random access to a megabyte of video memory) are contraindicated for it. The only load from our set that would conceptually fit is the PlayStation sound processor (ADPCM decoding, interpolation, envelopes, reverberation), but that is at the same time the cheapest part of the computation, so even if it were accessible the gain would be negligible. An additional factor: the signal processor shares the external memory bus with the ARM core.
 
 ---
 
-## 2. Структура кодової бази PCSX-ReARMed
+## 2. Structure of the PCSX-ReARMed codebase
 
-Розподіл за мовами: приблизно 85 % C, 10 % асемблера, 3,6 % C++. Портабельна частина переважає; практично весь ризик зосереджено в асемблерних десяти відсотках.
+By language: roughly 85 % C, 10 % assembler, 3.6 % C++. The portable part predominates; practically all the risk is concentrated in the assembler's ten per cent.
 
-| Каталог | Призначення | Рішення |
+| Directory | Purpose | Decision |
 |---|---|---|
-| `libpcsxcore/` | Ядро емулятора: інтерпретатор R3000A, підсистема пам'яті, привід CDROM, високорівнева емуляція BIOS | Портувати майже без змін |
-| `libpcsxcore/new_dynarec/` | Динарек Ari64 (`new_dynarec.c`, `assem_arm*`, `linkage_arm.S`, `pcsxmem.c`) | **Основний обсяг робіт** |
-| `plugins/gpu_unai/` | Програмний растеризатор, C++, без NEON | Використати |
-| `plugins/gpu_neon/` | Растеризатор під NEON/SSE | Вилучити (архітектурно недоступний) |
-| `plugins/dfsound/` | Звуковий процесор на основі переробленого P.E.Op.S. | Використати портабельну гілку |
-| `plugins/dfinput`, `cdrcimg` | Ввід, образи дисків | Використати |
-| `frontend/` | Оболонка: `main.c`, `menu.c`, `plat_*.c`, `libretro.c` | Не переносити цілком |
-| `libpicofe` (підмодуль) | Меню автономної збірки; спирається на fbdev/evdev/SDL | **Не переносити** |
-| `maemo/`, `blackberry_qnx/`, `miyoo/`, `jni/` | Приклади мінімальних портів під інші платформи | Використати як зразок |
-| `deps/` | Зовнішні залежності (zlib, CHD) | zlib наявна у складі PIPS |
+| `libpcsxcore/` | Emulator core: R3000A interpreter, memory subsystem, CDROM drive, high-level BIOS emulation | Port with almost no changes |
+| `libpcsxcore/new_dynarec/` | Ari64 dynarec (`new_dynarec.c`, `assem_arm*`, `linkage_arm.S`, `pcsxmem.c`) | **Main bulk of the work** |
+| `plugins/gpu_unai/` | Software rasteriser, C++, no NEON | Use |
+| `plugins/gpu_neon/` | Rasteriser for NEON/SSE | Remove (architecturally unavailable) |
+| `plugins/dfsound/` | Sound processor based on a reworked P.E.Op.S. | Use the portable branch |
+| `plugins/dfinput`, `cdrcimg` | Input, disc images | Use |
+| `frontend/` | Shell: `main.c`, `menu.c`, `plat_*.c`, `libretro.c` | Do not port in full |
+| `libpicofe` (submodule) | Menu of the standalone build; relies on fbdev/evdev/SDL | **Do not port** |
+| `maemo/`, `blackberry_qnx/`, `miyoo/`, `jni/` | Examples of minimal ports to other platforms | Use as a model |
+| `deps/` | External dependencies (zlib, CHD) | zlib is already included in PIPS |
 
 ---
 
-## 3. Проєктні рішення
+## 3. Project decisions
 
-### 3.1 Конфігурація складання
-- Динарек: **ari64** (альтернатива `lightrec` не потрібна).
-- Графіка: **unai**, вбудований; `gpu_neon` вимкнено.
-- Скрипт `configure` уже розрізняє `have_armv5 / have_armv6 / have_armv7`, тобто механізм деградації під слабші архітектури передбачено. У коді наявні відповідні відгалуження: приміром, реверберація та інтерполяція у звуковому блоці вимикаються директивою `#ifndef __ARM_ARCH_7A__`.
+### 3.1 Build configuration
+- Dynarec: **ari64** (an alternative `lightrec` is not needed).
+- Graphics: **unai**, built in; `gpu_neon` is disabled.
+- The `configure` script already distinguishes `have_armv5 / have_armv6 / have_armv7`, that is, a mechanism for degradation to weaker architectures is foreseen. Corresponding branches exist in the code: for example, reverberation and interpolation in the sound block are switched off by the directive `#ifndef __ARM_ARCH_7A__`.
 
-### 3.2 Адаптація динареку до Symbian (ключове завдання)
-Дві заміни платформозалежних механізмів:
+### 3.2 Adapting the dynarec to Symbian (the key task)
+Two replacements of platform-dependent mechanisms:
 
-| Функція | Реалізація в Linux | Реалізація в Symbian |
+| Function | Implementation in Linux | Implementation in Symbian |
 |---|---|---|
-| Виділення пам'яті під кеш трансляцій | `mmap` із прапорцями `PROT_EXEC \| PROT_WRITE` | `RChunk` з дозволом на виконання |
-| Узгодження кешів після генерації коду | `__clear_cache` / `cacheflush` | `User::IMB_Range()` |
+| Allocation of memory for the translation cache | `mmap` with the flags `PROT_EXEC \| PROT_WRITE` | `RChunk` with execute permission |
+| Cache synchronisation after code generation | `__clear_cache` / `cacheflush` | `User::IMB_Range()` |
 
-Найощадливіший шлях — відтворити механізм платформного розподільника пам'яті з Symbian-порту PPSSPP: цей емулятор PSP послідовно застосовує динамічну рекомпіляцію та успішно працює під Belle, отже, його реалізація вже пройшла через усі обмеження платформної безпеки.
+The most economical path is to reproduce the mechanism of the platform memory allocator from the Symbian port of PPSSPP: that PSP emulator applies dynamic recompilation consistently and works successfully under Belle, so its implementation has already passed through all the platform security restrictions.
 
-### 3.3 Інструментальні засоби
-- Асемблерні файли (`.S`) написані в синтаксисі GAS, тож потребують компілятора **GCCE** (`arm-none-symbianelf-gcc` із набору GCC4Symbian). Фірмові засоби RVCT/armasm використовують інший синтаксис і не підходять.
-- Опис складання — файл `.mmp`, що об'єднує ядро, `gpu_unai`, `dfsound` та асемблерні модулі.
+### 3.3 Tooling
+- Assembly files (`.S`) are written in GAS syntax, so they require the **GCCE** compiler (`arm-none-symbianelf-gcc` from the GCC4Symbian set). The proprietary RVCT/armasm tools use a different syntax and are not suitable.
+- The build description is a `.mmp` file that combines the core, `gpu_unai`, `dfsound` and the assembly modules.
 
-### 3.4 Оболонка застосунку
-Замість адаптації наявного меню доцільно написати власну мінімальну оболонку, яка звертається безпосередньо до `libpcsxcore`. Зразок такого мінімального зв'язування є у файлі `maemo/main.c`, де фактично лише задається `Config.Gpu = "gpu_unai.so"` і запускається цикл кадрів.
+### 3.4 Application shell
+Instead of adapting the existing menu, it is advisable to write our own minimal shell, which accesses `libpcsxcore` directly. A sample of such minimal binding is in the file `maemo/main.c`, where in fact only `Config.Gpu = "gpu_unai.so"` is set and the frame loop is started.
 
-Логіка оболонки:
+The shell logic:
 
 ```
-ініціалізація ядра
-завантаження образу диска (.bin/.cue)
-цикл: обчислити кадр
-    → вивести буфер кадру на екран
-    → зчитати стан клавіш/сенсора
-    → передати звуковий блок на відтворення
+initialise the core
+load the disc image (.bin/.cue)
+loop: compute a frame
+    → output the frame buffer to the screen
+    → read the state of the keys/sensor
+    → pass the sound block for playback
 ```
 
-Виведення зображення: на Nokia 701 достатньо стандартного віконного механізму (`CFbsBitmap` / `CWsScreenDevice`); на N95 8GB та E90 доцільніший прямий доступ до екрана (Direct Screen Access) заради швидкодії. Звук: власний модуль на основі `CMdaAudioOutputStream`.
+Output of the image: on the Nokia 701 the standard windowing mechanism is sufficient (`CFbsBitmap` / `CWsScreenDevice`); on the N95 8GB and E90 direct access to the screen (Direct Screen Access) is more expedient, for the sake of speed. Sound: our own module based on `CMdaAudioOutputStream`.
 
-### 3.5 Роль графічного прискорювача
+### 3.5 Role of the graphics accelerator
 
-Питання виникає закономірно, тим паче що EQ pcsx вимагав наявності тривимірного прискорювача (п. 1.1). Відповідь диференційована: **для растеризації прискорювач не використовується, для виведення готового кадру — може використовуватися.**
+The question arises naturally, all the more so since EQ pcsx required a three-dimensional accelerator (section 1.1). The answer is differentiated: **the accelerator is not used for rasterisation, but may be used for presenting the finished frame.**
 
-**Чому не для растеризації.** PowerVR MBX належить до покоління прискорювачів із фіксованим конвеєром (клас OpenGL ES 1.1); програмованих шейдерів немає (геометричний співпроцесор VGP у нашого повного MBX є, на відміну від варіанта MBX Lite). Графічна підсистема PlayStation має особливості, які без програмованого конвеєра відтворити неможливо або невигідно: палітрові текстури (4 та 8 біт) із таблицею CLUT у тому ж відеоОЗП, що потребує залежного текстурного читання; п'ятнадцятибітний кадровий буфер; нестандартні режими напівпрозорості (B+F, B−F, B+F/4), яких немає серед фіксованих режимів змішування; афінне, не перспективно-коректне текстурування; відсутність буфера глибини (порядок задає сама гра через таблицю впорядкування).
+**Why not for rasterisation.** PowerVR MBX belongs to the generation of accelerators with a fixed pipeline (OpenGL ES 1.1 class); there are no programmable shaders (the VGP geometry co-processor is present in our full MBX, unlike the MBX Lite variant). The PlayStation graphics subsystem has features which cannot be reproduced without a programmable pipeline, or are unprofitable to reproduce: palette textures (4 and 8 bit) with a CLUT table in the same video RAM, which requires dependent texture reads; a fifteen-bit frame buffer; non-standard semi-transparency modes (B+F, B−F, B+F/4), which are absent from the fixed blending modes; affine, not perspective-correct texturing; the absence of a depth buffer (the order is set by the game itself through an ordering table).
 
-Глибша проблема — архітектурна. MBX є тайловим рендерером із відкладеним затіненням: геометрія кадру розподіляється по плитках і растеризується у внутрішньому буфері, який вивантажується один раз. Ефективність цієї схеми тримається на тому, що процесор не втручається в кадровий буфер під час формування кадру. Емуляція PlayStation порушує цю умову систематично — гра довільно читає й переписує відеоОЗП посеред кадру, використовуючи його водночас як текстурну пам'ять і як ціль рендерингу. Кожне таке звернення спричиняло б примусове завершення тайлового проходу. Додатковий чинник — спільна з ядром ARM пропускна здатність зовнішньої пам'яті.
+The deeper problem is architectural. MBX is a tile-based renderer with deferred shading: the geometry of a frame is distributed over tiles and rasterised in an internal buffer, which is flushed once. The efficiency of this scheme rests on the processor not intervening in the frame buffer while the frame is being formed. PlayStation emulation violates this condition systematically: the game reads and rewrites video RAM in the middle of a frame, using it at once as texture memory and as a rendering target. Each such access would force a premature end of the tile pass. An additional factor is the external memory bandwidth shared with the ARM core.
 
-**Де він доречний.** Завершальна операція виведення: готовий кадр завантажується як текстура й виводиться повноекранним прямокутником, що дає апаратне масштабування та фільтрацію. Ймовірно, саме цим і пояснюється вимога EQ pcsx до наявності акселератора. Оцінка витрат неоднозначна — кадр 320×240 при 16 бітах становить близько 150 КБ, тобто 8–9 МБ/с завантаження текстур при 60 кадрах/с плюс накладні витрати драйвера, — тож пряме копіювання в екранний буфер може виявитися дешевшим.
+**Where it is appropriate.** The final output operation: the finished frame is uploaded as a texture and displayed as a full-screen rectangle, which gives hardware scaling and filtering. Probably, it is precisely this that explains EQ pcsx's requirement of an accelerator. The cost estimate is ambiguous — a 320×240 frame at 16 bits is about 150 KB, that is 8–9 MB/s of texture upload at 60 frames/s plus driver overhead — so direct copying into the screen buffer may turn out to be cheaper.
 
-**Проєктне рішення.** Шар виведення слід абстрагувати й реалізувати двома взаємозамінними механізмами:
+**Project decision.** The output layer should be abstracted and implemented by two interchangeable mechanisms:
 
-1. *Базовий* — прямий доступ до екрана (Direct Screen Access) або `CFbsBitmap`, без будь-яких вимог до апаратури.
-2. *Опційний* — OpenGL ES 1.1, для апаратного масштабування там, де прискорювач наявний.
+1. *Basic* — direct screen access (Direct Screen Access) or `CFbsBitmap`, with no requirements on hardware whatsoever.
+2. *Optional* — OpenGL ES 1.1, for hardware scaling where an accelerator is present.
 
-Базовий механізм є обов'язковим саме тому, що частина цільових апаратів прискорювача не має — зокрема C5-00.2. Помилкою EQ pcsx було жорстке прив'язування до акселератора, що відсікло цілі класи пристроїв. Вибір механізму має здійснюватися під час виконання, за результатом перевірки наявності підтримки.
+The basic mechanism is mandatory precisely because some target devices have no accelerator, in particular the C5-00.2. Rigid binding to the accelerator was an error of EQ pcsx, which cut off whole classes of devices. The choice of mechanism must be made at run time, on the basis of checking whether support is present.
 
-Для Nokia 701 картина інша: VideoCore IV підтримує OpenGL ES 2.0 із програмованими шейдерами, тож там апаратний растеризатор PlayStation стає концептуально можливим. Це, однак, окремий великий проєкт, доречний наприкінці дорожньої карти.
+For the Nokia 701 the picture is different: VideoCore IV supports OpenGL ES 2.0 with programmable shaders, so there a hardware rasteriser for PlayStation becomes conceptually feasible. This, however, is a separate large project, suitable for the end of the roadmap.
 
 ---
 
-## 4. Середовища верифікації
+## 4. Verification environments
 
-| Середовище | Придатне для | Принципові обмеження |
+| Environment | Suitable for | Fundamental limitations |
 |---|---|---|
-| Емулятор Symbian SDK (WINS/WINSCW) | Логіка оболонки, робота з файлами, мережа; швидкий цикл ітерацій | Компілює в нативний x86; ARM не емулює. Динарек під ним не збирається — його слід вимикати для цієї цілі складання |
-| **EKA2L1** | Перевірка коректності на рівні ARM: завантаження модулів, файловий ввід-вивід, високорівневий BIOS, виведення зображення | Емулює ядро, але **перереалізує** більшість системних серверів і бібліотек. Отже, поведінка `RChunk` і `User::IMB_Range()` тут не тотожна апаратній |
-| Фізичний пристрій | Єдина достовірна перевірка динареку та реальної швидкодії | — |
+| Symbian SDK emulator (WINS/WINSCW) | Shell logic, file handling, network; a fast iteration cycle | Compiles to native x86; does not emulate ARM. The dynarec does not build under it and must be switched off for this build target |
+| **EKA2L1** | Correctness check at the ARM level: module loading, file I/O, high-level BIOS, output of the image | Emulates the kernel but **re-implements** most system servers and libraries. Hence the behaviour of `RChunk` and `User::IMB_Range()` here is not identical to the hardware's |
+| Physical device | The only reliable check of the dynarec and of real speed | — |
 
-**Наслідок для методології.** Оскільки EKA2L1 реалізує системні служби по-своєму, він не може слугувати арбітром у питанні працездатності динареку: ані успіх, ані невдача перевірки в емуляторі не переносяться на фізичний апарат. Тому перевірку виконуваної пам'яті винесено з емулятора на реальне обладнання (див. розділ 5).
+**Consequence for the methodology.** Since EKA2L1 implements system services in its own way, it cannot serve as an arbiter of whether the dynarec works: neither the success nor the failure of a check in the emulator carries over to the physical device. Therefore the check of executable memory is moved from the emulator to real hardware (see section 5).
 
-Водночас гостьова динамічна рекомпіляція в EKA2L1 загалом працездатна: у списку змін емулятора зафіксовано додавання послабленого кодування інструкцій у Dynarmic саме тому, що ці інструкції генерував JIT-компілятор системного рендерера SVG. Практичний висновок: якщо динарек Ari64 почне давати збої всередині EKA2L1, найімовірнішою причиною буде не помилка порту, а нереалізоване кодування інструкції в Dynarmic — випадок, придатний для оформлення як звіт про ваду.
-
----
-
-## 5. Послідовність робіт
-
-Порядок побудовано за принципом «найризикованіше — найраніше».
-
-**Етап 0. Перевірка виконуваної пам'яті (на фізичному пристрої).**
-Окрема мінімальна програма: виділити `RChunk` із дозволом на виконання → записати туди кілька інструкцій ARM → викликати `User::IMB_Range()` → передати керування за цією адресою. Мета — не стільки з'ясувати сам факт можливості (його підтверджує робота PPSSPP під Belle), скільки зафіксувати точну послідовність системних викликів і необхідні повноваження (capabilities).
-
-**Етап 1. Ядро з інтерпретатором, динарек вимкнено.**
-Складання `libpcsxcore` та перевірка обчислення одного кадру без виведення на екран, у EKA2L1. Перевіряє коректність порту ядра, файлових операцій і високорівневої емуляції BIOS.
-
-**Етап 2. Виведення зображення.**
-Підключення `gpu_unai` та виведення буфера кадру. Результат — повільне, але спостережуване зображення.
-
-**Етап 3. Увімкнення динареку Ari64** із заміненими механізмами пам'яті та узгодження кешів. Очікується стрибок швидкодії.
-
-**Етап 4. Звук, ввід, доведення.**
+At the same time, guest dynamic recompilation in EKA2L1 is generally functional: the list of emulator changes records the addition of a relaxed instruction encoding in Dynarmic precisely because these instructions were generated by the JIT compiler of the system SVG renderer. The practical conclusion: if the Ari64 dynarec begins to fail inside EKA2L1, the most likely cause will be not a porting error but an unimplemented instruction encoding in Dynarmic — a case suitable for filing as a bug report.
 
 ---
 
-## 6. Прогнозована швидкодія
+## 5. Sequence of work
 
-### 6.1 Емпірична база
+The order is built on the principle "the riskiest first".
 
-Прогноз спирається насамперед на безпосередні спостереження, а не на теоретичні оцінки. Наявні такі дані:
+**Stage 0. Check of executable memory (on a physical device).**
+A separate minimal program: allocate an `RChunk` with execute permission → write several ARM instructions into it → call `User::IMB_Range()` → transfer control to that address. The goal is not so much to establish the bare possibility (which is confirmed by the work of PPSSPP under Belle) as to record the exact sequence of system calls and the necessary permissions (capabilities).
 
-| Джерело | Пристрій | Результат |
+**Stage 1. The core with the interpreter, dynarec disabled.**
+Building `libpcsxcore` and a check of computing one frame without output to the screen, in EKA2L1. It verifies the correctness of the core port, of file operations and of high-level BIOS emulation.
+
+**Stage 2. Image output.**
+Connecting `gpu_unai` and outputting the frame buffer. The result is a slow but observable picture.
+
+**Stage 3. Enabling the Ari64 dynarec** with the memory and cache-synchronisation mechanisms replaced. A jump in speed is expected.
+
+**Stage 4. Sound, input, validation.**
+
+---
+
+## 6. Projected speed
+
+### 6.1 Empirical basis
+
+The forecast rests first of all on direct observations, not on theoretical estimates. The following data are available:
+
+| Source | Device | Result |
 |---|---|---|
-| EQ pcsx (власні спостереження) | E90, 330 МГц | *RC Helicopter* — близько 10 кадрів/с |
-| EQ pcsx (власні спостереження) | Nokia 701, 1000 МГц | *RC Helicopter* і гра-симулятор винищувача зі всесвіту Star Trek — повна швидкість |
-| PPSSPP (власні спостереження) | Nokia 701 | Багато ігор PSP — повна швидкість із незначним пропуском кадрів |
-| EmiPSX (свідчення користувачів) | Nokia 701 | *Crash Bandicoot 3* — близько 5 кадрів/с |
-| PPSSPP (публікації спільноти) | Nokia N8, 680 МГц | Частина тривимірних ігор — повна швидкість |
+| EQ pcsx (own observations) | E90, 330 MHz | *RC Helicopter* — about 10 frames/s |
+| EQ pcsx (own observations) | Nokia 701, 1000 MHz | *RC Helicopter* and a fighter-simulator game from the Star Trek universe — full speed |
+| PPSSPP (own observations) | Nokia 701 | Many PSP games — full speed with minor frame skipping |
+| EmiPSX (user reports) | Nokia 701 | *Crash Bandicoot 3* — about 5 frames/s |
+| PPSSPP (community publications) | Nokia N8, 680 MHz | Some three-dimensional games — full speed |
 
-Найвагоміший із цих показників — робота PSP-ігор на повній швидкості на Nokia 701. Емуляція PlayStation Portable є істотно важчою за емуляцію PlayStation: там процесор класу MIPS R4000 із частотою 222–333 МГц, значно складніший графічний конвеєр і на порядок більші обсяги даних. Якщо апарат витримує це навантаження, то навантаження PlayStation він витримає з великим запасом.
+The most significant of these indicators is the running of PSP games at full speed on the Nokia 701. Emulation of the PlayStation Portable is substantially heavier than emulation of the PlayStation: there the processor is of the MIPS R4000 class at 222–333 MHz, the graphics pipeline is considerably more complex, and the data volumes are an order of magnitude larger. If the device withstands this load, it will withstand the PlayStation load with a large margin.
 
-Другий важливий орієнтир — 10 кадрів/с у тривимірній грі на E90. Слід наголосити, за яких умов його отримано: примітивний рекомпілятор, запозичений із емулятора Game Boy Advance, і повністю вимкнений звук. Це нижня межа можливого, а не верхня.
+The second important reference point is 10 frames/s in a three-dimensional game on the E90. It should be stressed under what conditions it was obtained: a primitive recompiler borrowed from a Game Boy Advance emulator, and sound entirely disabled. This is the lower bound of what is possible, not the upper one.
 
-### 6.2 Переглянутий прогноз
+### 6.2 Revised forecast
 
-| Пристрій | Очікуваний результат |
+| Device | Expected result |
 |---|---|
-| **Nokia 701** (1000 МГц) | Повна швидкість для широкого кола ігор, включно з тривимірними, зі звуком; пропуск кадрів — лише для найважчих тайтлів |
-| **Nokia C5-00.2** (600 МГц) | Повна або близька до повної швидкість для значної частини бібліотеки; для важчих ігор — помірний пропуск кадрів |
-| **N95 8GB / E90** (332 МГц) | Впевнено іграбельна швидкість для двовимірних і легших тривимірних ігор; для важчих — пропуск кадрів. Істотне зростання відносно 10 кадрів/с, зафіксованих на EQ pcsx |
+| **Nokia 701** (1000 MHz) | Full speed for a wide range of games, including three-dimensional ones, with sound; frame skipping only for the heaviest titles |
+| **Nokia C5-00.2** (600 MHz) | Full or near-full speed for a considerable part of the library; for heavier games — moderate frame skipping |
+| **N95 8GB / E90** (332 MHz) | Confidently playable speed for two-dimensional and lighter three-dimensional games; frame skipping for heavier ones. A substantial increase relative to the 10 frames/s recorded on EQ pcsx |
 
-Підстави очікувати приросту порівняно з наявними реалізаціями:
+Grounds for expecting a gain compared with the existing implementations:
 
-- **Якість рекомпілятора.** Динарек Ari64 суттєво переважає емітер psx4all за розподілом регістрів, зв'язуванням блоків, поширенням констант та обробкою звернень до пам'яті. Це і є головне джерело різниці.
-- **Зрілість ядра.** `libpcsxcore` точніший і водночас оптимальніший за код psx4all десятирічної давнини.
+- **Quality of the recompiler.** The Ari64 dynarec substantially outperforms the psx4all emitter in register allocation, block linking, constant propagation and the handling of memory accesses. This is the main source of the difference.
+- **Maturity of the core.** `libpcsxcore` is more accurate and at the same time more optimal than the code of psx4all, which is a decade old.
 
-Стримувальні чинники, які слід врахувати чесно:
+Restraining factors that should be taken into account honestly:
 
-- **Звук не безкоштовний.** EQ pcsx працював без звуку взагалі; підключення `dfsound` поглине частину виграшу. Саме тому доцільно передбачити вимикання звуку як опцію.
-- **Точність має ціну.** `gpu_unai` відтворює семантику графічної підсистеми повніше, ніж украй спрощений растеризатор psx4all, і в окремих сценах може бути повільнішим.
+- **Sound is not free.** EQ pcsx ran without sound at all; connecting `dfsound` will absorb part of the gain. That is precisely why it is advisable to provide disabling of sound as an option.
+- **Accuracy has a cost.** `gpu_unai` reproduces the semantics of the graphics subsystem more fully than the extremely simplified rasteriser of psx4all, and in some scenes it may be slower.
 
-Загальний висновок: попередня редакція документа занижувала прогноз. Реалістичною метою для Nokia 701 є не «іграбельність із пропуском кадрів», а повна швидкість, а для апаратів на 332 МГц — не лише двовимірні ігри.
-
----
-
-## 7. Робоче середовище EKA2L1
-
-**Стан проєкту.** Емулятор написано мовою C++17, ліцензія GPL-3.0, понад 5800 комітів. Від 2022 р. розробка ведеться в режимі неповної зайнятості й місяцями може бути неактивною, оскільки сумісність із більшістю поширених ігор уже досягнуто. Останній тег безперервних збірок — квітень 2024 р.; для новіших змін доцільно складати з гілки `master` (інструкція у `BUILDING.md`).
-
-**Підтримувані платформи:** S60v1 (включно з N-Gage), S60v2, S60v3, S60v5, Symbian^3 (Anna і Belle), S80. Не підтримуються S^2, S90, UIQ. Заявлено підтримку майже всіх бібліотек N-Gage та більшості ігрових бібліотек від S60v1 до Belle; звичайні застосунки підтримано в обмеженому обсязі.
-
-**Спосіб установлення пристрою.** Передбачено два методи. Метод *ROM + RPKG* призначений для S60v1/S60v2 і вимагає попереднього створення дампа з фізичного апарата — за відсутності пристроїв під рукою він незастосовний. Для S60v3 і новіших доступний метод *Firmware (VPL)*: використовується поширювана прошивка, до якої обов'язково має додаватися файл VPL. Порядок дій: `File → Install → Device` → метод `Firmware (VPL)` → вибір файла VPL → вибір варіанта прошивки (стосується регіону та кольору корпусу, на роботу емулятора не впливає) → `Install`. Перемикання активної моделі — `File → Settings → System → Current`.
-
-Практичне зауваження: шлях до файлів не повинен містити кирилиці та спеціальних символів.
-
-**Організація циклу розробки.** Найсуттєвіша для продуктивності можливість — монтування віртуальної карти пам'яті (MMC/SD) з каталогу файлової системи хоста. Це дозволяє уникнути перепакування та підписування інсталяційного пакета `.sis` на кожній ітерації: складальна система розміщує свіжі виконувані модулі безпосередньо в змонтованому каталозі, і цикл зводиться до «скласти → перезапустити застосунок».
-
-Додаткові засоби: документований скриптовий інтерфейс на Lua (призначений для налагодження, аналізу та накладання виправлень на конкретні застосунки) та інтерфейс командного рядка (перелік команд — за ключем `--help`), що дає змогу організувати автоматизовані запуски без графічної оболонки для Етапу 1.
-
-**Щодо графіки:** апаратне прискорення в EKA2L1 реалізовано на рівні GLES1. Для нашої задачі це несуттєво, оскільки `gpu_unai` виконує растеризацію програмно й від графічного інтерфейсу не залежить.
-
-**Рекомендований стартовий набір:**
-1. Збірка EKA2L1 (безперервна або з `master`).
-2. Пристрій № 1 — **Nokia N95 8GB** (S60v3 FP1) як еталон; пристрій № 2 — прошивка Belle для Nokia 701 як цільова платформа.
-3. Робочий каталог без кирилиці; окремий каталог, змонтований як карта пам'яті, як приймач результатів складання.
-4. Паралельно — емулятор SDK (WINS) для ітерацій над кодом, не пов'язаним із динареком.
-5. Джерела підтримки: Discord-сервер EKA2L1, репозиторій Compatibility-List, система обліку вад проєкту.
+General conclusion: the previous edition of the document understated the forecast. The realistic goal for the Nokia 701 is not "playable with frame skipping" but full speed, and for devices at 332 MHz — not only two-dimensional games.
 
 ---
 
-## 8. Найближчі кроки
+## 7. Working environment for EKA2L1
 
-- [ ] Аналіз каталогу `new_dynarec/`: локалізувати місця виділення пам'яті під кеш трансляцій і виклики узгодження кешів; визначити конкретні фрагменти, що підлягають заміні на `RChunk` та `User::IMB_Range()`.
-- [ ] Скласти файл опису збірки `.mmp` для ядра, `gpu_unai`, `dfsound` та асемблерних модулів під GCCE.
-- [ ] Реалізувати перевірку виконуваної пам'яті (Етап 0).
-- [ ] Розгорнути EKA2L1 з прошивками N95 8GB і Nokia 701.
+**Project status.** The emulator is written in C++17, licence GPL-3.0, more than 5800 commits. Since 2022 development has been carried on part-time and may be inactive for months, because compatibility with most popular games has already been achieved. The latest tag of continuous builds is April 2024; for newer changes it is advisable to build from the `master` branch (instructions in `BUILDING.md`).
+
+**Supported platforms:** S60v1 (including N-Gage), S60v2, S60v3, S60v5, Symbian^3 (Anna and Belle), S80. S^2, S90 and UIQ are not supported. Support for almost all N-Gage libraries and most game libraries from S60v1 to Belle is claimed; ordinary applications are supported to a limited extent.
+
+**Method of installing a device.** Two methods are foreseen. The *ROM + RPKG* method is intended for S60v1/S60v2 and requires a prior dump from a physical device — without devices at hand it is not applicable. For S60v3 and newer the *Firmware (VPL)* method is available: a distributable firmware is used, to which a VPL file must necessarily be added. The procedure: `File → Install → Device` → method `Firmware (VPL)` → selection of the VPL file → selection of the firmware variant (it concerns the region and the colour of the case, and does not affect the emulator's operation) → `Install`. Switching the active model: `File → Settings → System → Current`.
+
+Practical note: the path to the files must not contain Cyrillic characters or special characters.
+
+**Organisation of the development cycle.** The most important capability for productivity is mounting a virtual memory card (MMC/SD) from a directory of the host's file system. This avoids repackaging and signing the `.sis` installation package on every iteration: the build system places fresh executable modules directly in the mounted directory, and the cycle reduces to "build → restart the application".
+
+Additional tools: a documented scripting interface in Lua (intended for debugging, analysis and applying patches to specific applications), and a command-line interface (the list of commands is shown by the `--help` option), which makes it possible to organise automated runs without a graphical shell for Stage 1.
+
+**On graphics:** hardware acceleration in EKA2L1 is implemented at the GLES1 level. For our task this is immaterial, since `gpu_unai` performs rasterisation in software and does not depend on the graphical interface.
+
+**Recommended starter set:**
+1. Build of EKA2L1 (continuous or from `master`).
+2. Device No. 1 — **Nokia N95 8GB** (S60v3 FP1) as the reference; device No. 2 — Belle firmware for the Nokia 701 as the target platform.
+3. A working directory without Cyrillic; a separate directory, mounted as a memory card, as the receiver of build results.
+4. In parallel — the SDK emulator (WINS) for iterations on code not related to the dynarec.
+5. Sources of support: the EKA2L1 Discord server, the Compatibility-List repository, the project's defect tracking system.
+
+---
+
+## 8. Next steps
+
+- [ ] Analysis of the `new_dynarec/` directory: locate the places of memory allocation for the translation cache and the calls for cache synchronisation; identify the specific fragments subject to replacement with `RChunk` and `User::IMB_Range()`.
+- [ ] Write the build description file `.mmp` for the core, `gpu_unai`, `dfsound` and the assembly modules under GCCE.
+- [ ] Implement the check of executable memory (Stage 0).
+- [ ] Deploy EKA2L1 with the N95 8GB and Nokia 701 firmware.

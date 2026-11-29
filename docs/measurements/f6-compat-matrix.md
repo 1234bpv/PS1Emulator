@@ -1,114 +1,116 @@
-# Матриця сумісності ігор (F6)
+# Game compatibility matrix (F6)
 
-Нові заміри alpha 1.3: [F11, 2026-10-05](f11-game-speed-2026-10-05.md) — завершено108 прогонів:12 ігор на C5, N95-stock і встановленому користувачем N95-useroc(m111); файли повернуто.
+New measurements for alpha 1.3: [F11, 2026-10-05](f11-game-speed-2026-10-05.md) — 108 runs completed: 12 games on C5, N95-stock and the N95-useroc (m111) set up by the user; files restored.
 
-Відповідає на питання: які з дванадцяти образів на картці запускаються,
-доходять до картинки й до ігрового процесу, з якою швидкістю.
+Answers the question: which of the twelve images on the card start, reach
+the picture and the gameplay, and at what speed.
 
-Порожня клітинка означає, що цього ще не перевіряли, а не що воно не працює.
+An empty cell means that this has not been checked yet, not that it does not work.
 
-## Умови замірів
+## Measurement conditions
 
-Усі наявні рядки зняті 2026-09-20 на Nokia C5-00.2 (ARM11 близько 600 МГц, без
-розгону, профілю розгону для цього апарата не існує), збіркою
-`E:\sys\bin\ps1stage1.exe` 1359832 байти з датою 2026-08-18. Транспорт —
-Bluetooth, COM12. Подробиці кожного прогону, знімки екрана й перелік знайдених
-вад стенду лежать у `compat-c5.md`; тут — лише зведення.
+All existing rows were recorded on 2026-09-20 on a Nokia C5-00.2 (ARM11 at
+about 600 MHz, without overclocking; no overclocking profile exists for this
+phone), with the build `E:\sys\bin\ps1stage1.exe` of 1359832 bytes dated
+2026-08-18. Transport: Bluetooth, COM12. Details of each run, screenshots and
+the list of bench defects found are in `compat-c5.md`; here only the summary.
 
-Гра вибирається рядком `game=<повний шлях>` у `E:\PS1\cfg\ps1_settings.txt`, бо
-аргумент `img` ріже імʼя по першому пробілу, а одинадцять із дванадцяти файлів
-пробіл містять.
+The game is selected by the line `game=<full path>` in
+`E:\PS1\cfg\ps1_settings.txt`, because the `img` argument cuts the name at the
+first space, and eleven of the twelve files contain a space.
 
-## Зведення
+## Summary
 
-| Гра | Файл, МБ | Апарат | Запуск | Картинка | Ігровий процес | Час на 1000 кадрів, мс |
+| Game | File, MB | Phone | Launch | Picture | Gameplay | Time per 1000 frames, ms |
 |---|---|---|---|---|---|---|
-| Castlevania: Symphony of the Night | 398 | C5 | так | так | так, меню File select | 22580 |
-| Colin McRae Rally 2.0 | 263 | C5 | так | так, заставка | не підтверджено | 22811 |
-| Colony Wars (Disc 1) | 366 | C5 | так | так, головне меню | не підтверджено | 22444 |
-| Crash Bandicoot | 478 | C5 | так | так, головне меню | не підтверджено | 22829 |
-| Gran Turismo | 407 | C5 | так | так | так, заїзд зі стану 7700 | 15051 на 600 кадрів |
-| Need for Speed: Porsche Unleashed | 520 | C5 | так | так, кадр гри | так, дійшла до заїзду сама | 22399 |
-| Rayman | 498 | C5 | так | так, персонаж на сцені | не підтверджено | 23973 |
-| RC Helicopter | 13 | C5 | так | диск завантажено | прогін не дожив | - |
-| Star Trek: Invasion | 310 | C5 | так | так | 1199 кадрів без помилок | 16974 |
-| Warzone 2100 | 414 | C5 | так | так | 1199 кадрів без помилок | 17472 |
-| Wing Commander III (Disc 1) | 589 | C5 | так | так | 1199 кадрів без помилок | 17192 |
-| WipEout | 451 | C5 | так | так | 1200 кадрів без помилок | 18206 |
+| Castlevania: Symphony of the Night | 398 | C5 | yes | yes | yes, File select menu | 22580 |
+| Colin McRae Rally 2.0 | 263 | C5 | yes | yes, intro screen | not confirmed | 22811 |
+| Colony Wars (Disc 1) | 366 | C5 | yes | yes, main menu | not confirmed | 22444 |
+| Crash Bandicoot | 478 | C5 | yes | yes, main menu | not confirmed | 22829 |
+| Gran Turismo | 407 | C5 | yes | yes | yes, race from state 7700 | 15051 for 600 frames |
+| Need for Speed: Porsche Unleashed | 520 | C5 | yes | yes, game frame | yes, reached the race on its own | 22399 |
+| Rayman | 498 | C5 | yes | yes, character on screen | not confirmed | 23973 |
+| RC Helicopter | 13 | C5 | yes | disc loaded | run did not last to the end | - |
+| Star Trek: Invasion | 310 | C5 | yes | yes | 1199 frames without errors | 16974 |
+| Warzone 2100 | 414 | C5 | yes | yes | 1199 frames without errors | 17472 |
+| Wing Commander III (Disc 1) | 589 | C5 | yes | yes | 1199 frames without errors | 17192 |
+| WipEout | 451 | C5 | yes | yes | 1200 frames without errors | 18206 |
 
-Жодна з дванадцяти ігор не дала події з непорожнім полем `error`. Дві події
-`INPUT_OPEN_FAIL` у кожному прогоні - це відсутній на C5 запис вводу
-`ps1_input.rec`, і для прогонів без `loadstate` він не потрібен.
+None of the twelve games produced an event with a non-empty `error` field. Two
+`INPUT_OPEN_FAIL` events in each run are the missing input record
+`ps1_input.rec` on C5, which is not needed for runs without `loadstate`.
 
-## Умови пʼяти останніх рядків
+## Conditions for the last five rows
 
-Зняті 2026-09-21 збіркою `ps1stage1.exe` 1356020 байтів (релізний склад,
-повноваження нульові) на C5 по Bluetooth, рядком
-`gui play nosnd frames1200 light blend dsa`, гра задана через `game=` у
-`ps1_settings.txt`. Усі пʼять завантажили саме свій образ - це звірено рядком
-`Loaded CD Image` з розміром файла, а не самим лише запуском.
+Recorded on 2026-09-21 with the build `ps1stage1.exe` of 1356020 bytes (release
+set, zero capabilities) on C5 over Bluetooth, with the line
+`gui play nosnd frames1200 light blend dsa`; the game is set through `game=` in
+`ps1_settings.txt`. All five loaded their own image: this was verified by the
+`Loaded CD Image` line with the file size, not by the launch alone.
 
-Чотири рядки з пʼяти дійшли до кінця. RC Helicopter завантажив диск, але
-прогін обірвався на `EXIT -1059 WSERV`, і приписувати це грі не можна: за
-годину після того та сама смерть спіткала всі дванадцять ігор на тій самій
-збірці, тобто вона належить станові апарата, а не грі. Див. наступний розділ.
+Four of the five rows reached the end. RC Helicopter loaded the disc, but the
+run broke off at `EXIT -1059 WSERV`, and this cannot be attributed to the game:
+an hour later the same death struck all twelve games on the same build, so it
+belongs to the state of the phone rather than to the game. See the next section.
 
-## Чому числа треба знімати на щойно перезавантаженому апараті
+## Why the numbers must be taken on a freshly rebooted phone
 
-Смерть `EXIT -1059 WSERV` наступає завжди невдовзі після рядка `fore=0` у
-лозі. Одразу після перезавантаження C5 чотири гри з пʼяти відпрацювали
-повністю; після пʼятнадцяти запусків поспіль гинути почали всі пʼять, на тій
-самій збірці, і повернення попередньої збірки нічого не змінило. Завислих
-процесів у переліку при цьому немає, команда `WAKE` не допомагає.
+The death `EXIT -1059 WSERV` always follows shortly after the line `fore=0` in
+the log. Right after rebooting C5, four of the five games ran to completion;
+after fifteen launches in a row, all five began to die, on the same build, and
+reverting to the previous build changed nothing. There are no hung processes in
+the list at that point, and the `WAKE` command does not help.
 
-Отже щось накопичується від запуску до запуску, і єдине відоме лікування -
-перезавантаження. Практичний наслідок: рядок матриці, знятий після довгої
-серії прогонів, недостовірний, і серію треба починати з перезавантаження.
+So something accumulates from launch to launch, and the only known remedy is a
+reboot. Practical consequence: a matrix row recorded after a long series of
+runs is unreliable, and a series must start with a reboot.
 
-На N95 картина та сама, тільки апарат простояв кілька годин до першого
-прогону: там гине кожен прогін з `dsa`, довший за десяток кадрів. На E90,
-досяжному того самого вечора, ті самі 200 кадрів з `dsa` пройшли повністю.
+On the N95 the picture is the same, except that the phone had stood for several
+hours before the first run: there every run with `dsa` longer than about ten
+frames dies. On the E90, reachable the same evening, the same 200 frames with
+`dsa` completed in full.
 
-## Чого тут бракує
+## What is still missing
 
-Всі дванадцять ігор тепер запускаються й завантажують свій образ. Прогін на
-N95 не робився для жодної гри, окрім Gran Turismo, тож стовпець «Апарат»
-однорідний, і переносити ці числа на N95 не можна: у C5 інше ядро й немає
-тривимірного прискорювача.
+All twelve games now launch and load their own image. No run on the N95 was
+made for any game except Gran Turismo, so the “Phone” column is uniform, and
+these numbers cannot be carried over to the N95: C5 has a different core and no
+three-dimensional accelerator.
 
-RC Helicopter треба перезняти на щойно перезавантаженому апараті - це один
-прогін.
+RC Helicopter must be re-recorded on a freshly rebooted phone: this is one run.
 
-Звук і збереження стану перевірені лише для Gran Turismo. Для решти ігор це
-окремі прогони, яких ще не було.
+Sound and save states have been checked only for Gran Turismo. For the rest of
+the games these are separate runs that have not been done yet.
 
-## Як заповнювати далі
+## How to continue filling in the table
 
-Прогін на гру: `gui play nosnd frames1200 light blend dsa`, гра задана через
-`ps1_settings.txt`. З логу беруться три речі: рядок `Loaded CD Image`, який
-доводить, що завантажилася саме та гра, підсумковий рядок `gui: frames=...` і
-кількість подій із непорожнім `error`. Оригінальний `ps1_settings.txt` треба
-забрати з апарата ДО першої підміни й покласти назад наприкінці: одного разу
-цей файл у проєкті вже втратили.
+One run per game: `gui play nosnd frames1200 light blend dsa`, with the game set
+through `ps1_settings.txt`. Three things are taken from the log: the
+`Loaded CD Image` line, which proves that the right game was loaded; the summary
+line `gui: frames=...`; and the number of events with a non-empty `error`. The
+original `ps1_settings.txt` must be taken from the phone BEFORE the first
+substitution and put back at the end: once this file was already lost from the
+project.
 
-Один прогін на гру достатній, щоб відрізнити «не запускається» від
-«запускається». Там, де видно збій, потрібні три прогони: збій, який стався
-один раз, ще не властивість гри.
+One run per game is enough to tell “does not start” from “starts”. Where a
+failure is visible, three runs are needed: a failure that happened once is not
+yet a property of the game.
 
-## Дванадцять рядків на N95 8GB (2026-09-21)
+## Twelve rows on the N95 8GB (2026-09-21)
 
-Апарат: Nokia N95 8GB, штатне тактування, звірене з регістрів (ядро 330240 кГц,
-шина 165120 кГц). Збірка `ps1stage1.exe` 1385036 байтів, тобто вже з
-виправленням прямого запису, описаним у `f9-dsa-restart-2026-09-21.md`.
-Транспорт WiFi. Стенд: `gui play nosnd frames1200 light blend dsa`, гра
-вибирається рядком `game=` у `E:\PS1\cfg\ps1_settings.txt`.
+Phone: Nokia N95 8GB, stock clock configuration, verified from the registers
+(core 330240 kHz, bus 165120 kHz). Build `ps1stage1.exe` of 1385036 bytes, that
+is, already with the direct-write fix described in
+`f9-dsa-restart-2026-09-21.md`. Transport: WiFi. Bench:
+`gui play nosnd frames1200 light blend dsa`; the game is selected by the line
+`game=` in `E:\PS1\cfg\ps1_settings.txt`.
 
-Усі дванадцять образів завантажили саме свій диск - звірено рядком
-`Loaded CD Image` з розміром файла, а не самим фактом запуску - і всі дванадцять
-пройшли 1200 кадрів без жодного обриву. До виправлення на цьому ж апараті
-гинули всі дванадцять.
+All twelve images loaded their own disc — verified by the `Loaded CD Image` line
+with the file size, not by the mere fact of the launch — and all twelve
+completed 1200 frames without a single break. Before the fix, on this same
+phone, all twelve died.
 
-| Гра | Час на 1200 кадрів, мс |
+| Game | Time for 1200 frames, ms |
 |---|---|
 | Castlevania: Symphony of the Night | 24842 |
 | Colin McRae Rally 2.0 | 24547 |
@@ -123,23 +125,22 @@ RC Helicopter треба перезняти на щойно перезавант
 | Wing Commander III (Disc 1) | 25191 |
 | WipEout | 24613 |
 
-Одинадцять чисел лежать у смузі 24201-25191, тобто в межах чотирьох відсотків,
-і це очікувано: без завантаження стану всі ці прогони проходять заставки й
-меню, де малювати майже нічого, тож вони міряють радше стелю стенду, ніж гру.
-Виділяється лише Gran Turismo з 32961, і саме через те, що його початок важчий.
+Eleven numbers lie within the band 24201-25191, that is, within four percent,
+and this is expected: without loading a state, all these runs go through intros
+and menus, where almost nothing is drawn, so they measure the ceiling of the
+bench rather than the game. Only Gran Turismo stands out, at 32961, precisely
+because its start is heavier.
 
-Висновок про швидкодію з цієї таблиці робити не можна. Вона відповідає на
-питання сумісності: запускається, відкриває власний диск, живе 1200 кадрів.
-Порівнювати апарати за швидкістю треба на завантаженому стані, як це робить
-рядок стенду з `loadstate7700`.
+No conclusion about speed can be drawn from this table. It answers the question
+of compatibility: it launches, opens its own disc and lives through 1200 frames.
+Phones should be compared for speed on a loaded state, as the bench line with
+`loadstate7700` does.
 
-## Помилка методу, яка коштувала одного повного прогону
+## A method error that cost one full run
 
-2026-09-21 перший переграний прогін дав усі дванадцять ігор -успішними- з
-часами 39-40 секунд. Числа були фальшиві: у переліку ігор стояли самі імена
-файлів без каталогу, диск не відкрився, у журналі стоїть `CDRA_FAIL`, а
-емулятор чесно відпрацював 1200 кадрів порожнечі. Прикметою була саме
-однаковість часів. Відтоді сценарій `f6_games.sh` відмовляється приймати
-перелік, у якому шлях не містить каталогу.
-
-
+On 2026-09-21 the first replayed run gave all twelve games as “successful”, with
+times of 39-40 seconds. The numbers were false: the game list contained only
+file names without a directory, the disc did not open, the journal shows
+`CDRA_FAIL`, and the emulator honestly ran 1200 frames of emptiness. The sign
+was precisely the uniformity of the times. Since then the script `f6_games.sh`
+refuses a list in which the path contains no directory.

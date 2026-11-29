@@ -1,172 +1,172 @@
-# CLAUDE.md — головні правила проекту PS1Emulator
+# CLAUDE.md — main project rules for PS1Emulator
 
-Цей файл читає кожен агент **першим**. Він самодостатній: новий агент без доступу до попередніх розмов має продовжити роботу, прочитавши `CLAUDE.md` → `plans/progress.md`. Джерело правди — файли, а не пам'ять AI.
+Every agent reads this file **first**. It is self-contained: a new agent without access to earlier conversations must be able to continue the work by reading `CLAUDE.md` → `plans/progress.md`. The source of truth is the files, not the AI's memory.
 
-> Методологія: встановлена глобально (`1234bpv/ai-development-methodology`); засади в кожній сесії з `~/.claude/rules/`, повний текст — вміння `methodology`. Дотримуватись її.
-> Повний план і обґрунтування: `pcsx-rearmed-symbian-port-plan.md` (Редакція 2). Це технічне джерело правди щодо архітектурних рішень.
+> Methodology: installed globally (`1234bpv/ai-development-methodology`); the principles apply in every session from `~/.claude/rules/`, and the full text is the `methodology` skill. Follow it.
+> The full plan and rationale: `pcsx-rearmed-symbian-port-plan.md` (Revision 2). It is the technical source of truth for architectural decisions.
 
 ---
 
-## 1. Що це за проект
+## 1. What this project is
 
-Порт емулятора PlayStation (**PCSX-ReARMed**, форк notaz/pcsx_rearmed) під **Symbian S60v3 / Belle** для пристроїв Nokia на ядрах ARM11 (ARMv6). Мета — іграбельна швидкодія за рахунок динамічної рекомпіляції MIPS R3000A → ARM.
+A port of the PlayStation emulator (**PCSX-ReARMed**, a fork of notaz/pcsx_rearmed) to **Symbian S60v3 / Belle** for Nokia devices with ARM11 cores (ARMv6). The goal is playable speed through dynamic recompilation of MIPS R3000A to ARM.
 
-**Центральна технічна проблема:** динарек має записувати згенерований машинний код у пам'ять і виконувати його. Symbian platform security (з 9.1) це обмежує. Розв'язання — дві платформозалежні заміни:
+**Central technical problem:** the dynarec must write the machine code it generates into memory and execute it. Symbian platform security (from 9.1) restricts this. The solution is two platform-dependent replacements:
 
-| Механізм | Linux (як в upstream) | Symbian (наша заміна) |
+| Mechanism | Linux (as in upstream) | Symbian (our replacement) |
 |---|---|---|
-| Пам'ять під кеш трансляцій (запис+виконання) | `mmap(PROT_EXEC\|PROT_WRITE)` | `RChunk` з дозволом на виконання |
-| Узгодження I-cache / D-cache після генерації коду | `__clear_cache` / `cacheflush` | `User::IMB_Range()` |
+| Memory for the translation cache (write+execute) | `mmap(PROT_EXEC\|PROT_WRITE)` | `RChunk` with execute permission |
+| Synchronisation of the I-cache / D-cache after code generation | `__clear_cache` / `cacheflush` | `User::IMB_Range()` |
 
-Референс реалізації платформного розподільника — **Symbian-порт PPSSPP** (той самий клас задачі, вже пройшов platform security під Belle).
+The reference implementation of the platform memory allocator is the **Symbian port of PPSSPP** (the same class of task, which has already passed platform security under Belle).
 
-## 2. Цільові пристрої
+## 2. Target devices
 
-| Пристрій | Платформа | SoC / ядро | Частота | Графіка |
+| Device | Platform | SoC / core | Clock | Graphics |
 |---|---|---|---|---|
-| **Nokia N95 8GB** *(еталон)* | S60v3 FP1, Symbian 9.2 | OMAP 2420, ARM1136 | 332 МГц | PowerVR MBX |
-| Nokia E90 | S60v3 FP1, Symbian 9.2 | OMAP 2420, ARM1136 | 330 МГц | PowerVR MBX |
-| Nokia C5-00.2 | S60v3 FP2 | ARMv6 | ~600 МГц | — (без 3D) |
-| Nokia 701 | Symbian Belle | BCM2763, VideoCore IV | 1000 МГц | OpenGL ES 2.0 |
-| Nokia E7-00 | Symbian^3 / Anna / Belle (яка саме — не встановлено) | ARM11, BCM2727 | 680 МГц | OpenGL ES 2.0 |
+| **Nokia N95 8GB** *(reference)* | S60v3 FP1, Symbian 9.2 | OMAP 2420, ARM1136 | 332 MHz | PowerVR MBX |
+| Nokia E90 | S60v3 FP1, Symbian 9.2 | OMAP 2420, ARM1136 | 330 MHz | PowerVR MBX |
+| Nokia C5-00.2 | S60v3 FP2 | ARMv6 | ~600 MHz | — (no 3D) |
+| Nokia 701 | Symbian Belle | BCM2763, VideoCore IV | 1000 MHz | OpenGL ES 2.0 |
+| Nokia E7-00 | Symbian^3 / Anna / Belle (which one is not established) | ARM11, BCM2727 | 680 MHz | OpenGL ES 2.0 |
 
-E7 з'явився 2026-10-31; дані в рядку паспортні, не виміряні. Він сенсорний, як 701, але має висувну QWERTY-клавіатуру зі стрілками, тож поточне керування клавішами на ньому принаймні можливе. Стан апарата й первісної спроби встановлення — `work/state.md`.
+The E7 arrived on 2026-10-31; the figures in its row are from the datasheet and are not measured. It has a touch screen, like the 701, but also a slide-out QWERTY keyboard with arrow keys, so the current key controls are at least possible on it. The state of the phone and of the first installation attempt is in `work/state.md`.
 
-N95 8GB — апаратний двійник E90 (той самий OMAP 2420/ARM1136), тож заміри з нього переносяться на E90. Базовий шлях виведення (Direct Screen Access / CFbsBitmap) **обов'язковий** — частина апаратів (C5-00.2) не має 3D-прискорювача. OpenGL ES — лише опційний шар масштабування.
+The N95 8GB is the hardware twin of the E90 (the same OMAP 2420/ARM1136), so measurements taken on it carry over to the E90. The basic output path (Direct Screen Access / CFbsBitmap) is **mandatory**, because some devices (the C5-00.2) have no 3D accelerator. OpenGL ES is only an optional scaling layer.
 
-## 3. Стек і toolchain (Windows-native)
+## 3. Stack and toolchain (Windows-native)
 
-- **Компілятор:** бібліотеки ядра (`libpcsxcore`) і GPU (`gpu_unai`) збирає **GCCE 4.6.3** (`..\toolchain\gcce\arm-2012.03\`, сценарії `tools-patches/core463-regen.cmd` і `gpu463-regen.cmd`); оболонку `stage1` і решту через `.mmp` — **CSL Arm Toolchain** (GCC 3.4.3), бандл SDK, `..\toolchain\CSL_Arm_Toolchain\`. Ядро переведено на 4.6.3 2026-10-02 за заміром: кадр коротший на 2-4 % при однаковому VRAM на трьох стендах; ризик несумісності C++ ABI і розкрутки винятків із рантаймом RVCT 2.2 ядра (C) не стосується, а C++-бібліотека GPU працює на 4.6.3 давно. `run.ps1 -CoreCc csl343` лишається для порівнянь. Асемблерні `.S` у синтаксисі **GAS**, тому лише GCCE; RVCT/armasm НЕ підходять.
-- **SDK:** S60 3rd Edition **FP1** SDK — сусідній каталог `..\S60_3rd_FP1\` відносно кореня репозиторію (наприклад, на поточному робочому середовищі `H:\VsCodeProjects\SymbianProjects\S60_3rd_FP1\`), epoc32-дерево, WINSCW-емулятор, `bldmake`/`abld`. `EPOCROOT=\VsCodeProjects\SymbianProjects\S60_3rd_FP1\`, складати з диска з відповідним SDK (наприклад, H:). Після встановлення застосувати vista-патч (`cl_bpabi.pm`). Точні шляхи/env — `..\toolchain\SETUP.md`.
-- **Складання:** файл опису `.mmp` (ядро + `gpu_unai` + `dfsound` + asm-модулі) → `bldmake bldfiles` → `abld build gcce urel`. Для WINSCW-цілі динарек **вимикати** (ARM не емулюється, x86-збірка).
-- **zlib** — наявна у складі PIPS/Open C; окремо не тягнути.
+- **Compiler:** the core libraries (`libpcsxcore`) and the GPU (`gpu_unai`) are built with **GCCE 4.6.3** (`..\toolchain\gcce\arm-2012.03\`, scripts `tools-patches/core463-regen.cmd` and `gpu463-regen.cmd`); the `stage1` shell and the rest, through `.mmp`, are built with **CSL Arm Toolchain** (GCC 3.4.3), an SDK bundle at `..\toolchain\CSL_Arm_Toolchain\`. The core was moved to 4.6.3 on 2026-10-02 based on a measurement: a frame is 2-4 % shorter with the same VRAM on three test benches. The risk of C++ ABI incompatibility and of exception unwinding with the RVCT 2.2 runtime does not apply to the core (C), and the GPU's C++ library has been running on 4.6.3 for a long time. `run.ps1 -CoreCc csl343` stays for comparisons. The assembly `.S` files use **GAS** syntax, so only GCCE can build them; RVCT/armasm are NOT suitable.
+- **SDK:** the S60 3rd Edition **FP1** SDK — a sibling directory `..\S60_3rd_FP1\` relative to the repository root (for example, on the current working machine `H:\VsCodeProjects\SymbianProjects\S60_3rd_FP1\`), the epoc32 tree, the WINSCW emulator, `bldmake`/`abld`. `EPOCROOT=\VsCodeProjects\SymbianProjects\S60_3rd_FP1\`; build from the drive that holds the matching SDK (for example, H:). After installation, apply the Vista patch (`cl_bpabi.pm`). Exact paths and environment: `..\toolchain\SETUP.md`.
+- **Build:** the `.mmp` description file (core + `gpu_unai` + `dfsound` + asm modules) → `bldmake bldfiles` → `abld build gcce urel`. For the WINSCW target the dynarec must be **disabled** (ARM is not emulated; this is an x86 build).
+- **zlib** — already included in PIPS/Open C; do not pull it in separately.
 
-### Конфігурація емулятора (проєктні рішення, розділ 3.1 плану)
-- Динарек: **ari64** (не `lightrec`).
-- Графіка: **`gpu_unai`** (C++, без NEON), вбудований. `gpu_neon` **вилучити** — NEON відсутній на ARMv6 принципово.
-- Звук: `dfsound` (портабельна гілка). Передбачити опцію вимикання звуку.
-- `configure` уже розрізняє `have_armv5/6/7`; деградацію під ARMv6 передбачено (напр. реверберація за `#ifndef __ARM_ARCH_7A__`).
+### Emulator configuration (project decisions, section 3.1 of the plan)
+- Dynarec: **ari64** (not `lightrec`).
+- Graphics: **`gpu_unai`** (C++, no NEON), built in. `gpu_neon` must be **removed** — NEON is fundamentally absent from ARMv6.
+- Sound: `dfsound` (portable branch). Provide an option to turn sound off.
+- `configure` already distinguishes `have_armv5/6/7`; a degraded mode for ARMv6 is provided for (for example, reverb is guarded by `#ifndef __ARM_ARCH_7A__`).
 
-**НЕ використовувати:** будь-який код під NEON/SSE (`plugins/gpu_neon/`), `frontend/` цілком, `libpicofe` (спирається на fbdev/evdev/SDL). Оболонку пишемо власну мінімальну (зразок — `pcsx_rearmed/maemo/main.c`).
+**DO NOT USE:** any code for NEON/SSE (`plugins/gpu_neon/`), all of `frontend/`, `libpicofe` (it relies on fbdev/evdev/SDL). We write our own minimal shell (the sample is `pcsx_rearmed/maemo/main.c`).
 
-## 4. Розкладка файлів
+## 4. File layout
 
 ```
-SymbianProjects/                         ← СПІЛЬНЕ для всіх Symbian-проектів (не цей репо)
-├── eka2l1/                               емулятор EKA2L1 (eka2l1_qt.exe)
+SymbianProjects/                         ← SHARED by all Symbian projects (not this repository)
+├── eka2l1/                               EKA2L1 emulator (eka2l1_qt.exe)
 ├── S60_3rd_FP1/                          S60 3rd FP1 SDK (epoc32 tree) — EPOCROOT
-├── toolchain/  CSL_Arm_Toolchain/ + gcce/ компілятори GCCE (3.4.3 + 4.6.3) + SETUP.md
-├── firmware/   n95-8gb/ + nokia-701/     прошивки VPL (надає людина, легальний дамп)
-├── SymbianDeployDaemon/                  демон розгортання по WiFi + PC-клієнт
-│                                         (deploy_net.ps1); спільний для всіх проектів
-└── PS1Emulator/                          ← ЦЕЙ проект
-    ├── CLAUDE.md  AGENTS.md               головні правила
-    ├── pcsx-rearmed-symbian-port-plan.md  план (джерело правди по архітектурі)
-    ├── pcsx_rearmed/                       форк вихідного коду (upstream notaz/pcsx_rearmed)
-    ├── src/                                наша Symbian-оболонка + платформні заміни
-    ├── configs/                            .mmp та конфіги збірки (НЕ комітиться)
-    ├── tests/                              тести
+├── toolchain/  CSL_Arm_Toolchain/ + gcce/ GCCE compilers (3.4.3 + 4.6.3) + SETUP.md
+├── firmware/   n95-8gb/ + nokia-701/     VPL firmware (supplied by the user, legal dump)
+├── SymbianDeployDaemon/                  WiFi deployment daemon + PC client
+│                                         (deploy_net.ps1); shared by all projects
+└── PS1Emulator/                          ← THIS project
+    ├── CLAUDE.md  AGENTS.md               main rules
+    ├── pcsx-rearmed-symbian-port-plan.md  plan (architecture source of truth)
+    ├── pcsx_rearmed/                       fork of the source code (upstream notaz/pcsx_rearmed)
+    ├── src/                                our Symbian shell + platform replacements
+    ├── configs/                            .mmp and build configs (NOT committed)
+    ├── tests/                              tests
     ├── docs/architecture|decisions|learnings/
-    ├── plans/  progress.md optimisation-plan.md reports/ discussions/  журнали й заміри, поза сховищем
-    └── work/   план.md state.md features.json check-state.ps1        обв'язка, комітиться
+    ├── plans/  progress.md optimisation-plan.md reports/ discussions/  journals and measurements, outside the repository
+    └── work/   plan.md state.md features.json check-state.ps1        harness, committed
 ```
 
-**Специфічне для проекту** — у `PS1Emulator/`. **Спільна інфраструктура** (SDK, GCCE, EKA2L1, прошивки) — на рівень вище, бо буде спільною для інших Symbian-проектів.
+**Project-specific** items are in `PS1Emulator/`. **Shared infrastructure** (SDK, GCCE, EKA2L1, firmware) sits one level up, because it will be shared with other Symbian projects.
 
-## 5. Послідовність робіт («найризикованіше — найраніше»)
+## 5. Sequence of work ("riskiest first")
 
-- **Етап 0.** Перевірка виконуваної пам'яті на **фізичному пристрої**: `RChunk`(exec) → записати кілька ARM-інструкцій → `User::IMB_Range()` → передати керування. Мета — зафіксувати точну послідовність системних викликів і потрібні capabilities.
-- **Етап 1.** `libpcsxcore` з інтерпретатором (динарек вимкнено), обчислення 1 кадру без виведення, у EKA2L1.
-- **Етап 2.** `gpu_unai` + виведення буфера кадру.
-- **Етап 3.** Увімкнення динареку ari64 із заміненими `RChunk`/`IMB_Range`.
-- **Етап 4.** Звук, ввід, доведення.
+- **Stage 0.** Check of executable memory on a **physical device**: `RChunk`(exec) → write a few ARM instructions → `User::IMB_Range()` → transfer control. The goal is to record the exact sequence of system calls and the required capabilities.
+- **Stage 1.** `libpcsxcore` with the interpreter (dynarec disabled), computing 1 frame without output, in EKA2L1.
+- **Stage 2.** `gpu_unai` + output of the frame buffer.
+- **Stage 3.** Enabling the ari64 dynarec with `RChunk`/`IMB_Range` replaced.
+- **Stage 4.** Sound, input, validation.
 
-Поточний етап — див. `plans/progress.md`.
+The current stage is described in `plans/progress.md`.
 
-## 6. Середовища верифікації та їхні межі
+## 6. Verification environments and their limits
 
-| Середовище | Для чого | Обмеження |
+| Environment | Purpose | Limitations |
 |---|---|---|
-| SDK-емулятор (WINSCW) | Логіка оболонки, файли, мережа; швидка ітерація | x86, ARM не емулює → динарек тут НЕ збирається |
-| **EKA2L1** | Коректність на рівні ARM: завантаження модулів, файли, BIOS, виведення | Перереалізує системні сервери → поведінка `RChunk`/`IMB_Range` **НЕ тотожна** апаратній |
-| Фізичний пристрій | Єдина достовірна перевірка динареку і швидкодії | — |
+| SDK emulator (WINSCW) | Shell logic, files, network; fast iteration | x86, does not emulate ARM → the dynarec does NOT build here |
+| **EKA2L1** | Correctness at the ARM level: module loading, files, BIOS, output | Re-implements the system servers → the behaviour of `RChunk`/`IMB_Range` is **NOT identical** to the hardware |
+| Physical device | The only reliable check of the dynarec and of speed | — |
 
-**КРИТИЧНО:** EKA2L1 не є арбітром працездатності динареку — ані успіх, ані збій у ньому не переносяться на залізо. Якщо ari64 падає всередині EKA2L1 — найімовірніша причина не помилка порту, а нереалізоване кодування інструкції в Dynarmic (кандидат на bug report, не на «фікс порту»).
+**CRITICAL:** EKA2L1 is not the arbiter of whether the dynarec works — neither success nor failure in it carries over to the hardware. If ari64 crashes inside EKA2L1, the most likely cause is not a porting error but an unimplemented instruction encoding in Dynarmic (a candidate for a bug report, not for a "port fix").
 
-Робочий цикл EKA2L1: монтувати каталог хоста як карту пам'яті (MMC) → складальна система кладе свіжі модулі туди → «скласти → перезапустити». Шляхи БЕЗ кирилиці та спецсимволів. Еталон — Nokia N95 8GB (S60v3 FP1); ціль — Belle для Nokia 701.
+The EKA2L1 work cycle: mount a host directory as a memory card (MMC) → the build system puts fresh modules there → "build → restart". Paths WITHOUT Cyrillic and special characters. Reference — Nokia N95 8GB (S60v3 FP1); target — Belle for Nokia 701.
 
-## 7. Логування
+## 7. Logging
 
-Структурований **JSONL** (один JSON-об'єкт на подію) у файл, не `print()`. Мінімум на подію: унікальний id, тип події, витрачений час, тип помилки з фіксованої таксономії (напр. `MEM_ALLOC_FAIL`, `IMB_FAIL`, `DYNAREC_BAILOUT`, `UNMAPPED_ACCESS`, `PANIC`). Для налагодження в EKA2L1 — читати лог з монтованої MMC.
+Structured **JSONL** (one JSON object per event) written to a file, not `print()`. At minimum each event carries: a unique id, the event type, the time spent, and an error type from a fixed taxonomy (e.g. `MEM_ALLOC_FAIL`, `IMB_FAIL`, `DYNAREC_BAILOUT`, `UNMAPPED_ACCESS`, `PANIC`). For debugging in EKA2L1, read the log from the mounted MMC.
 
-## 8. Git-дисципліна
+## 8. Git discipline
 
-**Два репозиторії** (обидва приватні, акаунт `1234bpv`):
+**Two repositories** (both private, account `1234bpv`):
 
-| Репозиторій | Що містить | Гілка |
+| Repository | Contents | Branch |
 |---|---|---|
-| `1234bpv/PS1Emulator` | оболонка, правила, `src/`, `tests/`, `tools-patches/` | `main` |
-| `1234bpv/pcsx_rearmed-symbian` | форк ядра, наші зміни до емулятора | `symbian` |
+| `1234bpv/PS1Emulator` | shell, rules, `src/`, `tests/`, `tools-patches/` | `main` |
+| `1234bpv/pcsx_rearmed-symbian` | fork of the core, our changes to the emulator | `symbian` |
 
-Форк лежить у `PS1Emulator/pcsx_rearmed/` і має два remote: `origin` → наш форк, `upstream` → `notaz/pcsx_rearmed` (для підтягування оновлень). Зміни ядра комітити **туди**, не в основний репозиторій.
+The fork lives in `PS1Emulator/pcsx_rearmed/` and has two remotes: `origin` → our fork, `upstream` → `notaz/pcsx_rearmed` (for pulling in updates). Commit core changes **there**, not in the main repository.
 
-- В основному репо комітяться: `src/`, `tests/`, `tools-patches/`, `work/`, `README.md`, `CLAUDE.md`, `AGENTS.md`, файл плану. **НЕ комітиться:** `docs/`, `plans/`, `configs/`, `pcsx_rearmed/` (окремий репозиторій), бінарні артефакти, вміст `toolchain/`, `eka2l1/`, `firmware/`.
-- `work/` комітиться тому, що ним керується робота агентів: у чистій копії мають бути видні стан, перелік функцій і план. Журнали робіт і заміри лишаються в `plans/` і `docs/` поза сховищем, як і досі.
-- `tools-patches/` — інфраструктура відтворення збірки (патчі SDK, env-скрипт, `.mmp`). Без неї збірку на іншій машині не повторити, тому вона комітиться попри те, що споріднена з `configs/`.
-- Git-автентифікація: `gh` налаштовано як credential helper (`gh auth setup-git`), тож git бере обліковий запис із **активного** акаунта `gh`. Для цих репо активним має бути `1234bpv`.
-- Гілка на фазу: `phase-N-<назва>` / `feat/<назва>`. Злиття в `main` лише після: усі тести проходять + немає невирішених P1.
+- The main repository commits: `src/`, `tests/`, `tools-patches/`, `work/`, `README.md`, `CLAUDE.md`, `AGENTS.md`, the plan file. **NOT committed:** `docs/`, `plans/`, `configs/`, `pcsx_rearmed/` (a separate repository), binary artifacts, the contents of `toolchain/`, `eka2l1/`, `firmware/`.
+- `work/` is committed because agent work is driven by it: a clean copy must show the state, the feature list and the plan. Work journals and measurements stay in `plans/` and `docs/`, outside the repository, as before.
+- `tools-patches/` is the infrastructure for reproducing the build (SDK patches, env script, `.mmp`). Without it the build cannot be reproduced on another machine, so it is committed even though it is related to `configs/`.
+- Git authentication: `gh` is set up as a credential helper (`gh auth setup-git`), so git takes the account from the **active** `gh` account. For these repositories the active account must be `1234bpv`.
+- A branch per phase: `phase-N-<name>` / `feat/<name>`. Merge into `main` only after: all tests pass + no unresolved P1 items.
 - Conventional commits: `feat: fix: test: docs: refactor:`.
-- **БЕЗ маркерів авторства AI в комітах. БЕЗ емодзі** в комітах, коді, коментарях. Коментар у коді — лише коли ЧОМУ не очевидно, одним рядком.
-- Ліцензія upstream — **GPL-2.0**: наші зміни в `pcsx_rearmed/` лишаються відкритими.
+- **NO AI authorship markers in commits. NO emoji** in commits, code or comments. A comment in code only where WHY is not obvious, in one line.
+- The upstream licence is **GPL-2.0**: our changes in `pcsx_rearmed/` remain open.
 
-## 9. Ролі субагентів (зони запису)
+## 9. Subagent roles (write zones)
 
-| Роль | Пише в | Примітка |
+| Role | Writes to | Note |
 |---|---|---|
-| Оркестратор (людина / головний AI) | `CLAUDE.md`, `docs/`, `plans/`, `work/` | Не пише код. Координує, вирішує блокери. |
-| Програміст | `src/`, `configs/`, `pcsx_rearmed/` | Реалізує у feature-гілці. |
-| Тестувальник | `tests/` | **НЕ читає нотатки програміста.** Незалежна перевірка проти `docs/architecture/data-spec.md`. |
-| Рев'ювер | `plans/reports/`, `plans/discussions/` | Читає код і тести. |
+| Orchestrator (the user / main AI) | `CLAUDE.md`, `docs/`, `plans/`, `work/` | Does not write code. Coordinates and resolves blockers. |
+| Programmer | `src/`, `configs/`, `pcsx_rearmed/` | Implements in a feature branch. |
+| Tester | `tests/` | **Does NOT read the programmer's notes.** Independent check against `docs/architecture/data-spec.md`. |
+| Reviewer | `plans/reports/`, `plans/discussions/` | Reads the code and the tests. |
 
-**Рівні виконання (розділ 8 методології).** Рівень 2, атомарне самодостатнє доручення, везе `agy`. Рівні 3-4, де потрібні стале ім'я й збережений контекст, ведуть іменовані підагенти Claude Code (`programmer`, `tester`, `reviewer`, `researcher`) на Sonnet. Рівень на кожну функцію записаний у полі `рівень` у `work/features.json`.
+**Execution levels (section 8 of the methodology).** Level 2, an atomic self-contained assignment, is handled by `agy`. Levels 3-4, where a stable name and a retained context are needed, are run by named Claude Code subagents (`programmer`, `tester`, `reviewer`, `researcher`) on Sonnet. The level of each feature is recorded in the field `level` of `work/features.json`.
 
-## 10. Протокол рев'ю
+## 10. Review protocol
 
-Рев'ювер класифікує знахідки **P1** (блокує злиття) / **P2** (виправити або задокументувати) / **P3** (беклог) і обов'язково відповідає на 3 питання: (1) Яке було найважче рішення? (2) Які альтернативи відкинуто й чому? (3) В чому найменша впевненість? Плюс чеклист відповідності з `data-spec.md`.
+The reviewer classifies findings as **P1** (blocks the merge) / **P2** (fix or document) / **P3** (backlog) and must answer 3 questions: (1) What was the hardest decision? (2) Which alternatives were rejected, and why? (3) Where is the least confidence? Plus a checklist of conformity with `data-spec.md`.
 
-## 11. Протокол «Застряг»
+## 11. The "Stuck" protocol
 
-Максимум **3 спроби** на проблему. Після 3 невдач субагент зупиняється і пише звіт (що пробував, точні помилки, очікуване vs фактичне). Оркестратор шукає в мережі (BUILDING.md EKA2L1, GitHub Issues, Symbian-архіви, PPSSPP-порт) і передає знайдене наступним промптом. Далі — ескалація до людини. Ніколи не крутити той самий збій нескінченно.
+At most **3 attempts** per problem. After 3 failures the subagent stops and writes a report (what it tried, the exact errors, expected vs actual). The orchestrator searches the web (BUILDING.md of EKA2L1, GitHub Issues, Symbian archives, the PPSSPP port) and passes what it finds in the next prompt. After that comes escalation to the user. Never keep cycling on the same failure endlessly.
 
-## 12. Інструменти AI (управління вартістю)
+## 12. AI tools (cost management)
 
-| Завдання | Виконавець | Як викликати |
+| Task | Executor | How to invoke |
 |---|---|---|
-| Атомарне доручення без спільного контексту | `agy` (Gemini Flash, резерв Opus) | `agy-agent "..."`, `WRITE=1` для права правити |
-| Робота, що триває кілька кроків і має пам'ятати проєкт | іменований підагент Claude Code на Sonnet | `programmer`, `tester`, `reviewer`, `researcher` |
-| Межі підсистем, нетривіальні інваріанти, незворотні дії | оркестратор сам | — |
+| Atomic assignment without shared context | `agy` (Gemini Flash, Opus as fallback) | `agy-agent "..."`, `WRITE=1` to allow edits |
+| Work spanning several steps that must remember the project | named Claude Code subagent on Sonnet | `programmer`, `tester`, `reviewer`, `researcher` |
+| Subsystem boundaries, non-trivial invariants, irreversible actions | the orchestrator itself | — |
 
-`agy-check` один раз на початку сесії. Рецензента ніколи не запускати з `WRITE=1`. Не викликати дорогий рівень там, де оркестратор вирішує задачу сам.
+Run `agy-check` once at the start of a session. Never run the reviewer with `WRITE=1`. Do not invoke an expensive level where the orchestrator can solve the task itself.
 
-## 13. Відстеження прогресу
+## 13. Progress tracking
 
-**Точка відновлення — `work/state.md`.** Оновлювати після кожної завершеної одиниці роботи, а не наприкінці сесії. Поруч: `work/план.md` (мета, умова зупинки, спосіб перевірки, підстави пунктів), `work/features.json` (перелік функцій зі станами; пункти не вилучати) і `work/check-state.ps1`, який звіряє перелік зі станом і падає на розходженні.
+**Recovery point — `work/state.md`.** Update it after every completed unit of work, not at the end of the session. Alongside it: `work/plan.md` (goal, stop condition, verification method, grounds for the items), `work/features.json` (list of features with their states; items are not removed) and `work/check-state.ps1`, which checks the list against the state and fails on any divergence.
 
-Протокол сесії: на початку прочитати `work/state.md` і останні коміти, підняти середовище, прогнати наскрізну перевірку, полагодити зламане, узяти одну функцію. Наприкінці: перевірки проходять, дерево чисте, стан оновлено, `pwsh -NoProfile -File work/check-state.ps1` дає нуль.
+Session protocol: at the start, read `work/state.md` and the latest commits, bring up the environment, run the end-to-end check, repair what is broken, and take one feature. At the end: the checks pass, the tree is clean, the state is updated, and `pwsh -NoProfile -File work/check-state.ps1` returns zero.
 
-`plans/progress.md` лишається журналом робіт і історії замірів; нового стану туди не пишуть.
+`plans/progress.md` remains the journal of work and of measurement history; new state is not written there.
 
-## 14. Абсолютні заборони (NEVER)
+## 14. Absolute prohibitions (NEVER)
 
-- НЕ вмикати/лишати NEON- чи SSE-код (`gpu_neon`, NEON-гілки dfsound) — ARMv6 його не має.
-- НЕ вважати EKA2L1 доказом працездатності динареку — лише фізичний пристрій.
-- НЕ переносити `libpicofe`/`frontend/` цілком і НЕ тягнути fbdev/evdev/SDL-залежності.
-- Прошивки Nokia: людина фізично володіє цільовими апаратами (N95 8GB, E90, C5-00.2, 701, E7). Прошивки Nokia розповсюджувала безкоштовно й публічно через Nokia Software Updater з відкритих серверів (звідти їх брали NaviFirm/Phoenix/JAF), тож публічні архіви (Internet Archive) — прийнятне джерело для апаратів у власності. Ігрові образи (BIOS PS1, диски) — окреме питання, надає людина.
-- НЕ комітити `docs/`, `plans/`, `configs/`, `toolchain/`, прошивки, бінарні артефакти. `work/` — навпаки, комітиться (розділ 8).
-- НЕ вилучати й не переписувати пункти `work/features.json`; стан міняється лише після того, як пройшла перевірка з поля `перевірка`.
-- НЕ додавати маркери AI чи емодзі в коміти/код.
-- НЕ вводити нові абстракції та файли понад потрібне (див. анти-over-engineering нижче).
+- Do NOT enable or leave in NEON or SSE code (`gpu_neon`, the NEON branches of dfsound) — ARMv6 does not have them.
+- Do NOT treat EKA2L1 as evidence that the dynarec works — only a physical device counts.
+- Do NOT port `libpicofe`/`frontend/` in full, and do NOT pull in fbdev/evdev/SDL dependencies.
+- Nokia firmware: the user physically owns the target devices (N95 8GB, E90, C5-00.2, 701, E7). Nokia distributed its firmware free of charge and publicly through Nokia Software Updater from open servers (this is where NaviFirm/Phoenix/JAF obtained it), so public archives (Internet Archive) are an acceptable source for devices one owns. Game images (PS1 BIOS, discs) are a separate question, which the user provides.
+- Do NOT commit `docs/`, `plans/`, `configs/`, `toolchain/`, firmware, binary artifacts. `work/`, by contrast, IS committed (section 8).
+- Do NOT remove or rewrite items in `work/features.json`; the state changes only after the check in the field `check` has passed.
+- Do NOT add AI markers or emoji to commits or code.
+- Do NOT introduce new abstractions or files beyond what is needed (see anti-over-engineering below).
 
-## 15. Анти-over-engineering (найвищий пріоритет)
+## 15. Anti-over-engineering (highest priority)
 
-Робити лише попрошене. Редагувати наявні файли, не плодити нові. Найменша зміна, що вирішує задачу. Дотримуватись наявних конвенцій PCSX-ReARMed до введення власних абстракцій. Правильність важливіша за дотепність. Якщо план тягне понад 5 нових файлів — переосмислити.
+Do only what was asked. Edit existing files; do not multiply new ones. The smallest change that solves the task. Follow the existing PCSX-ReARMed conventions before introducing your own abstractions. Correctness matters more than cleverness. If a plan involves more than 5 new files, rethink it.

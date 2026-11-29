@@ -1,1158 +1,1328 @@
-# Стан проєкту PS1Emulator
+# Project state of PS1Emulator
 
-Це точка відновлення. Оновлюється після кожної завершеної одиниці роботи, а не
-наприкінці сесії. Строгі поля нижче читає `work/check-state.ps1`; вільний текст
-під ними - пояснення для людини.
+This is the recovery point. It is updated after each completed unit of work,
+not at the end of the session. The strict fields below are read by
+`work/check-state.ps1`; the free text under them is an explanation for people.
 
-## Поточний стан на 2026-10-04
+## Current state as of 2026-10-04
 
-- Крок: F11-нахил-журнал
-- Функції: 12 з 12
-- Останній прогін перевірок: 2026-09-28: N95 та E90 пройшли однаковий GT-аудіопрофіль; N95 пройшов A/B/B/A профіль стадій SPU й A/B/B/A функціональну перевірку кешу FastCounter зі звуком (600 кадрів, cycle394683185, VRAM MD5 d91f6098...). C5 через виправлений Bluetooth SPP COM5 пройшов GT та Crash A/B зі збігом VRAM/циклів і поверненням робочого релізу. Усі тимчасові зміни на N95/E90 відновлено, C5 залишено з прийнятим релізом замість первісного пошкодженого EXE. `work/check-state.ps1`: 11 з 11.
-- Незакриті зауваження: РЕЛІЗ alpha 1.3 ОПУБЛІКОВАНО 2026-10-04: гілки злито в main/symbian, теги v1.3 в обох репозиторіях, GitHub Release v1.3 (prerelease) з обома SIS, хеші звірено завантаженням. Чотири сценарії меню пройдено на N95 2026-10-04 після злиття (див. розділ «Апаратне приймання 1.3»). ЦИКЛ 2026-10-01 ТРИВАЄ — див. розділ «Цикл огляду, меню й DSP, 2026-10-01» нижче: виправлення в гілці fix/review-2026-10-01 зібрані, але не перевірені на апараті; меню чекає рішення людини. F0–F10 виконано (11 з 11). Пункт 5 оригінального плану — злиття ADPCM+ADSR — відкладено після фізичного профілю: ізольований ADSR оцінено в 17–20 мс на 600 кадрів, але виграш від злиття буферів не виміряно; див. plans/optimisation-plan.md. O4-кеш FastCounter реалізовано, перевірено на N95 і закомічено як окрему зміну; точний виграш у швидкодії не доведено. Поза цим циклом лишається функціональне приймання B1 (CDDA в грі, mute/skip і save/load під час XA; живий звук у GT FMV перевірено) та дослідження інших ігор/апаратів.
-- Наступний крок: немає
+- Step: F11-tilt-log
+- Features: 12 of 12
+- Last check run: 2026-09-28: N95 and E90 passed the same GT audio profile; N95 passed the A/B/B/A profile of the SPU stages and the A/B/B/A functional check of the FastCounter cache with sound (600 frames, cycle394683185, VRAM MD5 d91f6098...). C5, through the fixed Bluetooth SPP COM5, passed GT and Crash A/B with matching VRAM/cycles and with the working release restored. All temporary changes on N95/E90 were restored; C5 was left with the accepted release instead of the original damaged EXE. `work/check-state.ps1`: 11 of 11.
+- Open findings: RELEASE alpha 1.3 PUBLISHED 2026-10-04: branches merged into main/symbian, tags v1.3 in both repositories, GitHub Release v1.3 (prerelease) with both SIS files, hashes verified by download. Four menu scenarios passed on N95 on 2026-10-04 after the merge (see the section "Hardware acceptance 1.3"). THE 2026-10-01 CYCLE IS STILL RUNNING - see the section "Review, menu and DSP cycle, 2026-10-01" below: the fixes on branch fix/review-2026-10-01 are collected but not verified on the phone; the menu awaits the user's decision. F0–F10 done (11 of 11). Item 5 of the original plan - merging ADPCM+ADSR - was postponed until after the physical profile: the isolated ADSR was estimated at 17–20 ms over 600 frames, but the gain from merging the buffers has not been measured; see plans/optimisation-plan.md. The O4 cache of FastCounter is implemented, verified on N95 and committed as a separate change; the exact speed gain is not proven. Outside this cycle remain the functional acceptance B1 (CDDA in the game, mute/skip and save/load during XA; live sound in GT FMV verified) and the research of other games and devices.
+- Next step: none
 
-### Репозиторій перед відкриттям, 2026-11-06
+### Repository before opening, 2026-11-06
 
-Аудит перед публікацією знайшов, що файли стану PCSX (`*.sav`, gzip) містять повну
-копію BIOS на 512 КБ і пам'ять гри. П'ятнадцять таких файлів лежали в історії
-(`docs/measurements/`), і простого вилучення було б мало: сторінка Activity на GitHub
-показує старі коміти й після примусового надсилання. Тому старий репозиторій
-перейменовано на `1234bpv/PS1Emulator-archive-2026-11-06` і залишено приватним, нічого
-в ньому не видалено, а `1234bpv/PS1Emulator` створено заново без цих файлів в усій
-історії. Старий `main` `37d0512` має те саме дерево, що й новий `5d7c760`. Хеші комітів
-до цієї дати змінилися, тому в старих нотатках поза репозиторієм вони не збігаються;
-теги `v1.3`, `v1.4`, `v1.4.1` і релізи відтворено, `ps1emu_full.sis` v1.4.1 має той
-самий SHA-256. Локальна копія старої історії:
+A pre-publication audit found that the PCSX state files (`*.sav`, gzip) contain a
+full copy of the 512 KB BIOS and the game's memory. Fifteen such files were in the
+history (`docs/measurements/`), and simply removing them would not be enough: the
+Activity page on GitHub shows old commits even after a forced push. So the old
+repository was renamed to `1234bpv/PS1Emulator-archive-2026-11-06` and left private,
+nothing in it was deleted, and `1234bpv/PS1Emulator` was created anew without these
+files in the entire history. The old `main` `37d0512` has the same tree as the new
+`5d7c760`. Commit hashes from before this date have changed, so the hashes in old
+notes outside the repository do not match; the tags `v1.3`, `v1.4`, `v1.4.1` and the
+releases were recreated, and `ps1emu_full.sis` v1.4.1 has the same SHA-256. Local
+copy of the old history:
 `SymbianProjects/PS1Emulator-before-clean-history-2026-11-06.bundle`.
 
-Файли `.sav` лишаються на диску й ігноруються git: для відтворення заміру стан
-створюють зі свого диска й свого BIOS (`docs/measurements/f11-game-speed-2026-10-05.md`).
-Обидва репозиторії лишаються приватними, доки їх не відкриє Павло (порядок —
-`publication/план.md`, «Порядок публікації відео 2»). `pcsx_rearmed-symbian` треба
-відкривати разом з основним, бо реліз під GPL посилається на нього.
+The `.sav` files stay on disk and are ignored by git: to reproduce a measurement,
+the state is created from one's own disk and one's own BIOS
+(`docs/measurements/f11-game-speed-2026-10-05.md`). Both repositories stay private
+until Pavlo opens them. The order is in `publication/план.md` under
+«Порядок публікації відео 2» (Video 2 publication order). `pcsx_rearmed-symbian`
+must be opened together with the main one, because the GPL release refers to it.
 
-### Nokia E7: перший запуск 1.4.1, 2026-11-02 - стає й працює, Doom не доходить до гри
+### Nokia E7: first launch of 1.4.1, 2026-11-02 - installs and runs, Doom does not reach the game
 
-Павло поставив `ps1emu_full.sis` на зламаний E7 (прошивка 111.040.1511):
-пакет став, емулятор запускається й показує меню. Його спостереження:
-Doom безкінечно вантажиться; профіль керування E90, який він створював
-останнім, на E7 не підхопив тих самих клавіш; потрібне сенсорне керування.
-Журнали, налаштування й картки пам'яті забрано з `E:\PS1` до
-`plans/runs/2026-11-02_e7-first-run/` перед перепрошиванням.
+Pavlo installed `ps1emu_full.sis` on the broken E7 (firmware 111.040.1511):
+the package installed, the emulator starts and shows the menu. His observations:
+Doom loads endlessly; the E90 control profile, which he had created last, did not
+pick up the same keys on the E7; touch control is needed.
+Logs, settings and memory cards were taken from `E:\PS1` to
+`plans/runs/2026-11-02_e7-first-run/` before the reflash.
 
-З `logs/ps1_stage1.jsonl`:
+From `logs/ps1_stage1.jsonl`:
 
-* машина `0x2002bf96`, екран 640×360, меню відкривається; `fb ok=0
-  hal=360x640 bpp=24`, тобто прямий доступ до кадрового буфера не вдався й
-  вивід іде через DSA з масштабуванням `rgb24scaled`;
-* динарек працює: «test passed», 5682 кадри за 162,7 с без падіння;
-* **вибрано не `.cue`, а `Doom (USA) (Track 1).bin`**: ядро бачить лише
-  доріжку даних (`Track 1 DATA`, кінець на секторі 35939), а сім звукових
-  доріжок відсутні. На C5 2026-10-18 той самий Doom вантажився з `.cue` і
-  бачив усі вісім доріжок (`plans/runs/2026-10-18_video2-c5/C5-doom-r1-a1.jsonl`).
-  Найімовірніша причина безкінечного завантаження — саме це; не перевірено;
-* зі звуком (перший прогін) кожну секунду `snd: stream lost, reopening` -
-  звуковий потік на Symbian^3 обривається; на інших апаратах такого не
-  записано. Другий прогін Павло вів без звуку;
-* `slidekeys: start attach err=-1`: anim DLL `ps1slide.dll` у вікняний
-  сервер Symbian^3 не підключається; RemCon відкривається (`open err=0`) і
-  бачить клавіші гучності (`op=65`, `op=66`);
+* machine `0x2002bf96`, screen 640×360, the menu opens; `fb ok=0
+  hal=360x640 bpp=24`, that is, direct access to the frame buffer failed and
+  the output goes through DSA with `rgb24scaled` scaling;
+* the dynarec works: "test passed", 5682 frames in 162.7 s without a crash;
+* **the `.cue` was not selected; `Doom (USA) (Track 1).bin` was selected**: the
+  core sees only the data track (`Track 1 DATA`, ends at sector 35939), and
+  seven audio tracks are missing. On the C5 on 2026-10-18 the same Doom loaded
+  from the `.cue` and saw all eight tracks
+  (`plans/runs/2026-10-18_video2-c5/C5-doom-r1-a1.jsonl`).
+  The most likely cause of the endless loading is exactly this; not verified;
+* with sound (first run) every second `snd: stream lost, reopening` -
+  the audio stream on Symbian^3 drops out; on other devices this was not
+  recorded. Pavlo ran the second run without sound;
+* `slidekeys: start attach err=-1`: the anim DLL `ps1slide.dll` does not attach to
+  the window server of Symbian^3; RemCon opens (`open err=0`) and sees the volume
+  keys (`op=65`, `op=66`);
 * `cfg/ps1_settings.txt`: `profile=1`, `lang=1`, `cycle=175`.
 
-Наступне, до перепрошивки, якщо Павло захоче: вибрати `Doom (USA).cue`.
-Решта (профіль клавіш, звук, сенсорне керування) - після Reborn.
+The next step, before the reflash, if Pavlo wants: select `Doom (USA).cue`.
+The rest (key profile, sound, touch control) - after Reborn.
 
-### Nokia E7: файли скопійовано на зламаний апарат, 2026-11-01 - замінено записом вище
+### Nokia E7: files copied to the broken phone, 2026-11-01 - replaced by the entry above
 
-Павло повідомив 2026-11-01, що E7 тепер зламаний; чим саме, не записано.
-Апарат підключено по USB у режимі накопичувача, вбудована пам'ять видна на ПК
-як диск `E:` з міткою «Mass memory» (16 068 378 624 B). Скопійовано й звірено
-за MD5 з оригіналами, розбіжностей 0 з 11 файлів:
+Pavlo reported on 2026-11-01 that the E7 is now broken; what exactly was not recorded.
+The phone was connected by USB in mass storage mode; the built-in memory is visible
+on the PC as drive `E:` labelled «Mass memory» (16 068 378 624 B). Copied and checked
+by MD5 against the originals, 0 mismatches out of 11 files:
 
-* `E:\ps1emu_full.sis` (948 368 B) з `work/release-1.4.1`;
+* `E:\ps1emu_full.sis` (948 368 B) from `work/release-1.4.1`;
 * `E:\PS1\bios\scph7502.bin` (524 288 B, MD5 B9D9A0286C33DC6B7237BB13CD46FDEE)
-  з `eka2l1/data/drives/c/bios`;
-* `E:\PS1\games\Doom (USA).cue` і вісім доріжок `.bin`, разом 290 768 352 B,
-  з `work/images-2026-10-18`. Doom обрано як найменшу з наявних ігор.
+  from `eka2l1/data/drives/c/bios`;
+* `E:\PS1\games\Doom (USA).cue` and eight `.bin` tracks, 290 768 352 B in total,
+  from `work/images-2026-10-18`. Doom was chosen as the smallest of the available games.
 
-Пакет ставить Павло вручну: відкрити `ps1emu_full.sis` у файловому менеджері.
-Результат встановлення й першого запуску записати сюди. Нижче - очікування,
-записані до зламу.
+Pavlo installs the package by hand: open `ps1emu_full.sis` in the file manager.
+The result of the installation and of the first launch is to be recorded here.
+Below are the expectations, recorded before the breakage.
 
-### Nokia E7: перша спроба встановлення без підготовки, 2026-10-31 - замінено записом вище
+### Nokia E7: first installation attempt without preparation, 2026-10-31 - replaced by the entry above
 
-Павло купив E7-00 і хоче перевірити, чи стане й запуститься реліз 1.4.1 на
-апараті, який ніхто не готував. Демона на E7 немає, тож пакет ставить сам
-Павло: `work/release-1.4.1/ps1emu_full.sis` (948 368 B) через USB у режимі
-накопичувача або через Bluetooth, далі відкрити у файловому менеджері.
+Pavlo bought an E7-00 and wants to check whether the 1.4.1 release installs and
+starts on a phone that nobody prepared. There is no daemon on the E7, so Pavlo
+installs the package himself: `work/release-1.4.1/ps1emu_full.sis` (948 368 B)
+via USB in mass storage mode or via Bluetooth, then opens it in the file manager.
 
-Очікування до спроби, виміряне з заголовків E32 у
-`S60_3rd_FP1\Epoc32\release\gcce\urel` (розмір EXE 1 558 920 B збігається з
-релізом 1.4.1): `ps1stage1.exe` несе capability `0x1000` (SwEvent), а
-`ps1slide.dll` - `0x134` (PowerMgmt, ReadDeviceData, WriteDeviceData,
-ProtServ). Самопідписаний пакет на незламаному апараті отримує лише права
-користувача (ReadUserData, WriteUserData, NetworkServices, LocalServices,
-Location, UserEnvironment), тож інсталятор, найімовірніше, відмовить ще до
-копіювання файлів. Встановлення самопідписаних програм на E7 уже дозволене
-(Павло, 2026-10-31), але це не те саме, що злам: дозвіл не дає прав понад
-користувацькі. `.mmp` тут знову розходиться зі збіркою: у
-`tools-patches/mmp-stage1/group/stage1.mmp` перелічено сім прав, а EXE несе одне.
+The expectation before the attempt, measured from the E32 headers in
+`S60_3rd_FP1\Epoc32\release\gcce\urel` (EXE size 1 558 920 B matches the 1.4.1
+release): `ps1stage1.exe` carries capability `0x1000` (SwEvent), and `ps1slide.dll`
+carries `0x134` (PowerMgmt, ReadDeviceData, WriteDeviceData, ProtServ). A self-signed
+package on an unbroken phone gets only user rights (ReadUserData, WriteUserData,
+NetworkServices, LocalServices, Location, UserEnvironment), so the installer will
+most likely refuse before copying any files. Installing self-signed programs on the
+E7 is already allowed (Pavlo, 2026-10-31), but that is not the same as a hack: the
+permission does not grant rights beyond user rights. The `.mmp` file again disagrees
+with the build here: `tools-patches/mmp-stage1/group/stage1.mmp` lists seven
+capabilities, while the EXE carries one.
 
-Якщо пакет стане, значить продавець апарат уже зламав. Тоді відкриті
-питання такі: попередження про сумісність через ProductID S60 3rd, вивід на
-екран 640×360, завантаження anim DLL у вікняний сервер Symbian^3 і розкладка
-QWERTY-клавіатури. Результат - точний текст повідомлення інсталятора або
-знімок екрана - записати сюди.
+If the package installs, then the seller has already broken the phone. The open
+questions then are: the compatibility warning because of the S60 3rd ProductID,
+output to the 640×360 screen, loading the anim DLL into the Symbian^3 window server,
+and the layout of the QWERTY keyboard. The result - the exact text of the installer
+message or a screenshot - is to be recorded here.
 
-### Керування: база Slider, медіаклавіші N95 і «Скинути керування», 2026-10-24 - випущено alpha 1.4.1
+### Controls: Slider base, N95 media keys and «Скинути керування» («Reset controls»), 2026-10-24 - alpha 1.4.1 released
 
-Реліз alpha 1.4.1 (2026-10-24, за словом Павла): гілки feat/controls-remcon і
-fix/loadstate-stale-blocks злито в main, форк - fix/loadstate-stale-blocks у symbian, теги
-v1.4.1 в обох репозиторіях, GitHub Release v1.4.1 (prerelease) з ps1emu_full.sis,
-SHA-256 c6dfd49ecdd318fc37985f7ae99434486a9071d393e5964852b1db24c7129646, EXE 1 558 920 B.
-Один пакет: ps1slide.dll усередині, маркер slide.pending прибрано. Бази Slider і E90 - як
-Павло задав на своїх телефонах; на Controls - друга клавіша, очищення рядка, перенесення
-зайнятої клавіші; клавіша галереї N95 перейменовується anim. На E90 E:\sys\bin
-недоступний демонові (-46), тож там реліз ставиться пакетом. C5 у цьому сеансі не оновлено.
+Release alpha 1.4.1 (2026-10-24, according to Pavlo): branches feat/controls-remcon
+and fix/loadstate-stale-blocks merged into main, the fork - fix/loadstate-stale-blocks
+in symbian, tags v1.4.1 in both repositories, GitHub Release v1.4.1 (prerelease) with
+ps1emu_full.sis, SHA-256 c6dfd49ecdd318fc37985f7ae99434486a9071d393e5964852b1db24c7129646,
+EXE 1 558 920 B. One package: ps1slide.dll inside, the slide.pending marker removed.
+The Slider and E90 bases are set as Pavlo set them on his phones; on Controls - a
+second key, line clearing, moving an occupied key; the N95 gallery key is renamed to
+anim. On the E90, E:\sys\bin is unavailable to the daemon (-46), so there the release
+is installed as a package. The C5 was not updated in this session.
 
-Перша частина роботи (історія). Anim DLL `ps1slide.dll` переносить
-свій обробник на початок списку wserv і перейменовує сирі 0xb6..0xb9 на F21..F24, поки
-вікно емулятора у фокусі. На N95 зонд keyprobe: без anim впорснуті 0xb6/0xb7 не доходять,
-з anim доходять усі чотири як 0x74..0x77 (два прогони, plans/runs/2026-10-24_controls).
-Фізичні коди медіаклавіш N95 (0xb6..0xb9) підтвердив журнал Павла. Пункт CONTROLS ->
-«Скинути керування» перевірено на N95. Остаточна рецензія Sonnet: P1 немає, P2-1..P2-4
-закрито, решта P3 - у work/план.md. Довідка 33 мовами. Налаштування Павла відновлено.
+The first part of the work (history). The anim DLL `ps1slide.dll` moves its handler to
+the start of the wserv list and renames the raw 0xb6..0xb9 to F21..F24 while the
+emulator window is in focus. On the N95, the keyprobe probe: without anim the injected
+0xb6/0xb7 do not arrive, with anim all four arrive as 0x74..0x77 (two runs,
+plans/runs/2026-10-24_controls). The physical codes of the N95 media keys
+(0xb6..0xb9) were confirmed by Pavlo's journal. The item CONTROLS -> «Скинути керування»
+(«Reset controls») was checked on the N95. The final review by Sonnet: no P1, P2-1..P2-4
+closed, the rest P3 - in work/plan.md. Help in 33 languages. Pavlo's settings restored.
 
-### Завантаження стану з іншого екрана гри, 2026-10-24 - виправлено, увійшло в 1.4.1
+### Loading a save state from another game screen, 2026-10-24 - fixed, included in 1.4.1
 
-Павло на C5: слот 5 NFS, завантажений під час заставки Sony або з меню гри, лишав
-гру на екрані завантаження (6 к/с, 16,7 мс під обмежувачем); з гонки завантажувався
-правильно. Причина: f0088e1 (2026-08-25) пропускав new_dynarec_load_blocks цілком,
-а з ним і позначення застарілими блоків, скомпільованих зі старої пам'яті. Виправлення
-у форку 81bc7b1 (гілка fix/loadstate-stale-blocks): за пропуску викликається
-new_dynarec_invalidate_all_pages(). Павло перевірив на C5 усі три випадки - гаразд.
-GT на C5 зі звуком 34434 мс на 1200 кадрів (1.4: 34516). Версія в pkg 1,4,1; пакети
-plans/runs/2026-10-24_loadstate (full SHA-256 a7fd60c4...). EXE 1 538 652 B, crc32
-2dec488f залито на C5 і N95; на E90 PUT дав ERR open -46 (латки efpatch у цьому сеансі
-не діють), SIS покладено в E:\PS1\ps1emu_1_4_1_full.sis для встановлення людиною.
-Гілки не злито, GitHub Release 1.4.1 не створено - рішення людини.
+Pavlo on the C5: slot 5 of NFS, loaded during the Sony splash screen or from the game
+menu, left the game on the loading screen (6 fps, 16.7 ms under the limiter); from the
+race it loaded correctly. Cause: f0088e1 (2026-08-25) skipped new_dynarec_load_blocks
+entirely, and with it the marking of blocks as stale, compiled from the old memory.
+The fix is in the fork 81bc7b1 (branch fix/loadstate-stale-blocks): when the skip
+happens, new_dynarec_invalidate_all_pages() is called. Pavlo checked all three cases
+on the C5 - fine. GT on the C5 with sound 34434 ms for 1200 frames (1.4: 34516).
+Version in pkg 1,4,1; packages in plans/runs/2026-10-24_loadstate (full SHA-256
+a7fd60c4...). EXE 1 538 652 B, crc32 2dec488f uploaded to the C5 and N95; on the E90
+the PUT gave ERR open -46 (efpatch patches do not work in this session), and the SIS
+was placed in E:\PS1\ps1emu_1_4_1_full.sis for installation by the user. The branches
+were not merged and GitHub Release 1.4.1 was not created - the user's decision.
 
-Там само, заміри: стан Doom закінчується на кадрі 6000, де stage1.cpp:2448 безумовно
-пише знімки на карту (13-19 с у часі проходу), тож усі старі числа Doom занижено;
-виправлено за позначкою progress (plans/runs/2026-10-23_c5-recheck/результат.md).
-README Doom не містить.
+Also, measurements: the Doom state ends at frame 6000, where stage1.cpp:2448
+unconditionally writes snapshots to the card (13-19 s of the run time), so all the old
+Doom numbers are understated; corrected by the progress mark
+(plans/runs/2026-10-23_c5-recheck/результат.md). The README does not contain Doom.
 
-### Клавіша нахилу, журнал налагодження й обмежувач частоти, 2026-10-08 - завершено, alpha 1.4
+### Tilt key, debug log and frame-rate limiter, 2026-10-08 - completed, alpha 1.4
 
-Запит людини після гри в NFS Porsche: окрема клавіша обнулення нахилу і журнал
-налагодження, що вмикається з меню, для звітів від інших людей. Привід - підвисання
-виводу на кілька секунд після довгої гри, коли емуляція йшла далі.
+A request from the user after playing NFS Porsche: a separate key to reset the tilt,
+and a debug log, switched on from the menu, for reports from other people. The trigger
+was output freezing for several seconds after a long game, while the emulation kept going.
 
-Зроблено в гілці feat/tilt-key-debug-log: рядок Tilt zero після 14 кнопок у Controls...
-(типово C, btn14; пресети й бази його не чіпають); пункт Debug log у System (ключ debug,
-лише в глобальному файлі). stage1.cpp dbgStep пише раз на секунду подію dbg, події hitch
-(кадр або пауза поза циклом >= 150 мс) і stall (лічильник показаних кадрів стоїть >= 1 с).
-Переклади 33 мов: plans/i18n-2026-10-08 (agy, validate.js OK). README: розділ Reporting a
-problem. Реліз і пакет зібрано (EXE 1 537 640 B). На апараті НЕ перевірено: телефон був
-недосяжний (ПК в іншій мережі, 100.93.5.0/24).
+Done in the branch feat/tilt-key-debug-log: the line Tilt zero after 14 buttons in
+Controls... (default C, btn14; presets and bases do not touch it); the item Debug log
+in System (key debug, only in the global file). stage1.cpp dbgStep writes a dbg event
+once a second, hitch events (a frame or a pause outside the loop >= 150 ms) and stall
+events (the shown-frame counter stands still for >= 1 s).
+Translations into 33 languages: plans/i18n-2026-10-08 (agy, validate.js OK). README:
+section Reporting a problem. Release and package built (EXE 1 537 640 B). NOT verified
+on the phone: the phone was unreachable (the PC was on another network, 100.93.5.0/24).
 
-Огляд рецензента Sonnet (лише читання): виправлено обидва P1 - GL-шлях рахував утримані кадри
-(glrHoldFrames) і кадри під системним вікном рахувались показаними (voutSymbianPresentsHidden);
-P2 - час власного запису журналу не йде в out, iDebug переживає скасування перезапуску й
-обмежений у Clamp, пресет RPG і база C5 переносять клавішу нахилу з C на вільну (FreeTiltKey).
-Пакет: plans/runs/2026-10-08_nfs_stall/ps1emu_full.sis (EXE 1 538 068 B).
+Review by the Sonnet reviewer (read-only): both P1 items fixed - the GL path counted
+held frames (glrHoldFrames) and frames under the system window were counted as shown
+(voutSymbianPresentsHidden); P2 - the time spent writing the log itself is not counted
+in out, iDebug survives the cancellation of a restart and is limited in Clamp, and the
+RPG preset and the C5 base move the tilt key from C to a free one (FreeTiltKey).
+Package: plans/runs/2026-10-08_nfs_stall/ps1emu_full.sis (EXE 1 538 068 B).
 
-Старий журнал NFS (plans/runs/2026-10-08_nfs_stall/old_*, beat_table.txt): за 18 хв гри цикл кадрів
-не зупинявся (пульс кожні 3,1-3,6 с), DSA під час гри не втрачалось. У гонці шість 3-секундних
-проміжків з 16-18 к/с замість 25-26 (~1 с втрати кожен): 338, 890, 896, 918, 1024, 1030 с.
-Причину пульс не розрізняє - чекаємо журнал налагодження. Побічно: у меню й завантаженнях
-емуляція йде 62-95 к/с, тобто обмежувача частоти немає (не перевірено, чи це впливає на гру).
-Новий EXE і 33 довідки залито на N95 2026-10-08; сценарій не дійшов до гри - клавіатура
-телефона була заблокована (Розблок.), налаштування повернуто з orig_ps1_settings.txt.
+The old NFS journal (plans/runs/2026-10-08_nfs_stall/old_*, beat_table.txt): over 18 min
+of play the frame cycle did not stop (a pulse every 3.1-3.6 s), DSA was not lost during
+play. In the race there were six 3-second intervals at 16-18 fps instead of 25-26
+(about 1 s lost each): 338, 890, 896, 918, 1024, 1030 s. The pulse does not tell the
+cause apart - we are waiting for the debug log. Incidentally: in the menu and in
+loadings the emulation runs at 62-95 fps, that is, there is no frame-rate limiter
+(not verified whether this affects the game). The new EXE and 33 help files were
+uploaded to the N95 on 2026-10-08; the scenario did not reach the game - the phone's
+keypad was locked («Розблок.» («Unlock»)), and the settings were restored from
+orig_ps1_settings.txt.
 
-Обмежувач частоти (запит людини 2026-10-08: у меню й відео гра й звук зашвидкі): stage1.cpp
-limitFrame - дедлайн за FastCounter, 59.94/50 к/с, User::AfterHighRes, борг понад 4 кадри
-скидається; лише GUI без аргументів командного рядка (заміри не обмежені). Час очікування
-в журналі налагодження - поле wait, з step він виключений. Зібрано й залито на N95
-(EXE 1 538 588 B); на апараті не перевірено - клавіатура заблокована.
+The frame-rate limiter (the user's request of 2026-10-08: in menus and videos the game
+and the sound are too fast): stage1.cpp limitFrame - a deadline by FastCounter,
+59.94/50 fps, User::AfterHighRes, a debt of more than 4 frames is reset; only the GUI
+without command-line arguments (measurements are not limited). The waiting time in the
+debug log is the field wait; it is excluded from step. Built and uploaded to the N95
+(EXE 1 538 588 B); not verified on the phone - the keypad is locked.
 
-Людина перевірила все на N95 (клавіша нахилу, журнал, обмежувач) - гаразд. Випущено alpha 1.4:
-версія в pkg 1,4,0, гілку злито в main, тег v1.4, GitHub Release v1.4 (prerelease) лише з
-ps1emu_full.sis, SHA-256 505f37beb67fc659e6a8479bfb02c97c8119b8bfaba96167041feee899a28e97,
-EXE 1 538 588 B, можливості 00000000 00001000. Ядро після v1.3 не змінювалось.
+The user checked everything on the N95 (tilt key, log, limiter) - fine. Alpha 1.4
+released: version in pkg 1,4,0, branch merged into main, tag v1.4, GitHub Release v1.4
+(prerelease) with ps1emu_full.sis only, SHA-256
+505f37beb67fc659e6a8479bfb02c97c8119b8bfaba96167041feee899a28e97,
+EXE 1 538 588 B, capabilities 00000000 00001000. The core has not changed since v1.3.
 
-Гіпотези для NFS (не перевірено): DSA відібрало системне вікно (у журналі події dsa abort /
-recovered ms=...), запис на картку, придушення показу dirty-логікою. Журнал тієї сесії міг
-лишитися в `E:\PS1\logs\ps1_stage1.jsonl` або _prev.jsonl, якщо емулятор запускали не більше
-одного разу після неї. Репозиторій приватний: посилання на issues у README запрацює для
-інших лише після відкриття репозиторію (рішення людини).
+Hypotheses for NFS (not verified): DSA took the system window away (in the journal,
+the events dsa abort / recovered ms=...), writing to the card, suppression of the
+display by dirty-logic. The journal of that session could have remained in
+`E:\PS1\logs\ps1_stage1.jsonl` or _prev.jsonl, if the emulator was started no more
+than once after it. The repository is private: the links to issues in the README will
+work for others only after the repository is opened (the user's decision).
 
-### Мови, README і огляд, 2026-10-06/07 — завершено
+### Languages, README and review, 2026-10-06/07 — completed
 
-33 мови в обох проєктах (об'єднання переліків, рішення людини). PS1: таблиці меню в
-`src/symbian/strings.json`, `i18n.cpp` генерує `node tools-patches/gen_strings.js`;
-довідка `help/<code>.txt` для всіх 33, пакети їх встановлюють. Переклади: agy
-(Gemini, потім Opus до вичерпання обох квот) і підагенти Sonnet; перевірка
-`plans/i18n-2026-10-06/validate.js`. Перша версія частини мов була без діакритики
-(hr lt ca цілком, старі рядки it pl de fr es pt tr) — виправлено. На N95 знято меню
-16 мов (`plans/runs/2026-10-07_lang_check/sheet*.png`): квадратики дала лише румунська з
-комою знизу (U+0219/U+021B відсутні у шрифті) — переведено на седиль в обох проєктах,
-validate.js тепер їх забороняє. Розгін: 851e28c + наступний коміт (румунська).
-Огляд `plans/reports/review-2026-10-06.md`: виправлено P1 витяг BIOS блокував імпорт,
-P1 неатомарне збереження стану (тепер .new + перевірка запису й gzclose; на N95
-збереження/завантаження слота пройшло, шлях повної картки не перевірено), P2 g_cancel,
-P2 7z PropsOffset (N95: SHA образу з другої папки збігся). Відкрито з огляду: P2
-імпорт лише першого диска з багатодискового архіву, S-19 обрізання імен до 32 знаків,
-S-25 нелатинські імена, ndrc_skip_load_blocks. Аудит функцій проти PPSSPP/DuckStation
-(картки на гру, справжні знімки, зміна диска, автозбереження, чити, прискорення) —
-переказано людині, рішення не ухвалено. Нахил: нуль при поверненні з меню, на апараті
-НЕ перевірено (потрібна людина). Новий реліз не публікувався — узгодити з людиною.
-Рядки розгону без діакритики (fr es it pt cs sv tr ro hu майже всі рядки меню) — НЕ
-виправлено: підагент упав на ліміті; наступний крок там.
+33 languages in both projects (merging of the lists, the user's decision). PS1: menu
+tables in `src/symbian/strings.json`, `i18n.cpp` is generated by
+`node tools-patches/gen_strings.js`; help `help/<code>.txt` for all 33, the packages
+install them. Translations: agy (Gemini, then Opus until both quotas were exhausted)
+and Sonnet subagents; check `plans/i18n-2026-10-06/validate.js`. The first version of
+some languages had no diacritics (hr lt ca entirely, old lines it pl de fr es pt tr) -
+fixed. On the N95 the menu of 16 languages was photographed
+(`plans/runs/2026-10-07_lang_check/sheet*.png`): boxes appeared only for Romanian with
+comma below (U+0219/U+021B missing from the font) - switched to cedilla in both
+projects, and validate.js now forbids them. Overclocking: 851e28c plus the next commit
+(Romanian). Review `plans/reports/review-2026-10-06.md`: fixed P1 - the BIOS extraction
+blocked the import; P1 - non-atomic saving of the state (now .new plus a check of the
+write and gzclose; on the N95 saving/loading of a slot passed, the path with a full
+card was not checked); P2 g_cancel; P2 7z PropsOffset (N95: the SHA of the image from
+the second folder matched). Left open from the review: P2 import of only the first disc
+from a multi-disc archive, S-19 truncation of names to 32 characters, S-25 non-Latin
+names, ndrc_skip_load_blocks. An audit of the functions against PPSSPP/DuckStation
+(per-game cards, real snapshots, disc change, autosave, cheats, acceleration) was
+reported to the user; no decision was made. Tilt: zero on return from the menu, NOT
+verified on the phone (the user is needed). No new release was published - to be agreed
+with the user. The overclocking strings without diacritics (fr es it pt cs sv tr ro hu,
+almost all menu strings) - NOT fixed: the subagent fell over at the limit; the next step
+is there.
 
-### Повтор штатної серії N95, 2026-10-06
+### Repeat of the stock N95 series, 2026-10-06
 
-Штатна колонка N95 у F11 не відтворилася. Gran Turismo на m86/CORE04360644
-(звірено з регістрів до й після) дав 45639/45893/45674 мс проти 65242 мс у F11 при
-однаковій роботі (cycle733371181, 601 показаний кадр): 43.79% замість 30.66%.
-Відношення useroc m111 до повтору 1.303 при підйомі тактування на 29.07%, тобто
-надлінійного приросту немає. Повтор решти 11 ігор (15:44–17:23) дав те саме:
-F11-stock довший на 21–80%, приріст useroc до нового stock 27.7–31.6%, C5 швидший
-за N95-stock у 1.01–1.51 раза. У Wing перший прогін був повільним удвічі
-(53186 мс проти 25406/25059) на тому самому тактуванні; трійку повторено
-(25181/25463/25094). Отже, повільний стан епізодичний, причину не встановлено.
-README оновлено новою штатною колонкою. Запис:
-`plans/runs/2026-10-06_n95-stock-retest/result.md`. Оригінальні файли N95 повернуто
-й звірено; телефон лишено на m86 до перезавантаження, автозапуск поверне m111.
+The stock N95 column in F11 was not reproduced. Gran Turismo on m86/CORE04360644
+(checked against the registers before and after) gave 45639/45893/45674 ms against
+65242 ms in F11 with the same work (cycle733371181, 601 shown frames): 43.79% instead
+of 30.66%. The ratio of useroc m111 to the repeat is 1.303 for a clock increase of
+29.07%, that is, there is no super-linear gain. The repeat of the remaining 11 games
+(15:44–17:23) gave the same: F11-stock is longer by 21–80%, the useroc gain to the new
+stock is 27.7–31.6%, and C5 is faster than N95-stock by 1.01–1.51 times. In Wing the
+first run was twice as slow (53186 ms against 25406/25059) at the same clock
+configuration; the triple was repeated (25181/25463/25094). Therefore the slow state is
+episodic; the cause is not established. The README was updated with the new stock
+column. The record: `plans/runs/2026-10-06_n95-stock-retest/result.md`. The original
+N95 files were restored and checked; the phone was left on m86 until a reboot, and
+autostart will restore m111.
 
-### Зупинка F11, 2026-10-05 20:27 — N95 недосяжний
+### F11 stop, 2026-10-05 20:27 — N95 unreachable
 
-72 дійсні прогони/24 трійки: всі12 ігор C5 і N95-stock. Усі12 gameplayстанів прийняті, Wing56000 SHA27728255...2312A7, навігація6/10. C5 Wing19985/20039/19984ms, медіана24.018FPS/100.075%, endcycle3320140588 збігаєтьсяN95stock. Аудит72runs/12states/24stockclockchecks пройдено. C5 остаточно повернуто14/14SHA, input/interpвідсутні, EXE4CE2sysHash962048C4; KOMPUTERавторизаціюскасовановостанньомуBTсеансі20:24:42, SHOTlockgone, PAVLOнезмінений. До C5 більше не підключатися без потреби.
+72 valid runs / 24 triples: all 12 games on the C5 and N95-stock. All 12 gameplay states
+accepted; Wing 56000 SHA 27728255...2312A7; navigation 6/10. C5 Wing 19985/20039/19984 ms,
+median 24.018 FPS / 100.075%, end cycle 3320140588 matches N95 stock. Audit of 72 runs /
+12 states / 24 stock clock checks passed. The C5 was finally restored: 14/14 SHA, input and
+interp absent, EXE 4CE2 sysHash 962048C4. The KOMPUTER authorization was cancelled in the
+last BT session at 20:24:42, the SHOT lock is gone, PAVLO unchanged. Do not connect to the
+C5 again without need.
 
-N95 всіstockзавершеноbefore95/triple96–98/after99 Wing. BeforeOCprobe100stock. ocgui2.3.0зC:/sys/bin: APPчерезUIDнестворивdaemonproc; WAITFGприймаєпідрядокe0001011без0x. MULT129AUTO/L3=6/MPU2/KEEPтак; CONFIRM20:20 успіхlive129st0CORE04360846. Probe101 та castbefore102actualPLL00081400/CORE04360846/MPU2, ядро495360BUS165120DSS123840. ПеревіркиберутьactualPLL/CORE/MPU, анеісторичнийописstock. boot.datпрочитано68байт/SHA3522F5C7...1003FF3, не записували; окремогоBUSGUARDрядкаUIнемає, жодного захистунеперемикали.
+All N95 stock runs completed: before 95 / triple 96–98 / after 99 Wing. Before OC probe 100
+stock. ocgui 2.3.0 from C:/sys/bin: APP via UID did not create the daemon proc; WAITFG accepts
+the substring e0001011 without 0x. MULT 129 AUTO/L3=6/MPU2/KEEP yes; CONFIRM 20:20 success,
+live 129 st0 CORE 04360846. Probe 101 and cast before 102: actual PLL 00081400/CORE 04360846/MPU2,
+core 495360 BUS 165120 DSS 123840. The checks take actual PLL/CORE/MPU, not the historical
+description of stock. boot.dat read, 68 bytes / SHA 3522F5C7...1003FF3, not written; there is
+no separate BUSGUARD line in the UI, and no protection was switched.
 
-cpu50cast-r1сценарій20:22:48–20:26:23: SCRIPTзапущено, WAITFGтаSLEEP86126; сімвнутрішніхавтореконектівклієнта, ObjectDisposedException/System.Net.Sockets.NetworkStream, exit1. JSONL/повнийtrace/afterclockнеотримані; прогіннеприйнято. INFO20:26:53далаdaemon not respondingat192.168.3.22. scan20:27:26–20:27:42далаno daemon foundontheLAN. Після3перевіроктелефонибільшенеопитували. Причинувтратидоступу/зависання/ребутне доведено. taskComplete=false, cpu50valid0/36, поточні18файлівN95щеНЕповернуто. Останнімuploadбулиstock-Castlevania/settingsіcast-gameplaybench.
+The cpu50 cast-r1 scenario 20:22:48–20:26:23: SCRIPT started, WAITFG and SLEEP 86126; seven
+internal auto-reconnects of the client, ObjectDisposedException/System.Net.Sockets.NetworkStream,
+exit 1. JSONL, the full trace and the after-clock were not received; the run was not accepted.
+INFO at 20:26:53 gave: daemon not responding at 192.168.3.22. Scan 20:27:26–20:27:42 gave: no
+daemon found on the LAN. After 3 checks the phone was no longer polled. The cause of the loss of
+access, the hang or the reboot is not established. taskComplete=false, cpu50 valid 0/36, the
+current 18 N95 files are still NOT restored. The last uploads were stock-Castlevania/settings
+and cast-gameplay bench.
 
-Наступна дія після відновлення доступу користувачем: INFO/PS/STATUS N95, прочитати actual clocks без зміни тактування; якщоm129/L3=6 підтверджені — отримати E:/tester/N95-cpu50-cast-r1.log та E:/PS1/logs/ps1_stage1.jsonl, встановити фактичний procID (очікуванийcast103), перевірити1200/exit0/DSA/cycles/error0; тількипісляцьогоприйматиабоповторювати. Не запускати measure-cpu50-all.ps1 наосліп: врахуватиproc103іpossiblecompletedrun та зберегти старі failuremarkers підіншоюназвою. Далі всіcpu50трійкиbefore/afterрегістрів, фінальнеповернення18файлівN95/readbackSHA, GETboot.dat/exE, фінальнийcpu50clock, audit-final.ps1, write-report -Final, export/commitбезpush. Не зменшуватиL3, неREBOOT/RESTORESTOCK. До відновленнядоступу зупинка за правилом завдання; звіттаstand-stop.json описують блокер.
+The next action after access is restored by the user: INFO/PS/STATUS of the N95; read the actual
+clocks without changing the clock configuration; if m129/L3=6 are confirmed, obtain
+E:/tester/N95-cpu50-cast-r1.log and E:/PS1/logs/ps1_stage1.jsonl, establish the actual procID
+(expected cast103), check 1200/exit0/DSA/cycles/error0; only after that accept or repeat. Do not
+run measure-cpu50-all.ps1 blindly: account for proc103 and a possibly completed run, and keep the
+old failure markers under another name. Then all cpu50 triples before/after the registers, the
+final return of the 18 N95 files with a readback SHA, GET of boot.dat/exE, the final cpu50 clock,
+audit-final.ps1, write-report -Final, export/commit without push. Do not lower L3; no REBOOT or
+RESTORE STOCK. Until access is restored the stop follows the task rule; the report and
+stand-stop.json describe the blocker.
 
-### Продовження F11, 2026-10-05 17:44 — стенд відновився
+### F11 continuation, 2026-10-05 17:44 — the bench recovered
 
-Локальний PowerShell запускається за 0,18 с. C5 INFO/PS відповіли,
-Trek nav3 SCRIPT DONE29; повний trace отримано. N95 знайдений scan INFO
-за тією самою 192.168.3.22, screen320x240, script N95-colin-nav7 DONE20.
-Перша перевірка дала хибну недосяжність через -Ip192.168.3.22:2323:
-клієнт очікує лише IP, порт2323 окремий/default. Далі лише явний plain IP.
-C5 Trek23000 прийнято: early FB proc52 і чистий SHOT proc53 підтвердили корабель/HUD. Трійка54–56 завершена23623/23858/23601ms, медіана25.399FPS/84.663%, error0, cycle2031675182. Новий стан1835418байт у manifest; загалом51 прогін/17 трійок. C5 Warzone nav1 proc57 починається.
-N95 Colin nav8 proc67/save62500 завершена1190204байт, SHOT показує Setup; nav9 proc68 load65000/save67000 триває(session14064):
-Nav9 proc68/save67000 завершена2061537байт; ранній FB proc69 підтвердив race/HUD, Finland stage1 timer00:11:37. Прийнято colin-start.sav/frame67000; nav9/10. Чистий SHOT proc70 завершено; перед серією probe71 m86 CORE04360644. Colin r1 proc72 завершив1200кадрів108814ms,5.468FPS/18.380%,error0,cycle3945987890. Трійка72–74 завершена108814/108066/108616ms, медіана5.478FPS/18.413%,error0,cycle3945987890. Probe71/75 stock. N95 Trek verify76 раннійFB збігається з C5; cleanSHOT77 підтвердив scene; probe78 stock, трійка79–81 завершена47653/48003/47722ms, медіана12.573FPS/41.909%,error0,cycle2031675182. Probe78/82 stock. Загалом57 прогонів/19 трійок. N95 Wing nav1 proc83 save2500 триває(session40877). C5 Warzone nav1–3/save4000/14000/24000 — меню. Nav4 proc60 interactive: right=logical UP у ландшафті також на C5; New Campaign->Normal. Save37000 rc0 size1224515, shutdown7001frames143725ms. Nav5 proc61/save45000 rc0 size1877951; SHOT показує карту/техніку/ресурс1500, verify62 раннійFB і чистий SHOT63 підтвердили карту/техніку/ресурс1500. Прийнято warzone-start.sav/load45000 SHA01A9000F...60CDE7; трійка C5-warzone64–66 триває(session29476).
-51 прийнятий прогін/17 трійок; 10 прийнятих станів. N95 stock, cpu50 не застосований.
-Фінальне відновлення файлів і C5 BT-авторизації лишається обов'язковим.
-Попередній розділ зупинки нижче — історичний, блокер більше не активний.
-### Зупинка продовження: локальний PowerShell, 2026-10-05 15:56
+The local PowerShell starts in 0.18 s. C5 INFO/PS replied, Trek nav3 SCRIPT DONE 29; the full
+trace was received. N95 found by scan INFO at the same 192.168.3.22, screen 320x240, script
+N95-colin-nav7 DONE 20. The first check gave a false unreachability because of -Ip
+192.168.3.22:2323: the client expects only the IP, port 2323 is separate/default. From then on
+only an explicit plain IP. C5 Trek 23000 accepted: early FB proc 52 and a clean SHOT proc 53
+confirmed the ship/HUD. Triple 54–56 completed 23623/23858/23601 ms, median 25.399 FPS / 84.663%,
+error 0, cycle 2031675182. New state 1835418 bytes in the manifest; in total 51 runs / 17 triples.
+C5 Warzone nav1 proc 57 is starting.
+N95 Colin nav8 proc 67 / save 62500 completed 1190204 bytes, SHOT shows Setup; nav9 proc 68 load
+65000 / save 67000 is in progress (session 14064):
+Nav9 proc 68 / save 67000 completed 2061537 bytes; early FB proc 69 confirmed race/HUD, Finland
+stage1 timer 00:11:37. Accepted colin-start.sav / frame 67000; nav9/10. Clean SHOT proc 70
+completed; before the probe 71 series, m86 CORE 04360644. Colin r1 proc 72 completed 1200 frames
+in 108814 ms, 5.468 FPS / 18.380%, error 0, cycle 3945987890. Triple 72–74 completed
+108814/108066/108616 ms, median 5.478 FPS / 18.413%, error 0, cycle 3945987890. Probe 71/75 stock.
+N95 Trek verify 76 early FB matches the C5; clean SHOT 77 confirmed the scene; probe 78 stock,
+triple 79–81 completed 47653/48003/47722 ms, median 12.573 FPS / 41.909%, error 0, cycle 2031675182.
+Probe 78/82 stock. In total 57 runs / 19 triples. N95 Wing nav1 proc 83 save 2500 is
+in progress (session 40877). C5 Warzone nav1–3 / save 4000/14000/24000 — menu. Nav4 proc 60
+interactive: right = logical UP in landscape also on the C5; New Campaign -> Normal. Save 37000
+rc 0 size 1224515, shutdown 7001 frames 143725 ms. Nav5 proc 61 / save 45000 rc 0 size 1877951;
+SHOT shows the map/vehicle/resource 1500; verify 62 early FB and clean SHOT 63 confirmed the
+map/vehicle/resource 1500. Accepted warzone-start.sav / load 45000 SHA 01A9000F...60CDE7; triple
+C5-warzone 64–66 is in progress (session 29476).
+51 accepted runs / 17 triples; 10 accepted states. N95 stock, cpu50 not applied.
+The final restoration of the files and of the C5 BT authorization remains mandatory.
+The earlier stop section below is historical; the blocker is no longer active.
+### Continuation stop: local PowerShell, 2026-10-05 15:56
 
-Прийнято 48 прогонів у 16 трійках для восьми ігор на C5/N95-stock.
-Нових виміряних рядків після цього немає. N95 лишається stock; cpu50
-не застосовано. Оригінальні файли після поточного тестування ще НЕ
-повернено; попередні аудити відновлення стосуються попередньої фази.
-Тимчасову авторизацію KOMPUTER у Bluetooth C5 також ще не повернено.
+Accepted 48 runs in 16 triples for eight games on C5/N95-stock.
+No new measured lines since then. The N95 remains stock; cpu50
+is not applied. The original files are still NOT restored after the
+current testing; the earlier restoration audits concern the earlier phase.
+The temporary KOMPUTER authorization in the C5 Bluetooth has also not yet been restored.
 
-Зупинка за правилом трьох спроб усунення збою стенду: локальний запуск
-pwsh без профілю, Windows PowerShell без профілю (звичайна/encoded проста
-команда Write-Output 123) і окремий дочірній Windows PowerShell із
-PSModulePath лише на наявний каталог Windows не дали stdout/stderr.
-Остання перевірка обмежена 15 с: ETIMEDOUT, SIGTERM; точний маркер
-shell-startup-check.json. cmd, Node та читання D: працюють. Причину
-затримки PowerShell не встановлено; вона не доводить відключення C5.
-Нові підключення до телефонів не виконувались після діагностики.
+A stop under the rule of three attempts to eliminate a bench failure: the local launch of
+pwsh without a profile, Windows PowerShell without a profile (the plain and the encoded
+simple command Write-Output 123), and a separate child Windows PowerShell with PSModulePath
+pointing only to the existing Windows directory did not give stdout/stderr. The last check was
+limited to 15 s: ETIMEDOUT, SIGTERM; the exact marker shell-startup-check.json. cmd, Node and
+reading D: work. The cause of the PowerShell delay is not established; it does not prove that
+the C5 was disconnected. No new connections to the phones were made after the diagnosis.
 
-C5 Trek nav2/proc49 зберегла frame14000, ранній FB verification/proc50
-показав корабель/HUD та навчання R2. Nav3/proc51 зберегла frame23000
-rc=0 size1835418; GET повний, shutdown frames3001 ms74490, exit0.
-Клієнт сценарію перевищив 330 с; локального повного scenario.log немає.
-Цей стан НЕ прийнятий у manifest без раннього FB/SHOT після завантаження.
-Після відновлення ПК перевірити живі процеси C5 перед запуском proc52.
+C5 Trek nav2/proc 49 saved frame 14000; early FB verification/proc 50 showed the ship/HUD and
+the R2 training. Nav3/proc 51 saved frame 23000 rc=0 size 1835418; GET complete, shutdown
+frames 3001 ms 74490, exit 0. The scenario client exceeded 330 s; there is no complete local
+scenario.log. This state is NOT accepted into the manifest without an early FB/SHOT after
+loading. After the PC is restored, check the live C5 processes before starting proc 52.
 
-N95 Colin nav6/proc65 зберегла frame42500, nav7/proc66 — frame52000
-rc=0 size1173050. Обидва SHOT nav7 показують карту/підготовку до етапу,
-а не gameplay; стан не прийнятий. Наступна навігація — спроба8/10,
-proc67: перейти з Information на вкладку Race, потім почати етап.
-Trek3/10, Colin7/10; інші лічильники попереднього розділу незмінні.
+N95 Colin nav6/proc 65 saved frame 42500, nav7/proc 66 — frame 52000 rc=0 size 1173050. Both
+nav7 SHOTs show the map/preparation for the stage, not gameplay; the state is not accepted.
+The next navigation is attempt 8/10, proc 67: switch from Information to the Race tab, then
+start the stage. Trek 3/10, Colin 7/10; the other counters of the previous section are unchanged.
 
-Додаткова діагностика: два локальні читання зрештою завершилися
-із затримкою приблизно 5–6 хвилин (15:51→15:56 та 15:52→15:58).
-Це затримка запуску, а не доведена остаточна відмова PowerShell.
-Свіжа проста команда о15:58 знову не дала відповіді за 10 с;
-нормальний запуск у межах клієнтських таймаутів не відновлено.
+Additional diagnostics: two local reads eventually completed with a delay of about 5–6 minutes
+(15:51→15:56 and 15:52→15:58). This is a launch delay, not a proven final failure of PowerShell.
+A fresh simple command at 15:58 again gave no reply within 10 s; a normal launch within the
+client timeouts has not been restored.
 
-Окремий C5 Cast proc38 відхилено через Bluetooth-діалог:
-DSA covered=0 rgn=5, тому його FPS не прийнято. Повторна трійка
-proc41–43 після тимчасової авторизації KOMPUTER має повну область DSA
-і включена в 48 прогонів. Відхилені журнали збережено окремо.
+A separate C5 Cast proc 38 was rejected because of a Bluetooth dialog: DSA covered=0 rgn=5, so
+its FPS was not accepted. The repeat triple proc 41–43 after the temporary KOMPUTER authorization
+has the full DSA area and is included in the 48 runs. The rejected logs are saved separately.
 
-Наступна робота після відновлення локального PowerShell: INFO/PS обох
-телефонів, перевірка Trek23000 та Colin навігація8; завершити stock,
-лише тоді cpu50. Перед остаточним завершенням повернути файли і звірити
-SHA256 зворотним читанням, повернути C5 KOMPUTER до неавторизованого
-стану останньою дією, N95 після cpu50 не повертати до stock.
+Next work after the local PowerShell is restored: INFO/PS of both phones, a check of Trek 23000
+and Colin navigation 8; finish the stock, and only then cpu50. Before the final completion,
+return the files and verify the SHA256 by reading back; return the C5 KOMPUTER to the
+unauthorized state as the last action; after cpu50, do not return the N95 to stock.
 
-### Продовження F11, 2026-10-05 — журнал до локального збою
+### F11 continuation, 2026-10-05 — journal up to the local failure
 
-C5 передає файли через прямий RFCOMM A8448113EA78, канал із SDP
-«PS1 deploy daemon» (13); локальна копія PC-клієнта, емулятор і оригінальний
-клієнт не змінені. Початковий bench.sav C5 звірено повним GET+SHA256
-8AA4F9A...62D13. EXE обох телефонів звірено 1431280/4CE2F972...99EE4.
+The C5 transfers files via direct RFCOMM A8448113EA78, the channel from the SDP record
+«PS1 deploy daemon» (13); the local copy of the PC client, the emulator and the original
+client were not changed. The initial C5 bench.sav was checked by a full GET+SHA256
+8AA4F9A...62D13. The EXEs of both phones were checked: 1431280/4CE2F972...99EE4.
 
-Прийнято 48 прогонів1200кадрів/error0: GT, Crash, WipEout, NFS, Colony Wars, Rayman,
-RC та Castlevania на C5 та N95-stock (16 трійок). WipEout C5:28070/29202/29190ms,
-медіана20.555FPS/68.517%; NFS C5:42839/42854/42883ms,13.768FPS/46.670%;
-NFS-stock:76728/76262/76714ms,7.691FPS/26.071%; RC-stock:
-68217/68595/68196ms,17.591FPS/29.318%. N95 m86 CORE04360644 звірено
-перед/після кожної трійки. Нові стани NFS load24000 та RC practice load23000
-у states/manifest.json; SHOT і журнали підтверджують gameplay.
+Accepted 48 runs of 1200 frames / error 0: GT, Crash, WipEout, NFS, Colony Wars, Rayman,
+RC and Castlevania on the C5 and N95-stock (16 triples). WipEout C5: 28070/29202/29190 ms,
+median 20.555 FPS / 68.517%; NFS C5: 42839/42854/42883 ms, 13.768 FPS / 46.670%;
+NFS-stock: 76728/76262/76714 ms, 7.691 FPS / 26.071%; RC-stock:
+68217/68595/68196 ms, 17.591 FPS / 29.318%. N95 m86 CORE04360644 checked before and after
+each triple. New states NFS load 24000 and RC practice load 23000 in states/manifest.json;
+SHOT and the logs confirm gameplay.
 
-Три C5-cast intro виключено до rejected-cast-intro/. Новий Cast nav5
-збережено frame17500 rc0 size1593381 SHA256 D7FE9DC1...36B006.
-N95-stock-v2-cast-verify-early.png: третій кадр після load, Richter/HUD,
-стан прийнято в manifest. Штатна трійка proc44–46 завершена:
-64121/63669/64126ms, медіана18.7146FPS/31.1910%, error0,
-cycle3442875179 у всіх повторах. Probe43 та47 підтвердили m86 CORE04360644.
-Colony Wars nav2 збережено frame13000 rc0 size1582507 SHA256
-4FBECEED...50B8AA. C5-v2-colony-verify-early.png підтверджує кокпіт/
-приціл/радар на третьому кадрі після load. Прийнято colony-flight.sav;
-трійка C5-colony proc26–28 завершена:30779/30676/31104ms,
-медіана19.5263FPS/64.9794%, error0, cycle902715179.
-N95-stock-colony-verify-early.png і SHOT підтвердили ту саму сцену;
-штатна трійка colony proc50–52 завершена:58023/57290/57924ms,
-медіана10.3757FPS/34.5280%, error0; probe49/53 підтвердили stock.
-C5 Rayman nav2 proc30 load10000/save14000 прийнята:1679398байт,
-SHA081639BE...B4020; ранній actual FB підтверджує Rayman/HUD/перший рівень.
-C5-rayman proc32–34 завершена:29263/30303/30367ms,39.600FPS/66.000%,error0.
-Чистий SHOT після dumpat неможливий через тестовий візерунок у 2D: helper
--WithoutDump/WaitMs8000 для окремого SHOT. N95-stock-rayman-verify.png
-підтвердив ту саму сцену; трійка56–58 завершена:50673/50497/51065ms,
-23.6813FPS/39.4688%,error0,cycle1467195179. Probe55/59 stock.
-C5-clean-v2-rayman proc35 завершився, але SHOT перекрив BT-діалог.
-Попередній C5-clean settings PUT WSA10060, підключення WSA10051;
-сценарій не почався. INFO о14:58:35 відповів, повторний PUT успішний.
-Verification helper тепер перевіряє markers settings/scenario до GET,
-не завантажує нестворені артефакти після невдалого запуску.
-О15:19 для парного пристрою KOMPUTER (ім'я цього ПК) тимчасово ввімкнено
-«Вст. як авторизований» у BTUI UID10005951, підтверджено окремим SHOT:
-c5-bt-peer-options-v2.png (до), c5-bt-authorize-local-peer.png (підтвердження),
-c5-bt-authorized.png (після, замок біля KOMPUTER). Це прибрало повторні
-запити з'єднання: C5-authorized-cast-verify.png чистий, proc40 WAITFG успішний.
-ВАЖЛИВО: після всіх замірів і зворотних SHA256 читань повернути KOMPUTER
-до НЕавторизованого стану через BTUI; c5-bt-authorization-change.json.
-PAVLO — інший рядок парних пристроїв; його авторизацію не змінювали.
-Попередній C5 Cast proc38 відхилено в rejected-cast-dsa-overlay/:
-covered0 rgn5 після BT-діалогу, показаний FPS недоведений. Нова трійка
-C5-cast proc41–43 завершена:34565/35309/35204ms,34.087FPS/56.812%,error0,
-cycle3442875179. C5 RC proc45–47 завершена:37632/37634/38618ms,
-31.886FPS/53.143%,error0,cycle2596155182. C5-v2-rc-verify.png чистий.
-C5 Trek nav1 proc48/save3000 збережена1265637байт: титульний екран.
-Nav2 proc49 load10000/save14000 триває(session9655); рецепт з WAITFG перед
-кожною клавішею, після авто-виходу не натискатиме меню телефона.
-Прямий RFCOMM знову типовий для всіх C5-команд; експеримент SOCKET_AUTH
-повернуто, оригінальний serial-client незмінний, локальна копія лише для GUI.
-N95 Colin nav1 save3000 (вступ), nav2 save14000 (меню/attract), nav3
-не зберегла save24000: лише3882 кадри до cleanup, попередній bench лишився.
-Nav4 proc63 load20000/save23000 збережена1267382байт: введення тегу,
-ще не gameplay. Nav5 proc64 load30000/save32000 збережена1265694байт:
-вибір автоматичної коробки передач. Тег підтверджується після трьох літер.
-Nav6 proc65 load40000/save42500 триває(session35164), вибір траси/газ.
-Спроб Colin6/10, Trek2/10, Cast5/10, Colony2/10, RC3/10, NFS3/10, Rayman2/10.
-Verification helper тепер dumpat(loadframe+3), зберігає ранній PS1SCR
-дамп/PNG поряд із SHOT. Navigate helper відмовляє, якщо savestate rc0
-потрібного кадру відсутній: nav4 Cast зупинився на2732 із3000, старий
-bench не прийнято як новий стан; nav5 Save2500 завершився.
-Після серій ще потрібне повернення початкових файлів із зворотним читанням.
-Попередні аудити описують минулі фази. N95 ще stock; cpu50 не застосований.
-### Заміри швидкості ігор F11, 2026-10-05 — зупинка за лімітом стенду
+Three C5-cast intro runs were excluded to rejected-cast-intro/. The new Cast nav5 saved
+frame 17500 rc 0 size 1593381 SHA256 D7FE9DC1...36B006. N95-stock-v2-cast-verify-early.png:
+the third frame after load, Richter/HUD; the state was accepted into the manifest. The stock
+triple proc 44–46 completed: 64121/63669/64126 ms, median 18.7146 FPS / 31.1910%, error 0,
+cycle 3442875179 in all repeats. Probes 43 and 47 confirmed m86 CORE04360644.
+Colony Wars nav2 saved frame 13000 rc 0 size 1582507 SHA256 4FBECEED...50B8AA.
+C5-v2-colony-verify-early.png confirms the cockpit/sight/radar in the third frame after load.
+Accepted colony-flight.sav; the C5-colony triple proc 26–28 completed: 30779/30676/31104 ms,
+median 19.5263 FPS / 64.9794%, error 0, cycle 902715179.
+N95-stock-colony-verify-early.png and the SHOT confirmed the same scene; the stock triple colony
+proc 50–52 completed: 58023/57290/57924 ms, median 10.3757 FPS / 34.5280%, error 0; probes 49/53
+confirmed stock. C5 Rayman nav2 proc 30 load 10000 / save 14000 accepted: 1679398 bytes,
+SHA081639BE...B4020; the early actual FB confirms Rayman/HUD/the first level.
+C5-rayman proc 32–34 completed: 29263/30303/30367 ms, 39.600 FPS / 66.000%, error 0.
+A clean SHOT after dumpat is impossible because of the test pattern in 2D: helper
+-WithoutDump/WaitMs8000 for a separate SHOT. N95-stock-rayman-verify.png confirmed the same
+scene; the triple 56–58 completed: 50673/50497/51065 ms, 23.6813 FPS / 39.4688%, error 0,
+cycle 1467195179. Probes 55/59 stock.
+C5-clean-v2-rayman proc 35 finished, but the SHOT was covered by the BT dialog.
+The previous C5-clean settings PUT gave WSA10060, the connection WSA10051; the scenario did not
+start. INFO at 14:58:35 replied, the repeated PUT succeeded. The verification helper now checks
+the settings/scenario markers before the GET, and does not download artifacts that were not
+created after a failed launch.
+At 15:19, for the paired device KOMPUTER (the name of this PC), the item «Вст. як авторизований» (Set as authorized) was
+temporarily switched on in BTUI UID10005951, confirmed by a separate SHOT: c5-bt-peer-options-v2.png
+(before), c5-bt-authorize-local-peer.png (confirmation), c5-bt-authorized.png (after, the lock
+next to KOMPUTER). This removed the repeated connection requests: C5-authorized-cast-verify.png is
+clean, proc 40 WAITFG succeeded. IMPORTANT: after all measurements and the reverse SHA256
+readings, return KOMPUTER to the NOT-authorized state via BTUI; c5-bt-authorization-change.json.
+PAVLO is another row of paired devices; its authorization was not changed.
+The earlier C5 Cast proc 38 was rejected into rejected-cast-dsa-overlay/: covered 0 rgn 5 after
+the BT dialog; the shown FPS is not proven. The new triple C5-cast proc 41–43 completed:
+34565/35309/35204 ms, 34.087 FPS / 56.812%, error 0, cycle 3442875179. C5 RC proc 45–47
+completed: 37632/37634/38618 ms, 31.886 FPS / 53.143%, error 0, cycle 2596155182.
+C5-v2-rc-verify.png is clean.
+C5 Trek nav1 proc 48 / save 3000 saved 1265637 bytes: the title screen.
+Nav2 proc 49 load 10000 / save 14000 is in progress (session 9655); the recipe with WAITFG before
+each key; after the auto-exit it will not press the phone's menu.
+Direct RFCOMM is again the default for all C5 commands; the SOCKET_AUTH experiment was reverted,
+the original serial client is unchanged, and the local copy is only for the GUI.
+N95 Colin nav1 save 3000 (intro), nav2 save 14000 (menu/attract), nav3 did not save save 24000:
+only 3882 frames before cleanup, the earlier bench remained. Nav4 proc 63 load 20000 / save 23000
+saved 1267382 bytes: entering a tag, not yet gameplay. Nav5 proc 64 load 30000 / save 32000 saved
+1265694 bytes: selecting the automatic gearbox. The tag is confirmed after three letters.
+Nav6 proc 65 load 40000 / save 42500 is in progress (session 35164): selecting the track/throttle.
+Attempts: Colin 6/10, Trek 2/10, Cast 5/10, Colony 2/10, RC 3/10, NFS 3/10, Rayman 2/10.
+The verification helper now does dumpat(loadframe+3), saving the early PS1SCR dump/PNG next to the
+SHOT. The navigate helper refuses if the savestate rc 0 for the required frame is missing: nav4
+Cast stopped at 2732 of 3000, and the old bench was not accepted as the new state; nav5 Save 2500
+completed. After the series, the return of the original files with a reverse read is still needed.
+The earlier audits describe past phases. N95 is still stock; cpu50 not applied.
+### F11 game-speed measurements, 2026-10-05 — stopped at the bench limit
 
-Гілка measure/game-speed, без push. На C5 за дорученням користувача
-замінено EXE і C:\sys\hash\ps1stage1.exe на готовий alpha1.3; N95 вже
-мав цей реліз. Обидва EXE звірені GET: 1431280 байтів, SHA256
+Branch measure/game-speed, no push. On the C5, at the user's request, the EXE and
+C:\sys\hash\ps1stage1.exe were replaced with the finished alpha1.3; the N95 already had
+this release. Both EXEs were checked by GET: 1431280 bytes, SHA256
 4CE2F9720F00FA69A8E2C262B2CFED6393E9B4197AC6B8B80E6FF3E6F0099EE4.
-Код і збірки не змінювались. C5 COM12/A8448113EA78;
-N95 WiFi192.168.3.22:2323, спільні дванадцять образів.
+The code and builds were not changed. C5 COM12/A8448113EA78;
+N95 WiFi 192.168.3.22:2323, the common twelve disc images.
 
-О 00:55 керування відновлено SCRIPT за UID e0001002. Отримано
-15 дійсних прогонів1200PS1frames, error0 у кожному:
-- GT C5 34328/34335/34403ms, медіана17.504FPS/58.250%;
-  N95-stock65242/64568/65358ms, 9.212FPS/30.655%, cycle733371181.
-- Crash C5 37961/37839/37866ms, 15.872FPS/52.818%;
-  N95-stock76309/75450/76178ms, 7.889FPS/26.254%, cycle3334898603.
-- WipEout N95-stock56751/57893/56895ms, 10.546FPS/35.152%, cycle1354299190.
+At 00:55 control was restored: SCRIPT via UID e0001002. Obtained
+15 valid runs of 1200 PS1 frames, error 0 in each:
+- GT C5 34328/34335/34403 ms, median 17.504 FPS / 58.250%;
+  N95-stock 65242/64568/65358 ms, 9.212 FPS / 30.655%, cycle 733371181.
+- Crash C5 37961/37839/37866 ms, 15.872 FPS / 52.818%;
+  N95-stock 76309/75450/76178 ms, 7.889 FPS / 26.254%, cycle 3334898603.
+- WipEout N95-stock 56751/57893/56895 ms, 10.546 FPS / 35.152%, cycle 1354299190.
 
-Сцени перевірені SHOT, GT/Crash мають однакові стани на обох телефонах.
-Прийняті стани: gt-race.sav load7700, crash-start.sav load4700,
-wipeout-driven2.sav load8500; останній збережений після руху трасою,
-rc0 size1683839, повторне завантаження й SHOT підтвердили lap1.
-FPS з dsa rows/240 при directFB pixB4 covered1 fbOk1 rowCopy0 gl0 fxaa0:
-GT/Crash601 показ, WipEout600. Release emuMs не журналює — н/д.
-Звук ON, volume0 до pass start, stockcycle175, профілі/пропуски/wsola OFF.
-N95 m86 CORE04360644 звірено перед/після кожної трійки;
-фінальний N95-final-stock-clock-retry.log UPTIME106017. Розгону не було.
+The scenes were checked by SHOT; GT and Crash have the same states on both phones.
+Accepted states: gt-race.sav load 7700, crash-start.sav load 4700,
+wipeout-driven2.sav load 8500; the last one was saved after driving the track,
+rc 0 size 1683839, and the repeated load and the SHOT confirmed lap 1.
+FPS from dsa rows/240 with directFB pixB4 covered1 fbOk1 rowCopy0 gl0 fxaa0:
+GT/Crash 601 shown, WipEout 600. The release does not log emuMs - n/a.
+Sound ON, volume 0 before pass start, stock cycle 175, profiles/skips/wsola OFF.
+N95 m86 CORE04360644 checked before and after each triple;
+final N95-final-stock-clock-retry.log UPTIME 106017. There was no overclocking.
 
-Castlevania C5 nav2 дійшла до персонажа на сходах замку, зберегла
-frame15000 rc0 size1636671. GET цього стану тричі поспіль не завершився
-за60s (01:45–01:48); після третього C5 відповів INFO/STATUS DONE30/STAT
-1636671, емулятор завершений. Це причина зупинки за явним правилом
-завдання трьох спроб, не від'єднання телефона. Частковий SAV1630272
-не прийнятий. Збережені рецепт, SHOT і inputrec286байтів.
-NFS N95 nav1 — Quick Races/Select Game Mode, кандидат меню, не замір.
-Інші сім ігор і C5WipEout не виміряні; всі N95-cpu50 не виконані.
-Ліміт10 спроб проходження ігор не вичерпаний. Повне завдання не завершено.
+Castlevania C5 nav2 reached the character on the castle stairs and saved
+frame 15000 rc 0 size 1636671. The GET of this state did not finish three times in a row
+within 60 s (01:45–01:48); after the third one, the C5 replied INFO/STATUS DONE 30/STAT
+1636671, and the emulator finished. This is the cause of the stop under the explicit
+three-attempt rule of the task, not a disconnection of the phone. The partial SAV 1630272
+was not accepted. The recipe, SHOT and inputrec 286 bytes were saved.
+NFS N95 nav1 — Quick Races/Select Game Mode, a menu candidate, not a measurement.
+The other seven games and the C5 WipEout were not measured; all N95-cpu50 runs were not performed.
+The limit of 10 attempts at playing through the games is not exhausted. The full task is not completed.
 
-Прибирання о01:57: початкові settings/bench/cards/input повернуті;
-31/32 файлів підтверджені новим GET+SHA256 (N95 18/18, C5 13/14).
-C5bench PUT OK1713024/STAT1713024, але зворотний GET тричі перервався:
-повний хеш після сесії не підтверджено. Збільшення hostCOMbuffer до1МБ
-у локальній копії клієнта не допомогло. Частковий readback1708096:
-після позиції211920 є пропуски, подальші32байтові блоки відповідають
-оригіналу зі зсувом4032; механізм втрати не встановлений.
-Оригінальний deploy_net.ps1 не змінювався. Окремі STAT підтверджують
-відсутність input/prev/interp наC5 та prev/interp наN95; N95input475
-збігається з оригіналом. Обидва INFO відповідають, живого емулятора немає.
-Оновлений C5EXE залишено; N95 лишається STOCK, boot.dat/BUSGUARD untouched.
+Cleanup at 01:57: the initial settings/bench/cards/input restored;
+31/32 files confirmed by a new GET+SHA256 (N95 18/18, C5 13/14).
+C5 bench PUT OK 1713024/STAT 1713024, but the reverse GET was interrupted three times:
+the full hash after the session is not confirmed. Increasing the hostCOM buffer to 1 MB
+in the local copy of the client did not help. Partial readback 1708096:
+after position 211920 there are gaps; the subsequent 32-byte blocks match the
+original with an offset of 4032; the loss mechanism is not established.
+The original deploy_net.ps1 was not changed. Separate STAT checks confirm
+the absence of input/prev/interp on the C5 and of prev/interp on the N95; N95 input 475
+matches the original. Both INFO replies came back, there is no live emulator.
+The updated C5 EXE was left in place; the N95 remains STOCK, boot.dat/BUSGUARD untouched.
 
-Артефакти: plans/runs/2026-10-05_game-speed/, копія для коміту у
+Artifacts: plans/runs/2026-10-05_game-speed/, a copy for the commit in
 [docs/measurements/f11-game-speed-2026-10-05-evidence/](../docs/measurements/f11-game-speed-2026-10-05-evidence/).
-[Звіт F11](../docs/measurements/f11-game-speed-2026-10-05.md),
-resume-restoration-verification.json містить31 identical=true і1 unverified.
-Для продовження потрібна надійна передача великих GET C5; решта стенду
-працювала. Не використовувати часткові SAV і не підміняти поточну
-перевірку старою restoration-verification.json. WAIT у SCRIPT зависав
-попри нормальний вихід емулятора; застосовувати SLEEP+ENDAPP/KILL/PS.
-Не відкривати другий клієнт до телефону, доки Scenario утримує з'єднання.
+[F11 report](../docs/measurements/f11-game-speed-2026-10-05.md),
+resume-restoration-verification.json contains 31 identical=true and 1 unverified.
+Continuation requires a reliable transfer of the large C5 GETs; the rest of the bench
+worked. Do not use partial SAVs, and do not substitute the current check with the old
+restoration-verification.json. WAIT in SCRIPT hung despite the normal exit of the emulator;
+apply SLEEP+ENDAPP/KILL/PS. Do not open a second client to the phone while Scenario
+holds the connection.
 
-### Апаратне приймання 1.3 на N95, 2026-10-04
+### Hardware acceptance 1.3 on N95, 2026-10-04
 
-Реліз 1.3 (EXE SHA-256 4CE2F972…, 1 431 280 Б) на стенді GT: VRAM кадру 8000
+Release 1.3 (EXE SHA-256 4CE2F972…, 1 431 280 B) on the GT bench: VRAM of frame 8000
 MD5 `d91f60986b801d13d5182c39aced7429`, `cycle=394683185`, loadstate
-`cycle=55995186`; два DSA abort/restart (впливають лише на показ).
-`plans/runs/2026-10-04_184626_rel13stand_n95/`. Увага: `run.ps1` типово
-тягне дампи кадру 6000 (`-Shots`), для стенду 8000 файл забрано вручну.
+`cycle=55995186`; two DSA abort/restart (affecting only the display).
+`plans/runs/2026-10-04_184626_rel13stand_n95/`. Note: `run.ps1` by default pulls the
+dumps of frame 6000 (`-Shots`); for the 8000 bench the file was taken by hand.
 
-Чотири сценарії меню пройдено сценаріями демона (`plans/runs/2026-10-04_menu_scen/`):
-- S-3, інша гра в запущеній: рядки Save/Load зникають, верхній пункт стає
-  «Перезапустити гру», підтягується профіль нової гри (знімки `s3/`).
-- S-10, відсутній образ: сторінка «Немає гри» з «Вибрати гру» / «Додати ігри…»,
-  без падіння, `gui returned 0` (`s10/`).
-- S-14, клавіша меню телефона: `focus fore=0`, `menu open`, DSA suspend; після
-  повернення емулятор на паузі в меню з курсором на «Продовжити» (`s14s2/d02`, `d03`).
-- S-2, меню відкрите 25,3 хв (`menu open` 45 с, `close` 1565 с), далі
-  «Продовжити»: гра пішла далі до наступної заставки, 7,8 кадра/с, `gui returned 0`.
-Журнали всіх прогонів без жодної події з помилкою.
+Four menu scenarios were run as daemon scenarios (`plans/runs/2026-10-04_menu_scen/`):
+- S-3, another game in progress: the Save/Load rows disappear, the top item becomes
+  «Перезапустити гру» («Restart game»), the profile of the new game is picked up
+  (snapshots `s3/`).
+- S-10, missing image: the page «Немає гри» («No game») with «Вибрати гру» («Select game»)
+  and «Додати ігри…» («Add games…»), no crash, `gui returned 0` (`s10/`).
+- S-14, the phone's menu key: `focus fore=0`, `menu open`, DSA suspend; after the return
+  the emulator is paused in the menu with the cursor on «Продовжити» («Continue»)
+  (`s14s2/d02`, `d03`).
+- S-2, menu open for 25.3 min (`menu open` 45 s, `close` 1565 s), then «Продовжити»
+  («Continue»): the game went on to the next splash screen, 7.8 frames/s, `gui returned 0`.
+The logs of all runs contain no error events.
 
-Прилад: у ландшафті N95 стрілки від демона повернуті (`right` = вгору, `left` =
-вниз, `down` = розгорнути, `up` = згорнути). Клавіатура була заблокована
-(`FG` = `akncapserver`, на екрані «Розблок.»): програмно зняти не вдалося,
-розблокувала людина. Клієнт `deploy_net -Scenario` виходить раніше за довгий
-`SLEEP`, а сценарій на телефоні працює далі; чекати за `-Status`.
+Instrument: in landscape the N95 arrows from the daemon are rotated (`right` = up, `left` =
+down, `down` = expand, `up` = collapse). The keypad was locked (`FG` = `akncapserver`, on the
+screen «Розблок.» («Unlock»)): it could not be lifted by software; the user unlocked it.
+The `deploy_net -Scenario` client exits earlier than the long `SLEEP`, while the scenario on
+the phone keeps running; wait by `-Status`.
 
-Після тестів на картці повернуто `bench.sav` (Crash 4700, 5FC5B6…), запис
-кнопок (52E30D…) і `ps1_settings.txt` - звірено зворотним читанням; профілі в
-`E:\PS1\cfg\` ті самі 13 файлів тих самих розмірів. На N95 лишено реліз 1.3;
-попередній EXE (94CED0AE…) - у `plans/runs/2026-10-04_n95_backup/`.
+After the tests on the card, `bench.sav` (Crash 4700, 5FC5B6…), the button record (52E30D…)
+and `ps1_settings.txt` were restored - checked by reverse reading; the profiles in
+`E:\PS1\cfg\` are the same 13 files of the same sizes. Release 1.3 was left on the N95;
+the previous EXE (94CED0AE…) is in `plans/runs/2026-10-04_n95_backup/`.
 
-### Підготовка релізу alpha 1.3, 2026-10-04
+### Preparing the alpha 1.3 release, 2026-10-04
 
-Робота знову на ноутбуці (диски C:/D:), шляхи SDK і toolchain на D:
-перевірено, `check-state.ps1` дає 11 з 11.
+The work was again on the laptop (drives C:/D:); the SDK and toolchain paths on D:
+were checked, `check-state.ps1` gives 11 of 11.
 
-Звіт GPT про DSP (`TMS320C55x test/docs/CLAUDE_PS1_HANDOFF_2026-10-04.md`)
-перевірено. Його перевіряльники дають код 0. ARM-еталони побайтово
-збігаються з `snd_symbian.cpp`, `mdec.c` і `arm_utils.S`. Рецензія коду (Sonnet)
-не знайшла P1. Зауваження «ARM міряно з теплим кешем» вердикту не міняє:
-вхід WSOLA має близько 1,3 КіБ, тобто приблизно 42 рядки кешу, а запас становить 760 мкс.
-Вердикт: WSOLA, MDEC і SPU mix лишаються на ARM. `docs/dsp-integration-guide.md`
-має новий розділ 0, а етапи DSP у `plans/perf-dsp-plan-2026-10-01.md` закрито.
+The GPT report on the DSP (`TMS320C55x test/docs/CLAUDE_PS1_HANDOFF_2026-10-04.md`)
+was checked. Its verifiers return exit code 0. The ARM references match
+`snd_symbian.cpp`, `mdec.c` and `arm_utils.S` byte for byte. The code review (Sonnet)
+found no P1. The remark "ARM was measured with a warm cache" does not change the verdict:
+the WSOLA input is about 1.3 KiB, that is, about 42 cache lines, and the margin is 760 µs.
+Verdict: WSOLA, MDEC and the SPU mix stay on the ARM. `docs/dsp-integration-guide.md`
+has a new section 0, and the DSP stages in `plans/perf-dsp-plan-2026-10-01.md` are closed.
 
-Реліз 1.3 зібрано з `feat/menu-accordion` і `fix/review-2026-10-01`:
-`run.ps1 -Release -Core -Gpu -NoPush`, ядро gcce463 837 314 Б, EXE
-1 431 280 Б, capabilities 00001000 (SwEvent). `pack.ps1` дав
-`ps1emu_min.sis` 710 840 Б і `ps1emu_full.sis` 711 016 Б. На апараті цю
-збірку не запускали; код той самий, що в rel_463 (той самий розмір EXE),
-змінено лише номер версії в `.pkg`. Урок: `sed -i` у Git Bash знімає CR, а
-makesis на LF-файлі `.pkg` дає «verification failure».
+Release 1.3 was built from `feat/menu-accordion` and `fix/review-2026-10-01`:
+`run.ps1 -Release -Core -Gpu -NoPush`, core gcce463 837 314 B, EXE 1 431 280 B,
+capabilities 00001000 (SwEvent). `pack.ps1` produced `ps1emu_min.sis` 710 840 B and
+`ps1emu_full.sis` 711 016 B. This build was not run on the phone; the code is the same as in
+rel_463 (the same EXE size), only the version number in the `.pkg` was changed. Lesson:
+`sed -i` in Git Bash strips CR, and makesis on an LF `.pkg` file gives "verification failure".
 
-`configs/core/group/pcsxcore.mmp` вирівняно з `tools-patches` (додано
-`-mtune=arm1136j-s -fomit-frame-pointer`; впливає лише на шлях csl343).
-Методологію оновлено з GitHub до `4e77d9f`; похідні описи `agy` не
-перегенеровано, бо на ноутбуці немає теки зі `Sync-AgyAgents.ps1`.
+`configs/core/group/pcsxcore.mmp` was aligned with `tools-patches` (added
+`-mtune=arm1136j-s -fomit-frame-pointer`; it affects only the csl343 path).
+The methodology was updated from GitHub to `4e77d9f`; the derived `agy` descriptions were not
+regenerated, because there is no folder with `Sync-AgyAgents.ps1` on the laptop.
 
-### Продовження плану оптимізації й апаратний стан, 2026-09-28
+### Continuation of the optimisation plan and hardware state, 2026-09-28
 
-Діагностичний SPU-профайлер ізольовано в BENCH і прийнято після незалежного рев'ю та замірів на N95: коміти `dfd03e7` (`pcsx_rearmed`) і `78a56a5` (головний репозиторій). Релізний код/дані збігаються з архівом; сирі SHA-256 відрізняються лише часом та CRC заголовка E32. N95 GT зі звуком: повний `doSamples` 965–974 мс; семпльовані стадії ADPCM 642–646 мс, mix 225–230 мс, ADSR 17–20 мс. Fused SPU для цього навантаження відкладено без недоведеної цифри економії. Сирі дані: `plans/runs/2026-09-28_gemini/n95-spustage/`; висновок: `plans/runs/2026-09-28_gemini/spu-fusion-decision.md`.
+The diagnostic SPU profiler was isolated in BENCH and accepted after an independent review and
+measurements on the N95: commits `dfd03e7` (`pcsx_rearmed`) and `78a56a5` (main repository).
+The release code/data match the archive; the raw SHA-256 differ only in the time and the CRC of
+the E32 header. N95 GT with sound: the full `doSamples` 965–974 ms; the sampled stages ADPCM
+642–646 ms, mix 225–230 ms, ADSR 17–20 ms. The fused SPU for this load was postponed without an
+unproven saving figure. Raw data: `plans/runs/2026-09-28_gemini/n95-spustage/`; conclusion:
+`plans/runs/2026-09-28_gemini/spu-fusion-decision.md`.
 
-O4-кеш частоти FastCounter записує тільки успішну відповідь HAL; тимчасова помилка зберігає старий fallback 1 МГц лише для поточного виклику. Коміт `740d4a0` у `feat/fastfreq-cache`, незалежне код-рев'ю й збірки RELEASE/BENCH пройдено. N95 A/B/B/A зі звуком дав однаковий VRAM, cycle394683185, 608 звукових блоків, `under=1`; різниця часу менша за розкид. Початкові EXE/hash/save/trace/cards на N95 після тесту повторно завантажено й звірено за SHA-256. Звіт: `plans/runs/2026-09-28_gemini/o4-n95-functional-result.md`.
+The O4 cache of the FastCounter frequency writes only a successful HAL response; a temporary
+error keeps the old fallback of 1 MHz only for the current call. Commit `740d4a0` in
+`feat/fastfreq-cache`; the independent code review and the RELEASE/BENCH builds passed. N95
+A/B/B/A with sound gave the same VRAM, cycle394683185, 608 sound blocks, `under=1`; the time
+difference is smaller than the scatter. The initial EXE/hash/save/trace/cards on the N95 were
+re-uploaded after the test and checked by SHA-256. Report:
+`plans/runs/2026-09-28_gemini/o4-n95-functional-result.md`.
 
-C5: початковий `E:\sys\bin\ps1stage1.exe` був обірваний до 167 926 байтів і не збігався з `C:\sys\hash`; оригінальні байти збережено в `plans/runs/2026-09-28_gemini/c5-transport/`. Транспорт COM5 з обмеженими таймаутами працює. Після A/B (GT: 14395/14338 мс база, 14327/14322 кандидат; Crash: 17146/16899 проти 16804/16882 мс) на телефоні залишено прийнятий реліз SHA-256 `39E20E8E...`, відповідний SHA-1 hash і початковий `BENCH.SAV`, верифіковані повторним GET. Траса й тимчасові сценарії видалені. Деталі: `plans/runs/2026-09-28_gemini/c5-corrected-gt-result.md`. На E90 початкові файли також відновлено після звукових замірів.
+C5: the initial `E:\sys\bin\ps1stage1.exe` was truncated to 167 926 bytes and did not match
+`C:\sys\hash`; the original bytes were saved in `plans/runs/2026-09-28_gemini/c5-transport/`.
+The COM5 transport with limited timeouts works. After the A/B (GT: 14395/14338 ms base,
+14327/14322 candidate; Crash: 17146/16899 against 16804/16882 ms) the accepted release with
+SHA-256 `39E20E8E...`, the corresponding SHA-1 hash and the initial `BENCH.SAV` were left on the
+phone, verified by a repeated GET. The trace and the temporary scenarios were deleted. Details:
+`plans/runs/2026-09-28_gemini/c5-corrected-gt-result.md`. On the E90 the initial files were also
+restored after the sound measurements.
 
-### Живе приймання звуку й паузи N95, 2026-09-28
+### Live acceptance of sound and pause on the N95, 2026-09-28
 
-Користувач слухав N95 під час GT FMV зі стану 1800: короткий прогін 300 кадрів був недостатнім для оцінки, довгий 3600 кадрів (~2 хв реального часу) дав чутний звук без великих обривів, але користувач згодом уточнив, що його якість не була чистою: відчувалося забарвлення, схоже на знижену частоту дискретизації. Довгий прогін завершився EXIT 0, `snd_open rc=0`, `under=1`, `fbOk=1`; реліз не містить лічильника `cdsndstats`, а цифровий XA=93 доведено раніше в BENCH на перших 300 кадрах. Далі користувач у звичайному GUI відкрив меню правою софт-клавішею й відновив гру: гра та звук зупинилися й відновилися без нового помітного дефекту переходу. Журнал підтвердив два цикли `menu open/close`, DSA suspend/restart і EXIT 0; кінцевий `under=5` зафіксовано без приписування причини. Висота, за словами користувача, правильна за ввімкненої корекції (чи була вона активна саме в цьому прогоні, не перевірено). Повільна емуляція є можливим поясненням погіршення тембру, а не доведеною причиною; вихідний потік раніше виміряно на 44,1 кГц. Початкові EXE/hash, сейв, trace, карти, VRAM і журнали після тестів GET-звірено. `plans/runs/2026-09-28_gemini/n95-live-xa-result.md`. B1 залишається частковим: CDDA в грі, FMV skip і save/load під час XA ще не перевірені.
+The user listened to the N95 during GT FMV from state 1800: a short run of 300 frames was
+insufficient for an assessment; a long run of 3600 frames (about 2 min of real time) gave audible
+sound without major dropouts, but the user later specified that its quality was not clean: a
+coloration was perceived, similar to a reduced sampling rate. The long run ended with EXIT 0,
+`snd_open rc=0`, `under=1`, `fbOk=1`; the release does not contain the `cdsndstats` counter, and
+the digital XA=93 was proven earlier in BENCH on the first 300 frames. Then the user, in the normal
+GUI, opened the menu with the right soft key and resumed the game: the game and the sound stopped
+and resumed without a new noticeable transition defect. The journal confirmed two cycles of
+`menu open/close`, DSA suspend/restart and EXIT 0; the final `under=5` was recorded without
+assigning a cause. The pitch, per the user, is correct with the correction enabled (whether it
+was active in this very run is not verified). The slow emulation is a possible explanation of the
+timbre degradation, not a proven cause; the output stream was measured earlier at 44.1 kHz. The
+initial EXE/hash, save, trace, cards, VRAM and logs after the tests were checked by GET.
+`plans/runs/2026-09-28_gemini/n95-live-xa-result.md`. B1 remains partial: CDDA in the game, FMV
+skip and save/load during XA are not yet verified.
 
-Попередні нижчі розділи є хронологічним журналом і можуть описувати стан до цих перевірок.
+The earlier sections below are a chronological journal and may describe the state before these checks.
 
-### Огляд продуктивності й звуку, 2026-09-23
+### Review of performance and sound, 2026-09-23
 
-Другу думку, перерахунок сирих PMU-журналів, знайдені дефекти та порядок
-можливих змін записано в `plans/reports/second-opinion-omap2420-2026-09-22.md`.
-Файл звіту локальний: `plans/` за правилами проєкту не комітиться. Доведена
-статичним аналізом причина тиші XA/CDDA — порожні callback-функції в
-`src/symbian/stage1.cpp`; реальні обробники вже є в dfsound. Функції F0–F9
-не перевідкрито й статусів у `work/features.json` не змінено. Нових апаратних
-тестів чи збірок на момент написання огляду не було.
+The second opinion, the recalculation of the raw PMU journals, the defects found and the order
+of possible changes are recorded in `plans/reports/second-opinion-omap2420-2026-09-22.md`.
+The report file is local: `plans/` is not committed under the project rules. The cause of the
+silence of XA/CDDA is established by static analysis: the callback functions in
+`src/symbian/stage1.cpp` are empty; the real handlers already exist in dfsound. Functions F0–F9
+were not reopened, and the statuses in `work/features.json` were not changed. There were no new
+hardware tests or builds at the time the review was written.
 
-### Впровадження після огляду, 2026-09-23
+### Implementation after the review, 2026-09-23
 
-Підключено три CD-audio callback-функції через `snd_symbian.cpp`; у стендовій
-збірці додано лічильники викликів, які відсутні в релізі. На N95 у GT PBP
-після 2400 кадрів xa=235, cdda=0, volume=6; аудіопристрій відкрився,
-under=1 (стартове спорожнення). Перші 6 секунд PCM-дампу не доводять звук
-саме XA, бо в них грає й звичайний SPU; слухове приймання лишається відкритим.
+Three CD-audio callback functions were connected through `snd_symbian.cpp`; the bench build adds
+call counters that are absent from the release. On the N95 in GT PBP after 2400 frames: xa=235,
+cdda=0, volume=6; the audio device opened, under=1 (the initial emptying). The first 6 seconds of
+the PCM dump do not prove that the sound is XA, because the ordinary SPU also plays in them; the
+listening acceptance remains open.
 
-У форку GPU виправлено фазу dithering після mask-check, у GL-шляху -
-відновлення Z-проєкції після VRAM-фону. Обидві бібліотеки та stage1 зібрано;
-релізне складання без PS1_BENCH також пройшло. Фінальний контрольний лог і
-дамп: `plans/runs/2026-09-23_014434_xa_gpu_gl_accept_n95/`.
-Ці початкові тести не були доказом зростання FPS. Подальший O1 описано нижче;
-після нього потрібна CF-гістограма для вибору одного 3D-спана.
+In the GPU fork the dithering phase was fixed after the mask check; in the GL path - restoration
+of the Z projection after the VRAM background. Both libraries and stage1 were built; the release
+build without PS1_BENCH also passed. The final control log and dump:
+`plans/runs/2026-09-23_014434_xa_gpu_gl_accept_n95/`.
+These initial tests were not evidence of an FPS increase. The next step, O1, is described below;
+after it a CF histogram is needed to choose one 3D span.
 
-### B2: точніший профіль SPU, 2026-09-23
+### B2: a more precise SPU profile, 2026-09-23
 
-У стендовому складі таймер додано безпосередньо до центрального `do_samples`
-із обліком обох ранніх виходів. Він охоплює 4185 викликів, з них 4177
-дійсно змішували 1 769 816 семплів, незалежно від відкриття динаміка.
-Найважливіша пара: `doSamples=1263` проти `asyncInclusive=2177` мс зі
-звуковим виходом та 1244 проти 1365 мс з `nosnd`. Ці інтервали вкладені
-лише частково, тому їх не можна додавати чи механічно віднімати. `snddump`
-ще сильніше спотворює старе число. У релізному об'єкті `spu.o` немає нових
-лічильників та виклику FastCounter; контрольний лог і дамп лежать у
-`plans/runs/2026-09-23_024908_spucore_release_accept_n95/`.
+In the bench build the timer was added directly to the central `do_samples`, with the counting of
+both early exits. It covers 4185 calls, of which 4177 actually mixed 1 769 816 samples, regardless
+of whether the speaker was opened. The most important pair: `doSamples=1263` against
+`asyncInclusive=2177` ms with sound output, and 1244 against 1365 ms with `nosnd`. These intervals
+are nested only partly, so they cannot be added or subtracted mechanically. `snddump` distorts the
+old number even more. The release object `spu.o` has no new counters and no FastCounter call; the
+control log and the dump are in `plans/runs/2026-09-23_024908_spucore_release_accept_n95/`.
 
-### O1: узгоджений реліз без залишкової діагностики, 2026-09-23
+### O1: an agreed release without residual diagnostics, 2026-09-23
 
-`run.ps1` тепер відстежує bench/release окремо для pcsxcore.lib та
-gpuunai.lib, чистить об'єкти core при зміні профілю і перелінковує EXE.
-У релізі вимкнено таймери GPU API/CD/MDEC, їхні лічильники, `dstflat` у
-внутрішніх циклах GPU, прохід піку PCM і таймер SPUasync. Функціональний
-`gpu_unai_sw_off` не чіпали. `nm` показав відсутність залежності від
-FastCounter у відповідних core/GPU об'єктах і відсутність `unai_dstFlat`
-у релізному gpulib_if.o; стендовий склад має обидва символи. Пакувальник
-відмовляється брати EXE із невідомим/старим профілем бібліотек.
+`run.ps1` now tracks bench and release separately for pcsxcore.lib and gpuunai.lib, cleans the
+core objects when the profile changes, and relinks the EXE. In the release the timers of GPU
+API/CD/MDEC, their counters, `dstflat` in the inner GPU loops, the PCM peak pass and the SPUasync
+timer are switched off. The functional `gpu_unai_sw_off` was not touched. `nm` showed the absence
+of a dependence on FastCounter in the corresponding core/GPU objects and the absence of
+`unai_dstFlat` in the release gpulib_if.o; the bench build has both symbols. The packager refuses
+to take an EXE with an unknown or old library profile.
 
-Старий реліз 1358960 байтів, новий 1345284. На N95 одна й та сама сцена без
-дампу: A=20464,20496 мс; B=20458,20359,20361 мс. Різниця середніх близько
-0,43%, і кожен прогін мав DSA abort/restart до loadstate7700, тому це лише
-оцінка чутливості, не доведений виграш FPS. Новий реліз пройшов повний
-VRAM-контроль, пакети лежать у `plans/runs/2026-09-23_o1_package/`.
-Наступна робота за звітом — O2: стендова CF/довжина-гістограма для вибору
-гарячого непокритого 3D-спана; не писати ASM до такого профілю.
+The old release was 1358960 bytes, the new one 1345284. On the N95 the same scene without a dump:
+A=20464,20496 ms; B=20458,20359,20361 ms. The difference of the means is about 0.43%, and each run
+had a DSA abort/restart before loadstate 7700, so this is only a sensitivity estimate, not a proven
+FPS gain. The new release passed the full VRAM control; the packages are in
+`plans/runs/2026-09-23_o1_package/`. The next work according to the report is O2: a bench CF/length
+histogram to choose the hot, uncovered 3D span; do not write ASM before such a profile.
 
-### O2: CF-гістограма та перевірка звуку FMV, 2026-09-23
+### O2: CF histogram and the check of FMV sound, 2026-09-23
 
-У GPU додано лише для `UNAI_CF_PROFILE` лічильники викликів, пікселів і
-довжин спанів окремо для C++ та ARM ASM за CF; звичайні bench і release не
-виконують цих записів. `run.ps1 -CfProfile` перемикає окремий маркер
-`bench-cf`, перебудовує GPU і перелінковує EXE. У GT-заїзді N95 за 600 кадрів
-отримано C++ 543900 спанів / 26384100 пікселів (CF000 і CF02b), ARM ASM
-3544152 / 40827473 (CF020/021/081/0a1). CF000 становить 25240200
-C++-пікселів, CF02b — 1143900; кількість пікселів сама по собі ще не
-визначає час, тому новий ASM не обрано. Журнал:
+In the GPU, counters of calls, pixels and span lengths were added, only for `UNAI_CF_PROFILE`,
+separately for C++ and ARM ASM by CF; the ordinary bench and release builds do not perform these
+records. `run.ps1 -CfProfile` switches a separate marker `bench-cf`, rebuilds the GPU and relinks
+the EXE. In the GT run on the N95 over 600 frames the following were obtained: C++ 543900 spans /
+26384100 pixels (CF000 and CF02b), ARM ASM 3544152 / 40827473 (CF020/021/081/0a1). CF000 accounts
+for 25240200 C++ pixels, CF02b for 1143900; the number of pixels alone does not yet determine the
+time, so the new ASM was not chosen. Journal:
 `plans/runs/2026-09-23_cf_gt_n95/`.
 
-Спроби другого і третього образу поки не дали профіль 3D-гри: NFS 7000/8500,
-Colony Wars 2500/4800 перебувають у FMV; RC Helicopter 1800 — чорний кадр.
-Знімок Colony Wars: `plans/runs/2026-09-23_cf_colony_skip_n95/`.
-Для назв із пробілами стендовий `img"..."` тепер парситься повністю; N95
-підтвердив відкриття потрібних PBP. Тимчасові GT `bench.sav` і `ps1_input.rec`
-після експериментів відновлено з резервних копій.
+The attempts with the second and third images have not yet produced a 3D-game profile: NFS
+7000/8500 and Colony Wars 2500/4800 are in FMV; RC Helicopter 1800 is a black frame.
+Snapshot of Colony Wars: `plans/runs/2026-09-23_cf_colony_skip_n95/`.
+For names with spaces, the bench `img"..."` is now parsed in full; the N95 confirmed the
+opening of the needed PBP. The temporary GT `bench.sav` and `ps1_input.rec` were restored
+from backups after the experiments.
 
-Окремо проведено A/B цифрового звуку GT-FMV з одного стану на фізичному N95:
-старий EXE до XA-маршруту має 529200 нульових PCM-семплів, `maxAmp=0`;
-новий EXE — XA=93, 484165 ненульових із 529200, пік PCM 4697,
-`maxAmp=7128`. Обидва завершилися на `cycle=1189874474`, MDEC=6925824
-слів. Сцена підтверджена кадром 1800. Логи, дампи та WAV:
-`plans/runs/2026-09-23_gt_fmv_audio_{old,new}_n95/`. Це доказ відновленого
-цифрового XA-звуку у FMV, але ще не тест слухового виходу, CDDA, mute/skip
-чи save/load під час XA.
+Separately, an A/B test of the digital sound of GT-FMV was performed from one state on a
+physical N95: the old EXE, before the XA route, has 529200 zero PCM samples, `maxAmp=0`; the
+new EXE has XA=93, 484165 non-zero out of 529200, PCM peak 4697, `maxAmp=7128`. Both finished
+at `cycle=1189874474`, MDEC=6925824 words. The scene is confirmed by frame 1800. Logs, dumps
+and WAV: `plans/runs/2026-09-23_gt_fmv_audio_{old,new}_n95/`. This is evidence of the restored
+digital XA sound in FMV, but not yet a test of the listening output, CDDA, mute/skip or
+save/load during XA.
 
-Після профілю відновлено release-бібліотеки та EXE 1 345 860 байтів.
-У `gpuunai.lib` лишається API-заглушка `gpuUnaiCfEnabled`, але немає
-`unai_cf_stats`/`unaiCfRecord`; маркери обох бібліотек — `release`.
-Фізичний N95: GT 7700→8300, 600 кадрів, `cycle=394683185`, MD5 усього
+After the profile, the release libraries and the EXE of 1 345 860 bytes were restored.
+In `gpuunai.lib` the API stub `gpuUnaiCfEnabled` remains, but there are no
+`unai_cf_stats`/`unaiCfRecord`; the markers of both libraries are `release`.
+Physical N95: GT 7700→8300, 600 frames, `cycle=394683185`, MD5 of the whole
 `ps1_vram8000.bin` = `d91f60986b801d13d5182c39aced7429`, `under=0`.
-Лог і дамп: `plans/runs/2026-09-23_o2_release_accept_n95/`.
+Log and dump: `plans/runs/2026-09-23_o2_release_accept_n95/`.
 
 ### O3/ANDI, 2026-09-23
 
-Вузьку пробу `LSL+LSR` для ANDI-масок `2^n−1` (n=9..15) перевірено
-на N95 за GT 7700→8300 без дампів: A=19594/19663/19615 мс,
-B=19681/19618 мс, завжди 600 кадрів і `cycle=394683185`.
-Виграш не розрізнено; пробний EXE на 132 байти більший. Зміну вилучено,
-базове ядро та EXE перебудовано, джерела чисті. Сирі журнали в
+A narrow trial of `LSL+LSR` for the ANDI masks `2^n−1` (n=9..15) was checked on the N95 with
+GT 7700→8300 without dumps: A=19594/19663/19615 ms, B=19681/19618 ms, always 600 frames and
+`cycle=394683185`. The gain was not distinguished; the trial EXE is 132 bytes larger. The change
+was withdrawn, the base core and EXE were rebuilt, and the sources are clean. Raw logs are in
 `plans/runs/2026-09-23_o3_andi_{base,test}/`.
 
-Перший PUT для повернення EXE перервався через Wi-Fi, але після
-відновлення зв'язку повний базовий EXE та його SHA-1 повторно відправлено;
-третій базовий RUN завершився нормально. GT-файли `bench.sav` та
-`ps1_input.rec` також відновлені.
+The first PUT to return the EXE was interrupted by Wi-Fi, but after the connection was restored
+the full base EXE and its SHA-1 were sent again; the third base RUN finished normally. The GT
+files `bench.sav` and `ps1_input.rec` were also restored.
 
 ### O3/LUI, 2026-09-23
 
-У стендовому ядрі лічиться емісія `LUI` та скільки констант старий
-`emit_movimm` відправив би до literal pool; реліз не містить цих символів.
-GT 7700→8300 на N95: 113 згенерованих LUI, лише 6 потенційних literal
-load, усі 6 мають двобайтову форму. Окрему пробу MOV+ORR перевірено:
-A=19640/19694 мс, B=19622/19822 мс; другий B має відмінну статистику
-DSA. Виграш не доведено, пробний шлях вилучено. Сирі журнали:
-`plans/runs/2026-09-23_o3_lui_counts_gt/` і
+In the bench core the emission of `LUI` is counted, and how many constants the old
+`emit_movimm` would have sent to the literal pool; the release does not contain these symbols.
+GT 7700→8300 on the N95: 113 generated LUIs, only 6 potential literal loads, and all 6 have a
+two-byte form. A separate MOV+ORR trial was checked: A=19640/19694 ms, B=19622/19822 ms; the
+second B has different DSA statistics. The gain is not proven; the trial path was withdrawn.
+Raw logs: `plans/runs/2026-09-23_o3_lui_counts_gt/` and
 `plans/runs/2026-09-23_o3_lui_two_byte_gt/`.
 
-Релізні core/GPU/EXE відновлено. Повторний N95 GT 7700→8300 дав
-`cycle=394683185`, MD5 повного `ps1_vram8000.bin` =
-`d91f60986b801d13d5182c39aced7429`, `under=0`;
+The release core/GPU/EXE were restored. A repeated N95 GT 7700→8300 gave `cycle=394683185`,
+MD5 of the full `ps1_vram8000.bin` = `d91f60986b801d13d5182c39aced7429`, `under=0`;
 `plans/runs/2026-09-23_o3_lui_release_accept_n95/`.
 
-### O2: друга 3D-сцена WipEout, 2026-09-23
+### O2: the second 3D scene, WipEout, 2026-09-23
 
-На N95 WipEout PBP із керованими Start/X пройшов заставку й меню;
-кадр 8500 зображає 3D-гонку. Збережено окремий стан кадру 8200 в
-`plans/runs/2026-09-23_wipeout_state_n95/wipeout_8200.sav`.
-Стендовий GPU CF-профіль 8200→8800 (600 кадрів) дав лише 330 C++-спанів
-і 6560 C++-пікселів (CF000), проти 2485905 ASM-спанів і 41172536
-ASM-пікселів (CF020/021/041/0a1). GPU raster=8606 мс із 15461 мс
-емуляції, MDEC=0. Журнал: `plans/runs/2026-09-23_cf_wipeout_n95/`.
-Отже GT CF000 — не загальна 3D-мішень. Потрібна третя сцена й окремий
-часовий замір двох GT C++ CF. Після досліду GT bench.sav, GT-запис кнопок
-і релізний EXE/хеш відновлено на N95; SDK-бібліотеки теж у release.
+On the N95, WipEout PBP with Start/X input driven passed the splash screen and the menu; frame
+8500 shows the 3D race. A separate state of frame 8200 was saved in
+`plans/runs/2026-09-23_wipeout_state_n95/wipeout_8200.sav`. The bench GPU CF profile 8200→8800
+(600 frames) gave only 330 C++ spans and 6560 C++ pixels (CF000), against 2485905 ASM spans and
+41172536 ASM pixels (CF020/021/041/0a1). GPU raster = 8606 ms out of 15461 ms of emulation,
+MDEC=0. Journal: `plans/runs/2026-09-23_cf_wipeout_n95/`. Therefore GT CF000 is not a general 3D
+target. A third scene and a separate timing measurement of the two GT C++ CFs are needed. After
+the experiment, the GT bench.sav, the GT button record and the release EXE/hash were restored on
+the N95; the SDK libraries are also in the release build.
 
-### O2: третя 3D-сцена Crash Bandicoot, 2026-09-23
+### O2: the third 3D scene, Crash Bandicoot, 2026-09-23
 
-Кадр 4800 на N95 явно показує 3D-рівень Crash. Окремий стан кадру 4700
-збережено в `plans/runs/2026-09-23_crash_state_n95/crash_4700.sav`.
-CF-профіль рівня 4700→5300, 600 кадрів: C++ 921397 спанів /
-6808555 пікселів; ASM 3256645 / 41668208. Найбільші C++ CF за
-пікселями: 0c1 (8bpp Gouraud+lighting) 4180200, 0a3 (4bpp Gouraud,
-lighting+blend) 1459200, 033 (4bpp, lighting+blend mode 2) 953393.
-CF000 має лише 91664. `gpuRaster=15310` мс із `emu=21402` мс, MDEC=0.
-Журнал `plans/runs/2026-09-23_cf_crash_n95/`; кадр у
+Frame 4800 on the N95 clearly shows the 3D level of Crash. A separate state of frame 4700 was
+saved in `plans/runs/2026-09-23_crash_state_n95/crash_4700.sav`. CF profile of the level
+4700→5300, 600 frames: C++ 921397 spans / 6808555 pixels; ASM 3256645 / 41668208. The largest
+C++ CFs by pixels: 0c1 (8bpp Gouraud+lighting) 4180200, 0a3 (4bpp Gouraud, lighting+blend)
+1459200, 033 (4bpp, lighting+blend mode 2) 953393. CF000 has only 91664. `gpuRaster=15310` ms
+with `emu=21402` ms, MDEC=0. Journal `plans/runs/2026-09-23_cf_crash_n95/`; frame in
 `plans/runs/2026-09-23_crash_skip_n95/`.
 
-Три сцени O2 тепер знято: GT, WipEout, Crash. Розподіл непокритих CF
-суттєво різний; не обирати один універсальний ASM-драйвер лише за
-кількістю пікселів. Наступна вузька дія — часовий замір конкретних C++
-CF на рівні примітива, після чого одна незалежна ASM-проба і A/B, лише
-якщо частка часу це виправдовує. GT trace/bench.sav та release EXE/хеш
-після профілю відновлено на N95; SDK також повернуто до release.
-Контрольний GT RUN після повернення: 600 кадрів, `cycle=394683185`,
-`under=0`, `exit=0`; журнал
-`plans/runs/2026-09-23_o2_three_game_release_n95/`.
+The three O2 scenes are now captured: GT, WipEout, Crash. The distribution of the uncovered CFs
+differs substantially; one universal ASM driver should not be chosen only by the number of
+pixels. The next narrow step is a timing measurement of specific C++ CFs at the primitive level,
+after which one independent ASM trial and an A/B, only if the share of time justifies it. The GT
+trace/bench.sav and the release EXE/hash after the profile were restored on the N95; the SDK was
+also returned to release. Control GT RUN after the return: 600 frames, `cycle=394683185`,
+`under=0`, `exit=0`; journal `plans/runs/2026-09-23_o2_three_game_release_n95/`.
 
-### O2: часовий профіль вибраних C++ CF, 2026-09-23
+### O2: the timing profile of the selected C++ CFs, 2026-09-23
 
-Додано окремий bench-профіль `-CfTime` (маркер `bench-cftime`). Він
-таймує на рівні полігона лише CF000/02b/033/04b/0a3/0c1, за
-детермінованою вибіркою близько 1/16, і калібрує порожню пару читань
-FastCounter (частота N95 32768 Гц). Це інклюзивний час растеризації
-полігона: setup/clipping + спани, не лише inner loop. Звичайний bench
-і release не містять викликів таймера в GPU.
+A separate bench profile `-CfTime` was added (marker `bench-cftime`). It times at the polygon
+level only CF000/02b/033/04b/0a3/0c1, by a deterministic sample of about 1/16, and calibrates an
+empty pair of FastCounter reads (the N95 frequency is 32768 Hz). This is the inclusive time of
+rasterising a polygon: setup/clipping + spans, not only the inner loop. The ordinary bench and the
+release do not contain calls of the timer in the GPU.
 
-Повне таймування кожного вибраного полігона в Crash додавало приблизно
-0,89 с до GPU-raster порівняно зі звичайним bench. Вибіркове — усе ще
-близько 0,27–0,33 с. Тому наведені оцінки мають observer effect і не є
-точними незбуреними частками кадру. За два вибіркові прогони Crash
-CF0c1 дав 1908–1929 мс, CF0a3 863–880 мс, CF033 160–163 мс;
-GT CF000 577 мс, CF02b 347 мс; WipEout CF000 лише 2 мс.
-Сирі журнали: `plans/runs/2026-09-23_cftime_sampled_{gt,wipeout,crash}_n95/`;
-звичайний bench-контроль Crash:
-`plans/runs/2026-09-23_cftime_crash_control_n95/`.
+Full timing of each selected polygon in Crash added about 0.89 s to the GPU raster compared with
+the ordinary bench. The sampled timing is still about 0.27–0.33 s. Therefore the estimates given
+have an observer effect and are not exact undisturbed fractions of the frame. From two sampled
+runs, Crash CF0c1 gave 1908–1929 ms, CF0a3 863–880 ms, CF033 160–163 ms; GT CF000 577 ms, CF02b
+347 ms; WipEout CF000 only 2 ms. Raw logs: `plans/runs/2026-09-23_cftime_sampled_{gt,wipeout,crash}_n95/`;
+the ordinary bench control of Crash: `plans/runs/2026-09-23_cftime_crash_control_n95/`.
 
-CF0c1 у Crash — перший реальний вузький кандидат: навіть якщо всю
-різницю ~0,3 с між контрольним і вибірковим прогоном грубо приписати
-йому, лишається понад 1,6 с за 600 кадрів. У C++ шляху цього CF
-`gpuLightingTXTGouraudARM` виконує `str`/`ldr` стека на кожен піксель,
-щоб зберегти вхідний регістр; окрема мала проба read-write register
-constraint є наступним експериментом до написання повного ASM-драйвера.
+CF0c1 in Crash is the first real narrow candidate: even if the whole difference of ~0.3 s between
+the control and the sampled run is roughly attributed to it, more than 1.6 s remains over 600
+frames. In the C++ path of this CF, `gpuLightingTXTGouraudARM` performs a stack `str`/`ldr` for
+each pixel to preserve the input register; a separate small trial of a read-write register
+constraint is the next experiment before writing the full ASM driver.
 
-Релізні бібліотеки й EXE 1 345 924 байти відновлено. У release
-`gpuunai.lib` немає CF-таймерного масиву чи залежності від FastCounter.
-N95 з GT-станом: 600 кадрів, `cycle=394683185`, MD5 VRAM
-`d91f60986b801d13d5182c39aced7429`, `under=0`; журнал і дамп
-`plans/runs/2026-09-23_cftime_release_accept_n95/`.
+The release libraries and the EXE of 1 345 924 bytes were restored. In the release `gpuunai.lib`
+there is no CF timer array or dependence on FastCounter. N95 with the GT state: 600 frames,
+`cycle=394683185`, MD5 of VRAM `d91f60986b801d13d5182c39aced7429`, `under=0`; the journal and the
+dump are in `plans/runs/2026-09-23_cftime_release_accept_n95/`.
 
-### Що зроблено
+### What has been done
 
-Порт доведено до робочого стану: динарек на апараті, програмний растеризатор і
-шлях через OpenGL ES, звук без розривів, збереження станів, локалізований
-інтерфейс, імпорт дисків на апараті. Оптимізаційне дослідження закрито
-2026-08-30 - підсумок і стан кожного пункту наприкінці `plans/optimisation-plan.md`.
-Історія робіт до цієї дати лежить у `plans/progress.md`.
+The port has been brought to a working state: the dynarec on the device, the software rasteriser
+and the OpenGL ES path, sound without breaks, save states, a localised interface, and disc import
+on the device. The optimisation research was closed on 2026-08-30 - the summary and the state of
+each item are at the end of `plans/optimisation-plan.md`. The history of work up to this date is
+in `plans/progress.md`.
 
-### Ухвалені рішення
+### Decisions taken
 
-Обв'язку застосовано 2026-09-19 (`.claude/harness.json`). Перелік функцій і
-файл стану живуть у `work/` і комітяться; `plans/` і `docs/` лишаються поза
-сховищем, як і раніше за розділом 14 `CLAUDE.md`.
+The harness was applied on 2026-09-19 (`.claude/harness.json`). The list of features and the
+state file live in `work/` and are committed; `plans/` and `docs/` stay outside the repository,
+as before, per section 14 of `CLAUDE.md`.
 
-Рівні виконання розподілено так: рівень 2 везе `agy`, рівні 3-4 - іменовані
-підагенти Claude Code на Sonnet. Хто саме веде кожну функцію, записано в полі
-`рівень` у `work/features.json`.
+Execution levels are distributed as follows: level 2 is carried by `agy`, levels 3-4 by the named
+Claude Code subagents on Sonnet. Who leads each feature is recorded in the field `level` in
+`work/features.json`.
 
-### Стан приладу, без якого числа не читаються
+### State of the device, without which the numbers cannot be read
 
-N95 8GB і E90 з 2026-09-15 живуть розігнаними постійно: N95 - множник 111,
-ядро 426.24 МГц, шина 213.12 МГц. Усі опорні числа плану оптимізації зняті на
-331 МГц і з новими прямо не зіставні. E90 з 2026-09-19 досяжний по WiFi, тобто
-став другим апаратом того самого заліза для перевірок.
+N95 8GB and E90 have been living overclocked permanently since 2026-09-15: the N95 with multiplier
+111, core 426.24 MHz, bus 213.12 MHz. All reference numbers of the optimisation plan were taken at
+331 MHz and cannot be directly compared with the new ones. The E90 has been reachable over WiFi
+since 2026-09-19, so it became the second device of the same hardware for checks.
 
-Користувач повідомив 2026-09-19, що в усіх прогонах цього циклу апарати йдуть
-БЕЗ розгону, тож числа сесії 2026-09-20 належать штатним 330.24 МГц.
+The user reported on 2026-09-19 that in all runs of this cycle the devices run WITHOUT
+overclocking, so the numbers of the 2026-09-20 session belong to the stock 330.24 MHz.
 
-### Порядок відновлення роботи, по кроках
+### Procedure for resuming work, step by step
 
-Один аркуш для людини, з ознакою успіху на кожен крок, лежить у
-`work/чеклист-на-апараті.md`. Нижче - те саме коротше, для агента.
+A one-page sheet for the user, with a success sign for each step, is in
+`work/device-checklist.md`. Below is the same, shorter, for the agent.
 
-Усі одинадцять функцій переліку F0-F10 виконано.
+All eleven features of the list F0-F10 are done.
 
-### O2: продовження на тимчасовому ПК, 2026-09-27
+### O2: continuation on the temporary PC, 2026-09-27
 
-Роботу продовжено з незакоміченої проби `+&r` у
-`gpuLightingTXTGouraudARM`; стан приймання ще відкритий. Середовище перенесено
-на H: разом із SDK/toolchain. Складальні скрипти адаптуються до сусідніх
-каталогів; старі Bluetooth COM-порти не використовуються.
-N95 відповів INFO на 192.168.3.22. До змін збережено EXE з телефона й SDK,
-`bench.sav` і `ps1_input.rec` у `plans/runs/2026-09-27_gouraud/`.
-Обидва EXE збігаються SHA-256, 1 345 764 байти; це відрізняється від
-розміру останнього описаного релізу, тому A/B потребує свіжої базової збірки.
-`ocprobe patcher engine` прочитав MPU 330240 і BUS 165120 кГц; частоти
-не підвищувалися. Порівняння зі старими часовими результатами не є A/B.
-Порядок приймання: ARM-еквівалентність і кодогенерація; свіжі release A/B,
-точні VRAM GT/Crash (кілька кадрів), WipEout як додаткова сцена; повторні
-прогони без дампів, повернення контрольних файлів і остаточного релізу.
+The work was continued from the uncommitted trial `+&r` in `gpuLightingTXTGouraudARM`; the
+acceptance state is still open. The environment was moved to H: together with the SDK/toolchain.
+The build scripts are adapted to the neighbouring directories; the old Bluetooth COM ports are
+not used. The N95 replied INFO at 192.168.3.22. Before the changes, the EXE from the phone and
+the SDK, `bench.sav` and `ps1_input.rec` were saved in `plans/runs/2026-09-27_gouraud/`. Both
+EXEs match by SHA-256, 1 345 764 bytes; this differs from the size of the last described release,
+so the A/B requires a fresh base build. `ocprobe patcher engine` read MPU 330240 and BUS 165120 kHz;
+the frequencies were not raised. A comparison with the old timing results is not an A/B. The
+acceptance order: ARM equivalence and code generation; fresh release A/B, exact VRAM of GT/Crash
+(several frames), WipEout as an additional scene; repeated runs without dumps, and the return of
+the control files and of the final release.
 
-### Перевірки O2, 2026-09-28
+### Checks of O2, 2026-09-28
 
-Baseline 1 345 924 байти і candidate 1 345 764 байти зібрано на H:.
-GCCE 4.6.3 + Unicorn ARM1136: 2 715 600 парних перевірок на -O2/-O3/-Os
-пройшли, включно з ABI, насиченням, bit15 і довгими послідовностями.
-Дизасемблювання CF0c1/0a3 підтвердило економію однієї інструкції й двох
-стекових перенесень слова на непрозорий піксель без компенсувальних spills.
-Звіт: plans/reports/gouraud-register-review-2026-09-27.md. Це ще не
-апаратне приймання й не доведений приріст швидкодії.
+Baseline 1 345 924 bytes and candidate 1 345 764 bytes were built on H:. GCCE 4.6.3 + Unicorn
+ARM1136: 2 715 600 paired checks on -O2/-O3/-Os passed, including ABI, saturation, bit15 and long
+sequences. The disassembly of CF0c1/0a3 confirmed the saving of one instruction and two stack word
+moves per opaque pixel, without compensating spills. Report:
+plans/reports/gouraud-register-review-2026-09-27.md. This is still not a hardware acceptance and
+not a proven speed gain.
 
-Перший N95-прогін 27 вересня завершився EXIT 0, але завантажив попередній
-Crash bench.sav із командою GT; його VRAM відкинуто як хибний вхід стенду.
-28 вересня на телефон записано архівний GT-стан
-plans/runs/2026-09-23_gt_bench_before_cf.sav; trace лишився gt_input.rec.
-Повторний сценарій gt-base-correct-dump8000 завершився EXIT 0/DONE 6,
-але після NETRESET зв'язок зник до отримання JSONL/VRAM. Сценарій повторно
-не запускався; наступна дія — забрати ці два файли після відновлення зв'язку.
-Наразі на N95 baseline EXE та архівний GT bench.sav; оригінальні EXE/стан/trace
-мають резервні копії у plans/runs/2026-09-27_gouraud/.
+The first N95 run on 27 September finished with EXIT 0, but it loaded the previous Crash
+bench.sav together with the GT command; its VRAM was discarded as a false input of the bench. On
+28 September the archived GT state plans/runs/2026-09-23_gt_bench_before_cf.sav was written to the
+phone; the trace remained gt_input.rec. The repeated scenario gt-base-correct-dump8000 finished
+with EXIT 0/DONE 6, but after NETRESET the connection disappeared before the JSONL/VRAM were
+received. The scenario was not run again; the next action is to fetch these two files after the
+connection is restored. At present the N95 has the baseline EXE and the archived GT bench.sav; the
+original EXE/state/trace have backup copies in plans/runs/2026-09-27_gouraud/.
 
-E90 доступний на 192.168.3.21 (800x352, IDLE), але демон повертає -46 для
-C:/E:/sys/bin, тож backup/заміна EXE недоступні. Є лише GT.PBP; Crash/WipEout,
-bench.sav і input.rec відсутні. На E90 нічого не змінено. Докази:
+The E90 is reachable at 192.168.3.21 (800x352, IDLE), but the daemon returns -46 for
+C:/E:/sys/bin, so backup and replacement of the EXE are unavailable. Only GT.PBP is present;
+Crash/WipEout, bench.sav and input.rec are absent. Nothing was changed on the E90. Evidence:
 plans/runs/2026-09-28_gouraud_e90/.
 
-### Контрольні результати O2, 2026-09-28
+### Control results of O2, 2026-09-28
 
-GT на N95 зі справжнім архівним GT-станом: baseline і candidate відтворили
-MD5 d91f60986b801d13d5182c39aced7429. Базовий цикл394683185 підтверджено;
-журнали gt-base-correct-dump8000 і gt-candidate-dump8000 у каталозі експерименту.
-Прогони з дампами не використовуються як вимір швидкодії.
-Проблему зв'язку локалізовано: NETRESET безумовно зупиняє навіть справний
-транспорт; DONE означає прийняття запиту, а не повернення WiFi. У коротких
-самозавершуваних сценаріях його прибрано, cleanup KILL/KEY red збережено.
-Клієнт експерименту прив'язано до точної IP-адреси без fallback-сканування,
-щоб тимчасова втрата N95 не спрямувала запис на E90.
+GT on the N95 with the real archived GT state: baseline and candidate reproduced MD5
+d91f60986b801d13d5182c39aced7429. The base cycle 394683185 is confirmed; the journals
+gt-base-correct-dump8000 and gt-candidate-dump8000 are in the experiment directory. Runs with
+dumps are not used as a speed measurement. The connection problem was localised: NETRESET
+unconditionally stops even a healthy transport; DONE means the request was accepted, not that WiFi
+returned. In the short self-terminating scenarios it was removed; the cleanup KILL/KEY red was
+kept. The experiment's client is bound to the exact IP address without a fallback scan, so that a
+temporary loss of the N95 does not direct a write to the E90.
 
-Після ввімкнення користувачем зламу E90 GET захищених файлів запрацював;
-оригінальний EXE і hash збережено. GT baseline/candidate VRAM E90 збігаються
-між собою, але відрізняються від N95-еталону (фінальний cycle394683195,
-інші параметри виведення). Це окрема A/B-серія, не доказ N95 golden.
+After the user applied the E90 hack, the GET of the protected files started working; the original
+EXE and hash were saved. The GT baseline/candidate VRAM of the E90 match each other, but differ from
+the N95 reference (final cycle 394683195, other output parameters). This is a separate A/B series,
+not evidence of the N95 golden.
 
-Складальну адаптацію зафіксовано комітом e3e3e61. Пакування з cwd на C:
-і відносним OutDir створює min/full SIS у правильному каталозі; витягнуті
-EXE збігаються із SDK. Старий dumpsis видає -5 і на попередньому пакеті:
-повідомлення походить з E32 ValidateHeader, не з SIS-підпису. Explicit -s
-після unsign дає байт-ідентичний підписаний SIS; дефекту підписання не знайдено.
-Обмеження самого dumpsis не видається за успішну перевірку його цілісності.
+The build adaptation is recorded by commit e3e3e61. Packaging from cwd on C: with a relative OutDir
+creates the min/full SIS in the right directory; the extracted EXEs match the SDK. The old dumpsis
+gives -5 also on the previous package: the message comes from E32 ValidateHeader, not from the SIS
+signature. An explicit -s after unsign gives a byte-identical signed SIS; no signing defect was
+found. The limitation of dumpsis itself is not to be passed off as a successful check of its
+integrity.
 
-Паралельно підготовлено окрему CF0c1 ASM-пробу у трьох наявних файлах;
-вона ще не зібрана у загальний EXE і не доставлялася. Перевіряється
-незалежно від +&r; поточні апаратні прогони використовують збережені EXE.
+In parallel a separate CF0c1 ASM trial was prepared in three existing files; it is not yet built
+into the common EXE and was not delivered. It is checked independently of +&r; the current hardware
+runs use the saved EXEs.
 
-### Передача підзадач Gemini, 2026-09-28
+### Handing subtasks to Gemini, 2026-09-28
 
-На пряме прохання користувача підзадачі виконує agy-agent з явною моделлю
-gemini-3.7-flash-high. Доручення й логи: plans/runs/2026-09-28_gemini/.
-Три незалежні зони: span-task (лише3GPUфайли й isolatedtests, безSDK/телефонів),
-n95-task (лише збережені base/candidate EXE, часові Crash та WipEout,
-обов'язкове повернення originalEXE/bench/trace), c5-task (ідентифікація pairedC5
-і вихідногоSPP, лише read-only запити телефона).
+At the user's direct request, the subtasks are run by agy-agent with the explicit model
+gemini-3.7-flash-high. Orders and logs: plans/runs/2026-09-28_gemini/. Three independent zones:
+span-task (only the 3 GPU files and isolated tests, without SDK or phones), n95-task (only the
+saved base/candidate EXEs, the timed Crash and WipEout, mandatory return of the original
+EXE/bench/trace), c5-task (identification of the paired C5 and the outgoing SPP, only read-only
+requests to the phone).
 
-Crash +&r на N95: повні VRAM A/B однакові на4800/5000/5200:
+Crash +&r on the N95: the full VRAM A/B are identical at 4800/5000/5200:
 82afbcc143642aa49cd2bc9a6a76e3d8 / 768284da5cc40a96d30ea5f8d04c0eb0 /
-1a0310e49fc6522e93809876bbf11c61. Швидкодію ще не прийнято.
-Нова8bppASMпроба НЕ доставлялася: незалежний actualARM/C++ тест знайшов
-9/281 valid-domain розбіжностей на останньому пікселі при нульовому blue.
-Gemini має зберегти точну чинну C++семантику, не змінюючи reference/tests.
+1a0310e49fc6522e93809876bbf11c61. The speed is not yet accepted. The new 8bpp ASM trial was NOT
+delivered: an independent actual ARM/C++ test found 9/281 valid-domain mismatches on the last pixel
+with zero blue. Gemini must keep the exact current C++ semantics, without changing the
+reference/tests.
 
-E90 завершив4часові прогони A/B/A/B:34573/34056/34115/34169мс.
-EXE/hash відновлено з downloadперевіркою, створені bench/input видалено;
-телефон більше не зайнятий. Handoffзрештоюаналізу:
-plans/runs/2026-09-28_gouraud_e90/HANDOFF.md.
+The E90 completed 4 timed runs A/B/A/B: 34573/34056/34115/34169 ms. EXE/hash restored with a
+download check; the created bench/input were deleted; the phone is no longer occupied. The handoff
+for the final analysis: plans/runs/2026-09-28_gouraud_e90/HANDOFF.md.
 
-### Фінальний аудит O2 Gouraud та 8bpp Span, 2026-09-28
+### Final audit of O2 Gouraud and 8bpp Span, 2026-09-28
 
-Проведено фінальний незалежний аудит доказів оптимізацій Gouraud (+&r) та CF0c1 8bpp Span ASM:
+A final independent audit of the evidence for the Gouraud (+&r) and CF0c1 8bpp Span ASM
+optimisations was carried out:
 1. **Gouraud +&r**:
-   - Автономна еквівалентність: 2 715 600 перевірок на -O2/-O3/-Os (Unicorn ARM1136) без розходжень проти коміту 7287742.
-   - Апаратна еквівалентність N95: точний збіг VRAM GT 8000 (d91f60986b801d13d5182c39aced7429, cycle 394683185), Crash 4800 (82afbcc143642aa49cd2bc9a6a76e3d8), Crash 5000 (768284da5cc40a96d30ea5f8d04c0eb0), Crash 5200 (1a0310e49fc6522e93809876bbf11c61), WipEout 8500 (51abc0da058028d34359c5ee29dcc867).
-   - Швидкодія N95 (Crash 600f, 6 прогонів): Base медіана 30 428 ms vs Candidate 30 164 ms (дельта -264 ms / -0.87%). Прийнято. Коміт у pcsx_rearmed: cb47fc6cc5acabab56f4c88ebeb10167439170c8.
+   - Standalone equivalence: 2 715 600 checks on -O2/-O3/-Os (Unicorn ARM1136) with no
+     mismatches against commit 7287742.
+   - Hardware equivalence on the N95: exact match of VRAM GT 8000
+     (d91f60986b801d13d5182c39aced7429, cycle 394683185), Crash 4800
+     (82afbcc143642aa49cd2bc9a6a76e3d8), Crash 5000 (768284da5cc40a96d30ea5f8d04c0eb0),
+     Crash 5200 (1a0310e49fc6522e93809876bbf11c61), WipEout 8500
+     (51abc0da058028d34359c5ee29dcc867).
+   - Speed on the N95 (Crash 600f, 6 runs): Base median 30 428 ms vs Candidate 30 164 ms
+     (delta -264 ms / -0.87%). Accepted. Commit in pcsx_rearmed:
+     cb47fc6cc5acabab56f4c88ebeb10167439170c8.
 2. **CF0c1 8bpp Span ASM (poly_8bp_lgd0m0std_asm)**:
-   - Автономна еквівалентність: 281 випадок (71 663 пікселі) проти C++ gpuPolySpanFn<0xc1> без розходжень. 43 легасі ASM-функції збережено 100% байт-ідентичними.
-   - Апаратна еквівалентність N95: 100% збіг усіх 5 VRAM дампів і гостьових циклів.
-   - Швидкодія N95 (Crash 600f, 6 чергованих прогонів): Candidate медіана 30 190 ms vs Span 30 255 ms (дельта +65 ms / +0.22%, без виграшу). За правилом проекту (нульовий виграш) ВІДХИЛЕНО від включення у реліз; вихідні коди та тестовий стенд заархівовано в `plans/runs/2026-09-28_gemini/rejected-8bpp/`.
-3. **Nokia C5-00.2**: ідентифіковано COM5 (SPP). Виконано лише операції зчитування (INFO, STATUS, LS, STAT, GET). Завантаження бінарника зупинилося через нескінченний ReadTimeout клієнта (гіпотези щодо RFCOMM не доведено). Записів на телефон не виконувалося, стан файлів C5 не змінювався цією сесією, але віддалений EXE лишається неперевіреним. Тести C5 лишаються PENDING / NOT RUN.
-4. **Відновлення пристроїв та релізний склад**: N95 та E90 повністю відновлені до оригінальних бінарників, хешів та файлів станів зі зворотною перевіркою хешів. Зібрано релізний `ps1stage1.exe` (1 345 764 B, SHA256: `39e20e8e380742787c0e03cd215e1cc981483c6d57492c436837f86d22b860ad`) та підписані пакети `ps1emu_min.sis` (601 680 B) / `ps1emu_full.sis` (601 800 B). Функцію F10 закрито у статусі «виконано».
+   - Standalone equivalence: 281 cases (71 663 pixels) against the C++ gpuPolySpanFn<0xc1>
+     with no mismatches. 43 legacy ASM functions were kept 100% byte-identical.
+   - Hardware equivalence on the N95: 100% match of all 5 VRAM dumps and guest cycles.
+   - Speed on the N95 (Crash 600f, 6 alternating runs): Candidate median 30 190 ms vs Span
+     30 255 ms (delta +65 ms / +0.22%, no gain). Under the project rule (zero gain) REJECTED
+     from inclusion in the release; the source code and the test bench were archived in
+     `plans/runs/2026-09-28_gemini/rejected-8bpp/`.
+3. **Nokia C5-00.2**: COM5 (SPP) identified. Only read operations were performed (INFO,
+   STATUS, LS, STAT, GET). The binary upload stopped because of an endless ReadTimeout of
+   the client (the RFCOMM hypotheses are not proven). No writes to the phone were performed,
+   and the state of the C5 files was not changed by this session, but the remote EXE
+   remains unverified. The C5 tests remain PENDING / NOT RUN.
+4. **Device restoration and release build**: the N95 and E90 were fully restored to the
+   original binaries, hashes and state files, with a reverse check of the hashes. The release
+   `ps1stage1.exe` (1 345 764 B, SHA256:
+   `39e20e8e380742787c0e03cd215e1cc981483c6d57492c436837f86d22b860ad`) and the signed
+   packages `ps1emu_min.sis` (601 680 B) / `ps1emu_full.sis` (601 800 B) were built.
+   Feature F10 closed with status «done».
 
-### Продовження плану після F10: верифікація Пункту 5 (SPU) та транспорту C5, 2026-09-28
+### Continuation of the plan after F10: verification of Item 5 (SPU) and the C5 transport, 2026-09-28
 
-Проведено незалежний аудит стану плану оптимізації (`plans/runs/2026-09-28_gemini/plan-continuation-audit.md`) та синхронізовано `plans/optimisation-plan.md` без переписування історичних даних серпня 2026 року:
-1. Зафіксовано поправки до вихідних припущень (M1: 32 КБ L1 cache за специфікацією TI OMAP2420 SWPT010A; M2: робочий набір `invalid_code` ~6 КБ замість 1 МБ; M3: дельта NOP-зонда 0,0569% замість 0,57% за сирими логами; M4: неадитивність дельт `texflat`/`dstflat`).
-2. Зафіксовано історичні статуси пунктів 1–4 оригінального плану та досліджень B1–B4, O1–O6. Пункт 5 (звук SPU) залишається відкритим до нового профілювання на сцені з активним звуком без передчасних висновків.
-3. Визначено активні подальші кроки: оптимізація мікшера SPU (Fused Channel Loop), кешування FastCounter у `CSymSnd::UpdateRate` та автономне виправлення клієнтського скрипта Bluetooth SPP розгортання для C5-00.2.
+An independent audit of the state of the optimisation plan was carried out
+(`plans/runs/2026-09-28_gemini/plan-continuation-audit.md`), and `plans/optimisation-plan.md`
+was synchronised without rewriting the historical data of August 2026:
+1. Corrections to the original assumptions were recorded (M1: 32 KB L1 cache according to the
+   TI OMAP2420 specification SWPT010A; M2: the working set of `invalid_code` is ~6 KB instead
+   of 1 MB; M3: the delta of the NOP probe is 0.0569% instead of 0.57% from the raw logs; M4:
+   non-additivity of the deltas `texflat`/`dstflat`).
+2. The historical statuses of items 1–4 of the original plan and of the research B1–B4, O1–O6
+   were recorded. Item 5 (SPU sound) remains open until a new profiling on a scene with active
+   sound, without premature conclusions.
+3. The active next steps were determined: optimisation of the SPU mixer (Fused Channel Loop),
+   caching of FastCounter in `CSymSnd::UpdateRate`, and the self-contained correction of the
+   Bluetooth SPP deployment client script for the C5-00.2.
 
-### Завершення O4 і Bluetooth-клієнта C5, 2026-09-28
+### Completion of O4 and the C5 Bluetooth client, 2026-09-28
 
-У `tools-patches/deploy_c5.ps1` додано портативний клієнт Bluetooth SPP з обов'язковим явним `-Com`, обмеженими таймаутами, 128-КБ буфером приймання, пейсингом PUT 4 мс/4 КБ, GET через `.part`, перевіркою геометрії 240x320 і SHA-1 для `C:\sys\hash`. Незалежне рев'ю виявило й перевірило виправлення хибного успіху сценарію при FAIL/timeout, десинхронізації блокових команд із пробілами, конфліктів параметрів та прибирання неповного GET. Ізольовані перевірки пройшли; фізичний пробний PUT/GET/DEL на C5 також пройшов. Документація й журнали: `plans/runs/2026-09-28_gemini/c5-portable-client-*`.
+A portable Bluetooth SPP client with a mandatory explicit `-Com`, limited timeouts, a 128 KB
+receive buffer, PUT pacing of 4 ms/4 KB, GET through `.part`, a geometry check of 240x320 and
+SHA-1 for `C:\sys\hash` was added to `tools-patches/deploy_c5.ps1`. An independent review found
+and checked the fixes of a false scenario success at FAIL/timeout, the desynchronisation of block
+commands with spaces, parameter conflicts and the clean-up of an incomplete GET. The isolated
+checks passed; the physical trial PUT/GET/DEL on the C5 also passed. Documentation and logs:
+`plans/runs/2026-09-28_gemini/c5-portable-client-*`.
 
-O4 перевірено на C5 зі звуком на GT 7700→8300: реліз A та O4 B дали EXIT 0, 600 кадрів, 23 replay/rewound, `cycle=394683185`, `snd_open rc=0`, feeds=608 і samples=893632. Побайтово збіглися VRAM-дампи кадру 8000 (SHA256 `53F588610A92CEA03A8CD69DCC7A1FE42E876F3D21D0F8E199914F34F75F3C20`). Часова пара A/B 19211/19219 мс не доводить прискорення. Після тесту GET-перевіркою підтверджено відновлення прийнятого EXE/hash, BENCH.SAV, обох карт і трьох журналів; trace й тимчасові файли відсутні. Звіт: `plans/runs/2026-09-28_gemini/c5-o4-functional-result.md`. Підписані O4 min/full SIS, EXE та SHA256SUMS лежать окремо в `plans/runs/2026-09-28_gemini/o4-package/`; прийнятий пакет не змінено. Подальший приріст швидкодії O4 не заявлено.
+O4 was checked on the C5 with sound on GT 7700→8300: release A and O4 B gave EXIT 0, 600 frames,
+23 replay/rewound, `cycle=394683185`, `snd_open rc=0`, feeds=608 and samples=893632. The VRAM
+dumps of frame 8000 matched byte for byte (SHA256
+`53F588610A92CEA03A8CD69DCC7A1FE42E876F3D21D0F8E199914F34F75F3C20`). The timed pair A/B
+19211/19219 ms does not prove a speed-up. After the test, the GET check confirmed the restoration
+of the accepted EXE/hash, BENCH.SAV, both memory cards and three logs; the trace and the temporary
+files are absent. Report: `plans/runs/2026-09-28_gemini/c5-o4-functional-result.md`. The signed
+O4 min/full SIS, EXE and SHA256SUMS are kept separately in
+`plans/runs/2026-09-28_gemini/o4-package/`; the accepted package was not changed. No further
+speed gain of O4 is claimed.
 
-### B1: CDDA і стан під час XA на N95, 2026-09-28
+### B1: CDDA and the state during XA on the N95, 2026-09-28
 
-На встановленому релізі N95 WipEout запущено зі стану кадру 8200 на 1800 кадрів зі звуком. Образ містить вісім AUDIO-треків; попередній BENCH-прогін цього стану мав `cdda=750` за 600 кадрів. Користувач почув музику без обривів і тріску. Релізний прогін завершився `EXIT 0`, `feeds=1808`, `under=1`. Звіт: `plans/runs/2026-09-28_gemini/n95-cdda-result.md`.
+On the installed release on the N95, WipEout was started from the state of frame 8200 for 1800
+frames with sound. The image contains eight AUDIO tracks; the earlier BENCH run of this state had
+`cdda=750` over 600 frames. The user heard music without dropouts or crackling. The release run
+finished with `EXIT 0`, `feeds=1808`, `under=1`. Report:
+`plans/runs/2026-09-28_gemini/n95-cdda-result.md`.
 
-Gran Turismo FMV: стан кадру 1800 завантажено, на кадрі 1900 створено новий стан (`savestate rc=0`), потім окремий запуск завантажив його (`loadstate rc=0`) і виконав ще 900 кадрів з відкритим аудіопристроєм, `feeds=908`, `under=1`, `EXIT 0`. Це підтверджує технічний round-trip у сцені XA; слуховий висновок очікується. Звіт: `plans/runs/2026-09-28_gemini/n95-xa-state-result.md`. Після кожного тесту початковий сейв і журнали повернено з GET/SHA-256-перевіркою. FMV skip лишається відкритим.
+Gran Turismo FMV: the state of frame 1800 was loaded, a new state was created on frame 1900
+(`savestate rc=0`), then a separate run loaded it (`loadstate rc=0`) and ran another 900 frames
+with the audio device open, `feeds=908`, `under=1`, `EXIT 0`. This confirms the technical
+round-trip in the XA scene; the listening conclusion is expected. Report:
+`plans/runs/2026-09-28_gemini/n95-xa-state-result.md`. After each test the initial save and the
+logs were restored with a GET/SHA-256 check. FMV skip remains open.
 
-### Завершення живих тестів N95 і межа приросту, 2026-09-29
+### Completion of the live N95 tests and the limit of the gain, 2026-09-29
 
-Користувач підтвердив, що Start під час GT FMV переводить до меню. У контрольному прогоні `rec` два натискання дійшли до гостьового геймпада на кадрах 3279 і 3382 (`pad=0008`, біт Start); `gui returned 0`. Перший автоматичний натиск на іншому моменті ролик не пропустив. Подробиці та сирі артефакти: `plans/runs/2026-09-29_n95_fmv_skip/result.md`. Початкові `bench.sav`, основний журнал, обидва heartbeat-журнали й `ps1_input.rec` повернено з GET/SHA-256-перевіркою. Початковий вміст обернених `ps1_stage1_prev.jsonl` і `ps1_input_prev.rec` не було базовано до прогону; їх залишено, повне відновлення цих двох історичних файлів не доведене. Нові тести зупинено на прохання користувача.
+The user confirmed that Start during GT FMV leads to the menu. In the control run `rec`, two
+presses reached the guest gamepad on frames 3279 and 3382 (`pad=0008`, the Start bit);
+`gui returned 0`. The first automatic press at a different moment did not skip the clip. Details
+and raw artefacts: `plans/runs/2026-09-29_n95_fmv_skip/result.md`. The initial `bench.sav`, the
+main log, both heartbeat logs and `ps1_input.rec` were restored with a GET/SHA-256 check. The
+initial content of the overwritten `ps1_stage1_prev.jsonl` and `ps1_input_prev.rec` was not
+recorded as a baseline before the run; they were left, and the full restoration of these two
+historical files is not proven. New tests were stopped at the user's request.
 
-Для відповіді про швидкодію: раніше прийнятий ручний цикл виводу `blitRow8888` у сцені геймплею GT зменшив час з 76 305 до 72 103 мс (-5,5%), з побайтовим збігом екрана й VRAM; це залежить від гілки виводу конкретної гри. Останній прийнятий Gouraud `+&r` зменшив медіанний час 600 кадрів Crash на N95 з 30 428 до 30 164 мс (-264 мс, -0,87%). На E90 медіанна дельта GT -0,67% у межах шуму. O4 FastCounter функціонально пройшов, але апаратний приріст не доведений. 8bpp Span ASM був повільнішим на 0,22% і відхилений. Немає коректно виміряного сукупного приросту FPS для всієї бібліотеки ігор; часове скорочення у FMV skip не є оптимізацією емулятора.
+For the answer on speed: the previously accepted manual output loop `blitRow8888` in the GT
+gameplay scene reduced the time from 76 305 to 72 103 ms (-5.5%), with a byte-for-byte match of
+the screen and VRAM; this depends on the output branch of the particular game. The last accepted
+Gouraud `+&r` reduced the median time of 600 frames of Crash on the N95 from 30 428 to 30 164 ms
+(-264 ms, -0.87%). On the E90 the median delta of GT is -0.67%, within the noise. O4 FastCounter
+passed functionally, but the hardware gain is not proven. The 8bpp Span ASM was slower by 0.22%
+and was rejected. There is no correctly measured cumulative FPS gain for the whole game library;
+the time reduction in the FMV skip is not an optimisation of the emulator.
 
-### Інструкція щодо DSP, 2026-10-01
+### DSP guide, 2026-10-01
 
-Підготовлено [DSP C55x: користування та план оптимізації PS1Emulator](../docs/dsp-integration-guide.md). Документ містить відтворення worker/WSOLA v20, підготовку й відновлення файлів, ABI та ownership буферів, виміряний бюджет і план дослідів для WSOLA, GPU raster, MDEC та SPU. Для вибору напрямів використано наявні профілі F1, CF і SPU; наведені апаратні числа належать попереднім вимірам. Це документаційний крок: інтеграцію DSP в емулятор і нові телефонні досліди ще потрібно виконати окремо. Інструкція збережена локально в `docs/` відповідно до політики проєкту.
+Prepared [DSP C55x: use and optimisation plan of PS1Emulator](../docs/dsp-integration-guide.md).
+The document contains the reproduction of the worker/WSOLA v20, the preparation and restoration
+of files, the ABI and buffer ownership, the measured budget and the plan of experiments for WSOLA,
+GPU raster, MDEC and SPU. The existing profiles F1, CF and SPU were used to choose the directions;
+the hardware numbers given belong to the earlier measurements. This is a documentation step: the
+integration of the DSP into the emulator and new phone experiments still have to be carried out
+separately. The guide is kept locally in `docs/` in accordance with the project policy.
 
-### Цикл огляду, меню й DSP, 2026-10-01
+### Review, menu and DSP cycle, 2026-10-01
 
-Цілі й розподіл виконавців — у `work/план.md`, розділ «Цикл 2026-10-01».
-Цикл перервали через можливе повернення SSD у ноутбук, а потім продовжили на
-тимчасовому ПК.
+The goals and the distribution of executors are in `work/plan.md`, section "Cycle 2026-10-01". The cycle was interrupted because of a possible return of the SSD to the
+laptop, and then continued on the temporary PC.
 
-Зроблено. Гілки впорядковано: `main` і `symbian` перемотано, злиті гілки
-видалено, усе надіслано. Модель `agy` переведено на `gemini-3.8-flash-high`.
-Звіти циклу лежать у `plans/reports/` (поза git):
-- `review-2026-10-01-shell.md` (34 знахідки) і `review-2026-10-01-video-core.md` (20 знахідок) — рецензії. P1 S-1, S-2, S-4 і V-1 оркестратор підтвердив за кодом.
-- `fix-2026-10-01-shell.md` і `fix-2026-10-01-video-core.md` — звіти програмістів. Не виправлено: V-11, V-12 (не підтвердився), C-2, C-3, C-7. C-1 (`ndrc_skip_load_blocks`) лише прокоментовано.
-- `menu-inventory-2026-10-01.md` і `menu-proposal-2026-10-01.md` — меню. Чекає відповідей людини на чотири питання; код меню не змінювався.
-- `perf-dsp-analysis-2026-10-01.md` і `plans/perf-dsp-plan-2026-10-01.md` — аналіз і план ARM/DSP.
+Done. The branches were put in order: `main` and `symbian` were fast-forwarded, merged branches
+deleted, everything pushed. The `agy` model was switched to `gemini-3.8-flash-high`.
+The reports of the cycle are in `plans/reports/` (outside git):
+- `review-2026-10-01-shell.md` (34 findings) and `review-2026-10-01-video-core.md` (20 findings)
+  — reviews. The P1 items S-1, S-2, S-4 and V-1 were confirmed by the orchestrator against the
+  code.
+- `fix-2026-10-01-shell.md` and `fix-2026-10-01-video-core.md` - the programmers' reports. Not
+  fixed: V-11, V-12 (not confirmed), C-2, C-3, C-7. C-1 (`ndrc_skip_load_blocks`) was only
+  commented on.
+- `menu-inventory-2026-10-01.md` and `menu-proposal-2026-10-01.md` - the menu. Awaits the user's
+  answers to four questions; the menu code was not changed.
+- `perf-dsp-analysis-2026-10-01.md` and `plans/perf-dsp-plan-2026-10-01.md` - the analysis and
+  the ARM/DSP plan.
 
-Виправлення лежать у гілках `fix/review-2026-10-01` обох репозиторіїв: у
-головному — WIP-коміт 8e6e079 плюс незакомічене, у форку — незакомічені
-`misc.c`, `emu_if.c`, `gpu_command.h`. Оркестратор прочитав весь дифф і
-додатково виправив `copyDisc` в `imgconv.cpp`: при імпорті `.bin` із сусіднім
-`.cue` без конверсії `.cue` не копіювався, а `deleteSource` його видаляв.
-Рецензія виправлень від Gemini 3.8 (`plans/reports/fix-review-2026-10-01.md`, conv ec76cf57-9bb0-4393-b8b6-c3d204b05759) дала R-1..R-6. Оркестратор підтвердив і виправив два P1: R-1 (після імпорту образу запущеної гри шлях у меню лишався на видаленому файлі) і R-2 (з архіву з кількома дисками імпортувався один, а `deleteSource` стирав увесь архів; тепер такий архів не видаляється). R-3 (S-19, колізія імен профілів і слотів довших за 32 символи) і R-4 (S-10: результат `CheckCdrom` і відсутній BIOS) лишаються P2 у беклозі; R-5 і R-6 — P3. Релізна збірка після цього проходить (EXE 1349856 байт, 20:53).
+The fixes are in the branches `fix/review-2026-10-01` of both repositories: in the main one - the
+WIP commit 8e6e079 plus uncommitted changes, in the fork - uncommitted `misc.c`, `emu_if.c`,
+`gpu_command.h`. The orchestrator read the whole diff and additionally fixed `copyDisc` in
+`imgconv.cpp`: when importing a `.bin` with a neighbouring `.cue` without conversion, the `.cue`
+was not copied, and `deleteSource` deleted it. The review of the fixes by Gemini 3.8
+(`plans/reports/fix-review-2026-10-01.md`, conv ec76cf57-9bb0-4393-b8b6-c3d204b05759) gave
+R-1..R-6. The orchestrator confirmed and fixed two P1 items: R-1 (after importing the image of the
+running game, the path in the menu remained on a deleted file) and R-2 (from an archive with
+several discs one was imported, and `deleteSource` erased the whole archive; now such an archive is
+not deleted). R-3 (S-19, a collision of profile and slot names longer than 32 characters) and R-4
+(S-10: the result of `CheckCdrom` and the missing BIOS) remain P2 in the backlog; R-5 and R-6 are
+P3. The release build passes after this (EXE 1349856 bytes, 20:53).
 
-Наскрізна перевірка на N95 пройдена 2026-10-01 о 21:17
-(`plans/runs/2026-10-01_211736_fixreview4_n95`, EXE SHA-256 21CAB2A7…,
-1349856 байт, коміт c98a6f1): VRAM кадру 8000 MD5 `d91f60986b801d13d5182c39aced7429`,
-такт після завантаження стану `55995186`, кінцевий `cycle=394683187`, DSA abort 0.
-Кінцевий такт лежить у межах розкиду всіх архівних прогонів цього стенда
-(394683178–394683195, найчастіше 187 і 185), тож поведінка емуляції не змінилася.
+The end-to-end check on the N95 passed on 2026-10-01 at 21:17
+(`plans/runs/2026-10-01_211736_fixreview4_n95`, EXE SHA-256 21CAB2A7…, 1349856 bytes, commit
+c98a6f1): VRAM of frame 8000 MD5 `d91f60986b801d13d5182c39aced7429`, cycle after loading the
+state `55995186`, final `cycle=394683187`, DSA abort 0. The final cycle lies within the scatter of
+all archived runs of this bench (394683178–394683195, most often 187 and 185), so the behaviour of
+the emulation has not changed.
 
-Урок приладу. Три попередні прогони того вечора недійсні. На картці N95
-`E:\PS1\saves\bench.sav` — стендовий стан Crash на кадрі 4700 (SHA-256 5FC5B6…, побайтово
-`plans/runs/2026-09-23_crash_state_n95/crash_4700.sav`), а не стенд GT; стенд вимагає `plans/runs/2026-09-23_gt_bench_before_cf.sav` (8AA4F9…) і
-`2026-09-23_gt_input_before_cf.rec` (52E30D…, збігається з файлом на картці).
-Перед стендом файл на картці зберігати й після прогону повертати; тут повернуто
-з перевіркою зворотним читанням. Ознака хибного входу — такт після
-завантаження стану не `55995186`. Один прогін завершився через 1,4 с без
-інтерфейсу (`gui returned 0` до `appui constructed`), імовірно через залишок
-примусово зупиненого процесу; повтор пройшов. Резервні копії —
-`plans/runs/2026-10-01_203000_n95_backup`. На N95 лишено перевірений EXE
-виправлень; початковий EXE (10F71D89…) лежить у тій самій резервній копії.
+Lesson about the instrument. The three earlier runs of that evening are invalid. On the N95 card
+`E:\PS1\saves\bench.sav` is the bench state of Crash at frame 4700 (SHA-256 5FC5B6…, byte-identical
+to `plans/runs/2026-09-23_crash_state_n95/crash_4700.sav`), not the GT bench; the bench requires
+`plans/runs/2026-09-23_gt_bench_before_cf.sav` (8AA4F9…) and `2026-09-23_gt_input_before_cf.rec`
+(52E30D…, matching the file on the card). Before a bench, the file on the card must be kept and
+returned after the run; here it was returned with a check by reverse reading. The sign of a false
+input is a cycle after loading the state that is not `55995186`. One run finished after 1.4 s
+without an interface (`gui returned 0` before `appui constructed`), probably because of a remnant
+of a forcibly stopped process; the repetition passed. Backup copies:
+`plans/runs/2026-10-01_203000_n95_backup`. The verified fix EXE was left on the N95; the initial
+EXE (10F71D89…) is in the same backup copy.
 
-Ще не перевірено на апараті (інтерактивні сценарії): пауза в меню понад
-20 хв, Save/Load після вибору іншої гри, втрата фокуса, відсутній диск.
-Їх пройти разом із меню. Гілки `fix/review-2026-10-01` не злиті до цієї
-перевірки. Меню реалізує програміст у гілці `feat/menu-accordion` (від
-гілки виправлень) за розділом «Меню: рішення людини» у `work/план.md`.
+Not yet verified on the phone (interactive scenarios): a pause in the menu of more than 20 min,
+Save/Load after choosing another game, loss of focus, a missing disc. They are to be run together
+with the menu. The branches `fix/review-2026-10-01` are not merged before this check. The menu is
+implemented by the programmer in the branch `feat/menu-accordion` (from the fix branch) according
+to the section "Menu: the user's decision" in `work/plan.md`.
 
-### Заміри на N95 і коміти, 2026-10-01 вечір
+### Measurements on the N95 and commits, 2026-10-01 evening
 
-Коміти на `feat/menu-accordion`: `dad4d1d` (меню з виправленнями рецензії
-M-1..M-5, M-7; M-6 відхилено, бо так було й до меню), `dc749fe` (WSOLA),
-`07e01f1` (box-фільтр, події `clocks`/`exeid`). Звіт рецензії —
-`plans/reports/menu-review-2026-10-01.md`.
+Commits on `feat/menu-accordion`: `dad4d1d` (the menu with the review fixes M-1..M-5, M-7; M-6
+rejected, because it was so before the menu), `dc749fe` (WSOLA), `07e01f1` (box filter, events
+`clocks`/`exeid`). Review report - `plans/reports/menu-review-2026-10-01.md`.
 
-Тактування в усіх прогонах читалося з регістрів: штатне, mult=86, ядро
-330.24 МГц, шина 165.12 МГц. Бенч-EXE: A без box і WSOLA (66EAC5…),
-B з ними (EC6C85…), обидва в `plans/runs/2026-10-01_ab/`.
+The clock configuration in all runs was read from the registers: stock, mult=86, core
+330.24 MHz, bus 165.12 MHz. Bench EXEs: A without box and WSOLA (66EAC5…), B with them (EC6C85…),
+both in `plans/runs/2026-10-01_ab/`.
 
-- Стенд GT на B: VRAM MD5 d91f6098…, loadstate cycle=55995186,
-  кінцевий 394683187, DSA-збоїв нема. Прохідний.
-- Crash A/B/A/B (стан `crash_4700.sav`): знімок екрана й VRAM на кадрі
-  5000 побайтово однакові в усіх чотирьох; blitFill 5743/5734 мс (A) проти
-  2602/2555 мс (B) на 600 кадрів, прохід 48863/48544 проти 45112/46462 мс.
-- sndbench: пошук зсуву WSOLA 1044 мкс (A) проти 388 мкс (B).
-- Не виміряно: ціна WSOLA в ігровому проході. Перший прогін зі звуком
-  (A, без wsola) простояв до межі 300 с, після чого N95 зник із мережі
-  (демон і ping не відповідають). Причина не встановлена; потрібна людина.
-  Текст `hint.wsola` («23%») лишається старим до цього заміру.
+- GT bench on B: VRAM MD5 d91f6098…, loadstate cycle=55995186, final 394683187, no DSA
+  failures. Passed.
+- Crash A/B/A/B (state `crash_4700.sav`): the screenshot and the VRAM of frame 5000 are
+  byte-identical in all four; blitFill 5743/5734 ms (A) against 2602/2555 ms (B) over 600
+  frames, the pass 48863/48544 against 45112/46462 ms.
+- sndbench: search for the WSOLA offset 1044 µs (A) against 388 µs (B).
+- Not measured: the cost of WSOLA in the game pass. The first run with sound (A, without wsola)
+  stalled until the 300 s limit, after which the N95 disappeared from the network (the daemon and
+  ping do not respond). The cause is not established; the user is needed. The text of
+  `hint.wsola` («23%») remains the old one until this measurement.
 
-Стан на картці N95: `bench.sav` = стан Crash 4700 (той самий, що й був).
-EXE на апараті — бенч A з останнього вдалого PUT; перед роботою людини
-залити реліз (у SDK зараз реліз 1366112 Б з усіма змінами).
+State on the N95 card: `bench.sav` = the Crash 4700 state (the same as before). The EXE on the
+phone is bench A from the last successful PUT; before the user's work, the release is to be
+uploaded (the SDK currently has release 1366112 B with all the changes).
 
-Ціна WSOLA в грі (Crash 4700, 600 кадрів, звук увімкнено, по три прогони,
-розкид під 0,3%): прохід A без wsola 33,95 с, A з wsola 41,77 с (+23,0%, як
-і раніше), B з wsola 32,74 с. Етап emu: 26,72 / 34,48 / 28,65 с, тобто
-WSOLA коштує 1,9 с замість 7,8 с, близько 6% проходу. Підказку `hint.wsola`
-змінено на 6%. Обрив попередньої серії був мережевим: того ж часу зник і E90.
+The cost of WSOLA in the game (Crash 4700, 600 frames, sound on, three runs each, scatter under
+0.3%): pass A without wsola 33.95 s, A with wsola 41.77 s (+23.0%, as before), B with wsola
+32.74 s. The emu stage: 26.72 / 34.48 / 28.65 s, that is, WSOLA costs 1.9 s instead of 7.8 s,
+about 6% of the pass. The hint `hint.wsola` was changed to 6%. The break in the previous series
+was a network one: the E90 also disappeared at the same time.
 
-На N95 залито реліз 1366112 Б (SHA-256 45DF945A…) і `help/en.txt`,
-`help/uk.txt` у `E:\PS1\help\`. Далі - ручна перевірка меню людиною.
+The release 1366112 B (SHA-256 45DF945A…) and `help/en.txt`, `help/uk.txt` were uploaded to the
+N95 into `E:\PS1\help\`. Next - the manual check of the menu by the user.
 
-### План прискорення: стан етапів на 2026-10-01 23:00
+### Speed-up plan: state of the stages at 2026-10-01 23:00
 
-Етап 0 (умови в журналі) і етап 1 (box) виконано й виміряно. Етап 1b (WSOLA
-на smlad) виконано, але критерій мікробенча «≥4x» не досягнуто: 1044 → 388
-мкс, тобто 2,7x. За планом це відкриває етап 6 (WSOLA на DSP), рішення
-після D1/D2 Codex. Етап 3 (RGB24 у FMV) веде a54e3ceec01be2d66, етап 4
-(ADPCM) веде a3e06c445fd5d6a88, а еквівалентність ADPCM незалежно
-перевіряє a2314f7f8216453fb. Етап 2 (зразкування PC і PMU) потребує N95,
-тож іде після ручної перевірки меню людиною. Етап 5 залежить від етапу 2.
+Stage 0 (conditions in the journal) and stage 1 (box) were completed and measured. Stage 1b
+(WSOLA on smlad) was completed, but the microbench criterion «≥4x» was not reached: 1044 → 388
+µs, that is, 2.7x. According to the plan this opens stage 6 (WSOLA on the DSP), a decision after
+D1/D2 by Codex. Stage 3 (RGB24 in FMV) is led by a54e3ceec01be2d66, stage 4 (ADPCM) is led by
+a3e06c445fd5d6a88, and the equivalence of ADPCM is independently checked by a2314f7f8216453fb.
+Stage 2 (sampling of the PC and PMU) requires the N95, so it follows the manual check of the menu
+by the user. Stage 5 depends on stage 2.
 
-### Етапи 3 і 4: заміри на N95, 2026-10-01 23:15
+### Stages 3 and 4: measurements on the N95, 2026-10-01 23:15
 
-Етап 4 (ADPCM, форк `fff92c7`). Незалежний стенд
-`plans/bench/adpcm-equiv/run.ps1` дав 1 802 784 випадки без розбіжностей
-(ПК і ARM1136 під Unicorn); оркестратор повторив прогін, код 0. На стенді
-GT зі звуком (збірки -SpuStageProfile, по три прогони, чергування) dec_adpcm
-змінився з 641/774/648 мс на 591/588/588 мс: медіана 648 → 588, тобто -9%.
-Мета ≤450 мс не досягнута; зміна лишена як коректна й трохи швидша.
+Stage 4 (ADPCM, fork `fff92c7`). The independent bench `plans/bench/adpcm-equiv/run.ps1` gave
+1 802 784 cases without mismatches (PC and ARM1136 under Unicorn); the orchestrator repeated the
+run, exit code 0. On the GT bench with sound (-SpuStageProfile builds, three runs each,
+alternating) dec_adpcm changed from 641/774/648 ms to 591/588/588 ms: median 648 → 588, that is,
+-9%. The target ≤450 ms was not reached; the change was kept as correct and slightly faster.
 
-Етап 3 (RGB24, не закомічено). На FMV GT (`2026-09-23_gt_fmv_1800.sav`,
-loadstate cycle=1020530480, B/C/B/C) екран і VRAM на кадрі 2000 побайтово
-однакові, а blitFill 1002/1017 мс (B) проти 1005/997 мс (C) на 150 кадрів,
-тобто виграшу немає. Гіпотеза: FMV масштабується й іде іншою гілкою.
-Програміст a54e3ceec01be2d66 перевіряє її лічильником.
+Stage 3 (RGB24, not committed). On FMV GT (`2026-09-23_gt_fmv_1800.sav`, loadstate
+cycle=1020530480, B/C/B/C) the screen and VRAM of frame 2000 are byte-identical, and blitFill
+1002/1017 ms (B) against 1005/997 ms (C) over 150 frames, that is, there is no gain. Hypothesis:
+FMV is scaled and goes through another branch. The programmer a54e3ceec01be2d66 checks it with a
+counter.
 
-Меню, друга хвиля: коміт `b19ea81`. Реліз з нею заливається на N95 для
-ручної перевірки людиною.
+The menu, second wave: commit `b19ea81`. The release with it is uploaded to the N95 for the manual
+check by the user.
 
-Перевірка меню людиною (реліз D9C70E9F…, 2026-10-01 ~23:30): «Меню працює
-добре». Журнал: `geometry screen=320x240 lh=19 rows=10 rows_rotated=14`
-(було 9 рядків у ландшафті). Чи пройдено сценарії виправлень (пауза >20 хв,
-Save/Load після вибору іншої гри, фон, відсутній диск) - людина окремо не
-сказала; злиття гілок fix/* у main/symbian чекає цього підтвердження.
+Manual check of the menu by the user (release D9C70E9F…, 2026-10-01 ~23:30): «Меню працює добре»
+(«The menu works well»). Journal: `geometry screen=320x240 lh=19 rows=10 rows_rotated=14` (there
+were 9 rows in landscape before). Whether the fix scenarios (pause >20 min, Save/Load after
+choosing another game, background, missing disc) were passed - the user did not say separately;
+the merging of the fix/* branches into main/symbian awaits this confirmation.
 
-E90/Codex: людина зняла ліміт трьох RUN (близько 20 перезавантажень
-знадобилося для попереднього результату) і просить планувати запуски
-обдуманіше; передано в `TMS320C55x test/work/HELP_NEEDED.md`.
+E90/Codex: the user lifted the limit of three RUNs (about 20 reboots were needed for the previous
+result) and asks to plan the runs more thoughtfully; passed on to
+`TMS320C55x test/work/HELP_NEEDED.md`.
 
-Етап 3 (RGB24) повторно, B проти C2, той самий стан FMV, DSA цього разу
-`covered=1 rgn=1` (у першій серії був `covered=0 tries=5`, звідси 6,7 мс):
-лічильники `rgb24scaled=0 rgb24b16=0 rgb24src=320 rgb24dst=320`, тобто
-прямий запис 1:1 через новий конвертер. blitFill 606/606 мс (B) проти
-505/500 мс (C2) на 150 кадрів: 4,04 → 3,35 мс на кадр, -17%. Мета ≤3 мс не
-досягнута. Знімок екрана й VRAM на кадрі 2000 у B і C2 однакові; тест
-`plans/bench/rgb24-equiv/run.ps1` оркестратор повторив: ALL OK.
+Stage 3 (RGB24) repeated, B against C2, the same FMV state; the DSA this time `covered=1 rgn=1`
+(in the first series it was `covered=0 tries=5`, hence 6.7 ms): counters
+`rgb24scaled=0 rgb24b16=0 rgb24src=320 rgb24dst=320`, that is, direct 1:1 writing
+through the new converter.
+blitFill 606/606 ms (B) against 505/500 ms (C2) over 150 frames: 4.04 → 3.35 ms per frame, -17%.
+The target ≤3 ms was not reached. The screenshot and the VRAM of frame 2000 in B and C2 are
+identical; the test `plans/bench/rgb24-equiv/run.ps1` was repeated by the orchestrator: ALL OK.
 
-### ТОЧКА ВІДНОВЛЕННЯ, 2026-10-01 23:58 (вікно лімітів вичерпано, скидання 02:30)
+### RECOVERY POINT, 2026-10-01 23:58 (the limit window is exhausted, reset at 02:30)
 
-Гілки: головний репо `feat/menu-accordion` (останній `523987d`, усе
-відправлено), форк `fix/review-2026-10-01` (`f98f260`). Дерево чисте, крім
-`work/`.
+Branches: the main repository `feat/menu-accordion` (last `523987d`, everything pushed), the fork
+`fix/review-2026-10-01` (`f98f260`). The tree is clean except `work/`.
 
-Зроблено в цьому циклі: меню (дві хвилі, людина перевірила: «Меню працює
-добре», 10 рядків у ландшафті), етапи плану прискорення 0, 1, 1b, 3, 4
-виміряні й закомічені (числа вище в цьому файлі). Етап 2: оснастку
-закомічено (`523987d`, форк `f98f260`), мій огляд частини в `stage1.cpp`
-зроблено 2026-10-02 (дефектів не знайдено: межі буфера s2Hist, ділення на нуль, порядок завершення сторожового потоку); огляд форку зроблено, усе під PS1_STAGE2_PROFILE.
+Done in this cycle: the menu (two waves; the user checked: «Меню працює добре» («The menu works
+well»), 10 rows in landscape), stages 0, 1, 1b, 3, 4 of the speed-up plan measured and committed
+(the numbers are above in this file). Stage 2: the harness was committed (`523987d`, fork
+`f98f260`); my review of the part in `stage1.cpp` was done on 2026-10-02 (no defects found: the
+boundaries of the s2Hist buffer, division by zero, the order of completion of the watchdog thread);
+the review of the fork was done; everything is under PS1_STAGE2_PROFILE.
 
-Оновлення 2026-10-02 03:45. Серію етапу 2 завершено (18 прогонів, DONE),
-розібрано: таблиця часток, D1, D2 і рішення щодо етапу 5 у
-plans/reports/perf02-2026-10-01.md, розділ 8. Коротко: збурення профілю
-0,1-0,9 % (у шумі); підозру на rcUsPerBlock знято (зразки PC дають ту саму
-частку компілятора, 11,4 % GT, 5,7 % Crash), це прогрів після loadstate.
-GPU 44 % GT / 68 % Crash, MDEC 32 % FMV, scratchpad повільним шляхом лише на
-GT (12,4 млн звернень). Етап 5: A3 (poly_4bp_lgd0m0std_asm 24 % Crash,
-gpuDrawPolyGT 10 %) і MDEC (yuv2rgb24 19 %, idct 10 % FMV) двома незалежними
-гілками з побайтовою перевіркою; D2 (лічильник slen) і D1 після них.
+Update 2026-10-02 03:45. The series of stage 2 was completed (18 runs, DONE), and analysed: the
+table of shares, D1, D2 and the decisions on stage 5 are in
+plans/reports/perf02-2026-10-01.md, section 8. In brief: the perturbation of the profile is
+0.1-0.9 % (within the noise); the suspicion of rcUsPerBlock was removed (the PC samples give the
+same share of the compiler, 11.4 % GT, 5.7 % Crash), this is warm-up after loadstate. GPU 44 % GT
+/ 68 % Crash, MDEC 32 % FMV, scratchpad on the slow path only on GT (12.4 million accesses).
+Stage 5: A3 (poly_4bp_lgd0m0std_asm 24 % Crash, gpuDrawPolyGT 10 %) and MDEC (yuv2rgb24 19 %,
+idct 10 % FMV) in two independent branches with a byte-by-byte check; D2 (the slen counter) and D1
+after them.
 
-Етап 5, 2026-10-02 04:20. Тестувальник MDEC: стенд plans/bench/mdec-equiv/run.ps1
-(код 0 = тотожно, 3 = маркерів немає), перевірку мутаціями пройдено; на
-проміжному знімку програміста yuv2rgb24 розходився - повторити на фінальному.
-Аналіз A3 (plans/reports/perf05-a3-analysis-2026-10-02.md): ~115 тактів на
-піксель при 35-50 обчислювальних, перепланування циклу дає ~1 % кадру;
-наступний крок - PMU на Crash (такти, простій, промахи D-кеша/TLB), потім A/B
-чернетки plans/bench/a3-prog/gpu_arm_a3.S і варіанта A3_PLD з MD5 VRAM.
-Апарат зайнятий програмістом MDEC до його звіту.
+Stage 5, 2026-10-02 04:20. The MDEC tester: bench plans/bench/mdec-equiv/run.ps1 (exit code 0 =
+identical, 3 = no markers), the check by mutations passed; on an intermediate snapshot of the
+programmer yuv2rgb24 differed - to be repeated on the final one. Analysis of A3
+(plans/reports/perf05-a3-analysis-2026-10-02.md): ~115 cycles per pixel with 35-50 computing
+instructions, rescheduling of the loop gives ~1 % of the frame; the next step - PMU on Crash
+(cycles, stalls, D-cache/TLB misses), then A/B of the drafts plans/bench/a3-prog/gpu_arm_a3.S and
+of the variant A3_PLD with the VRAM MD5. The phone is occupied by the MDEC programmer until the
+report is delivered.
 
-Codex, 2026-10-02 04:15: продовжено сесію 01a0f8bc... скриптом
-`TMS320C55x test/out/codex-resume-2026-10-02a.ps1` (маркер
-out/codex-2026-10-02a.DONE) після перезавантаження E90. Людина недоступна до
-ранку й просила, щоб Codex працював сам, а оркестратор зосередився на
-емуляторі; Codex про це повідомлено в HELP_NEEDED.md. Ретрансляцію запитів
-вранці поновити.
+Codex, 2026-10-02 04:15: the session 01a0f8bc... was continued by the script
+`TMS320C55x test/out/codex-resume-2026-10-02a.ps1` (marker out/codex-2026-10-02a.DONE) after the
+reboot of the E90. The user is unavailable until the morning and asked that Codex work on its own,
+while the orchestrator focuses on the emulator; Codex was informed of this in HELP_NEEDED.md. The
+relaying of requests is to be resumed in the morning.
 
-Етап 5 MDEC прийнято 2026-10-02 04:50: форк 503f691 (yuv2rgb24 словами,
-ARMv6 add/usat, idct_fill/idct_spread). Незалежний стенд mdec-equiv: 4 464 101
-перевірка, 0 розбіжностей, ARMv6 компілюється. N95 FMV GT A/B 3+3: mdec
-2212-2229 -> 1514-1533 мс (-31 %), total 7939 -> 7198 мс (медіани), MD5 VRAM
-bbc7ae1c / екран 88fef038 однакові в усіх шести. Звіт
-plans/reports/perf05-mdec-2026-10-02.md. Відкрите спостереження: у
-configs/core/group/pcsxcore.mmp немає -mtune=arm1136j-s (у stage1.mmp є),
-одна пара дала emu -3 % - потрібна серія повторів. Ядро idct для щільних
-блоків (~35 % MDEC) не чіпали.
-A3 прийнято 2026-10-02 06:20: форк c75ad6f (переписані poly_4bp_lgd0m0std_asm і
-poly_4bp_l1d0m0std_asm). gpuRaster Crash 18 446 -> 18 022 мс (-2,3 %), GT
-10 570 -> 10 430 (-1,3 %), MD5 VRAM 768284da / d91f6098 однакові. PMU: 78
-тактів на піксель при 35 інструкціях, 1,24 промаху D-кеша і 0,8 мікро-TLB на
-піксель; texflat показав, що читання текселя+CLUT коштує до 4,2 с (23 %)
-растеризатора, dstflat - запис до 1,3 с. A3_PLD (pld текселя) програє +3,9 %,
-відхилено. Звіт plans/reports/perf05-a3-analysis-2026-10-02.md, розд. 11.
-Третій хід a8ec8f024e971111b: -mtune/-fomit-frame-pointer нічого не міняють
-(CSL 3.4.3 дає той самий код; gpuunai.lib збирає GCCE 4.6.3 з gpu463-regen.cmd,
-там прапорці вже є); pld призначення +1,7 % gpuRaster - відкинуто.
-Четвертий хід: ядро GCCE 4.6.3 (`run.ps1 -CoreCc gcce463`) проти CSL 3.4.3,
-bench 3+3, MD5 однакові в усіх 18: total Crash -2,0 %, GT -3,8 %, FMV -4,6 %
-(FMV у межах розкиду 7 %), emu -2,4/-4,1/-5,1 %; EXE +4,5 %. Release з ядром
-4.6.3 складається (1 431 280 Б, plans/runs/2026-10-02_a3/rel463.exe), на апараті
-не запускався. Типовим лишається csl343 (так велить CLAUDE.md §3) - рішення
-за людиною. УВАГА: run.ps1 без -CoreCc лишає вже зібрану бібліотеку ядра;
-повертати явно `-CoreCc csl343`. Звіт: perf05-a3-analysis, розділи 12-13.
+Stage 5 MDEC accepted 2026-10-02 04:50: fork 503f691 (yuv2rgb24 in words, ARMv6 add/usat,
+idct_fill/idct_spread). Independent bench mdec-equiv: 4 464 101 checks, 0 mismatches, ARMv6
+compiles. N95 FMV GT A/B 3+3: mdec 2212-2229 -> 1514-1533 ms (-31 %), total 7939 -> 7198 ms
+(medians), MD5 VRAM bbc7ae1c / screen 88fef038 identical in all six. Report
+plans/reports/perf05-mdec-2026-10-02.md. An open observation: in
+configs/core/group/pcsxcore.mmp there is no -mtune=arm1136j-s (it is in stage1.mmp), and one pair
+gave emu -3 % - a series of repeats is needed. The idct kernel for dense blocks (~35 % of MDEC)
+was not touched.
+A3 accepted 2026-10-02 06:20: fork c75ad6f (rewritten poly_4bp_lgd0m0std_asm and
+poly_4bp_l1d0m0std_asm). gpuRaster Crash 18 446 -> 18 022 ms (-2.3 %), GT 10 570 -> 10 430
+(-1.3 %), MD5 VRAM 768284da / d91f6098 identical. PMU: 78 cycles per pixel with 35 instructions,
+1.24 D-cache misses and 0.8 micro-TLB misses per pixel; texflat showed that reading the texel+CLUT
+costs up to 4.2 s (23 %) of the rasteriser, dstflat - the write up to 1.3 s. A3_PLD (pld of the
+texel) loses by +3.9 %, rejected. Report plans/reports/perf05-a3-analysis-2026-10-02.md,
+section 11.
+Third attempt a8ec8f024e971111b: changing -mtune/-fomit-frame-pointer changes nothing (CSL 3.4.3
+gives the same code; gpuunai.lib is built by GCCE 4.6.3 from gpu463-regen.cmd, where the flags are
+already present); the pld placement +1.7 % gpuRaster - rejected.
+Fourth attempt: the GCCE 4.6.3 core (`run.ps1 -CoreCc gcce463`) against CSL 3.4.3, bench 3+3, MD5
+identical in all 18: total Crash -2.0 %, GT -3.8 %, FMV -4.6 % (FMV within the 7 % scatter), emu
+-2.4/-4.1/-5.1 %; EXE +4.5 %. The release with the 4.6.3 core is built (1 431 280 B,
+plans/runs/2026-10-02_a3/rel463.exe); it was not run on the phone. csl343 remains the default (as
+CLAUDE.md §3 prescribes) - a decision for the user. ATTENTION: run.ps1 without -CoreCc keeps the
+core library already built; return explicitly with `-CoreCc csl343`. Report: perf05-a3-analysis,
+sections 12-13.
 
-Codex, 2026-10-02 04:18: процес завершився (exit=0, out/codex-last-2026-10-02a.md):
-після перезавантаження E90 три підключення дали timeout до INFO, GET/restore не
-почато, D0 0/3. Оркестратор о 04:20 підтвердив: демон E90 не відповідає.
-УВАГА: deploy_net.ps1 без відповіді від заданої IP сам сканує LAN і бере
-перший знайдений демон (знайшов N95 .22) - для E90 це небезпечно. Вранці:
-людина перезапускає демон E90, потім продовжити Codex скриптом на зразок
-codex-resume-2026-10-02a.ps1 з новим повідомленням.
+Codex, 2026-10-02 04:18: the process finished (exit=0, out/codex-last-2026-10-02a.md): after the
+reboot of the E90 three connections gave timeout before INFO, GET/restore was not started, D0
+0/3. The orchestrator confirmed at 04:20: the E90 daemon does not respond. ATTENTION:
+deploy_net.ps1 without a reply from the given IP itself scans the LAN and takes the first daemon
+found (it found the N95 .22) - this is dangerous for the E90. In the morning: the user restarts
+the E90 daemon, then Codex is continued by a script like codex-resume-2026-10-02a.ps1 with a new
+message.
 
-Codex (DSP, E90): процес завершився о 00:13 з exit=1 через ліміт
-використання OpenAI (повторити після 02:32). Перед цим, о 00:09, Codex
-попросив перезавантажити лише E90 і запустити Wi-Fi-демон (native control
-RUN4: 8 echo-пакетів точні, далі delete=-33, QUARANTINE). D0 own cycles 0/3.
-Продовжувати сесію 01a0f8bc-b1b0-77a1-8d92-45a5a49ed009 скриптом
-`TMS320C55x test/out/codex-resume-2026-10-01b.ps1` (змінити повідомлення),
-коли людина підтвердить перезавантаження E90.
+Codex (DSP, E90): the process finished at 00:13 with exit=1 because of the OpenAI usage limit
+(repeat after 02:32). Before that, at 00:09, Codex asked to reboot only the E90 and to start the
+Wi-Fi daemon (native control RUN4: 8 echo packets exact, then delete=-33, QUARANTINE). D0 own
+cycles 0/3. To continue the session 01a0f8bc-b1b0-77a1-8d92-45a5a49ed009 use the script
+`TMS320C55x test/out/codex-resume-2026-10-01b.ps1` (change the message), when the user confirms
+the reboot of the E90.
 
-D2 закрито 2026-10-02 07:50 (plans/reports/perf06-d2-2026-10-02.md): ~60 мкс
-(25 тис. тактів) на MIPS-інструкцію, стала від 64 до 1500 інструкцій у блоці;
-асемблювання 31 %, розподіл регістрів 21 %, відсікання 18 %, clean/dirty 13 %;
-повторних компіляцій немає, перекриття 5 % (GT). Дешевого виправлення без
-зміни коду немає. 7 блоків по 1024-2047 інструкцій дають 22 % часу на GT.
-Лічильники закомічено (форк 110757e, основний 242f719), лише bench-stage2.
-Залишок плану етапу 5: D1 (scratchpad, лише GT, оцінка 2-4 %), idct щільних
-блоків (~35 % MDEC), мікро-TLB текстури (розкладка VRAM), обмеження довжини
-блоку динареку (міняє код, потребує MD5).
+D2 closed 2026-10-02 07:50 (plans/reports/perf06-d2-2026-10-02.md): ~60 µs (25 thousand cycles) per
+MIPS instruction, constant across 64 to 1500 instructions per block;
+assembly 31 %, register allocation 21 %, cut-off 18 %, clean/dirty 13 %;
+there are no repeated compilations, overlap 5 % (GT). There is no cheap fix without
+a code change. 7 blocks of 1024-2047 instructions give 22 % of the time on GT.
+The counters are committed (fork 110757e, main 242f719), bench-stage2 only.
+The remainder of the plan of stage 5: D1 (scratchpad, GT only, estimate 2-4 %), the idct of dense
+blocks (~35 % of MDEC), the micro-TLB of textures (VRAM layout), the limit on the dynarec block
+length (changes the code, needs MD5).
 
-idct щільних блоків закрито 2026-10-02 13:30 (perf05-mdec розділ 10): три
-тотожні варіанти (розбиття на 1-D функції, mul, два рядки за ітерацію) не
-швидші або гірші за базу 1480-1494 мс; у дереві нічого. Лишається гіпотеза
-ручного asm 1-D перетворення (оцінка <=300 мс, ризик високий) - не робилось.
-На N95 release rel_1002b (ядро csl343, 1 367 112 Б, SHA D7EC043C...).
-Codex продовжено о ~12:05 скриптом codex-resume-2026-10-02b.ps1 (маркер
-out/codex-2026-10-02b.DONE) після перезапуску E90 людиною.
+The idct of dense blocks was closed on 2026-10-02 at 13:30 (perf05-mdec section 10): three
+equivalent variants (splitting into 1-D functions, mul, two rows per iteration) are not faster,
+or are worse, than the base 1480-1494 ms; nothing in the tree. The hypothesis of a hand-written
+asm 1-D transform remains (estimate <=300 ms, high risk) - not done. On the N95, release
+rel_1002b (core csl343, 1 367 112 B, SHA D7EC043C...). Codex was continued at about 12:05 by the
+script codex-resume-2026-10-02b.ps1 (marker out/codex-2026-10-02b.DONE) after the restart of the
+E90 by the user.
 
-Codex 2026-10-02 13:57: процес завершився (exit=0, out/codex-last-2026-10-02b.md,
-їхній коміт bac5ffa). RUN5: RMS_EXIT доставлено, перше очищення чисте, delete
-знову -33 -> QUARANTINE; D0 0/3. Чекає перезавантаження E90 людиною; після
-нього продовжити сесію 01a0f8bc... новим скриптом за зразком
-codex-resume-2026-10-02b.ps1 (GET/PS0, restore, далі пошук у wrapper return /
-outbound EXITACK / ARM MSG reader).
+Codex 2026-10-02 13:57: the process finished (exit=0, out/codex-last-2026-10-02b.md, their commit
+bac5ffa). RUN5: RMS_EXIT delivered, the first clean-up clean, delete again -33 -> QUARANTINE; D0
+0/3. Awaits the reboot of the E90 by the user; after it, continue the session 01a0f8bc... with a
+new script modelled on codex-resume-2026-10-02b.ps1 (GET/PS0, restore, then a search in the
+wrapper return / outbound EXITACK / ARM MSG reader).
 
-ТОЧКА ВІДНОВЛЕННЯ 2026-10-02 15:45 (людина переносить SSD на ноутбук, робота
-зупинена). Іконка A лишається, на N95 видно в меню. smooth=1 у коді й у всіх
-профілях N95. tilt: у коді 0; у гоночних профілях N95 (Colin McRae 2.0, NFS
-Porsche, gt.txt) людина хоче tilt=1 - так і лишено (файли повернуто побайтово).
-deploy_net.ps1: явний -Ip не сканує LAN (SymbianDeployDaemon 2743c6c).
-Codex зупинено оркестратором посеред ходу (процес codex exec убито о ~15:40);
-у `TMS320C55x test` лишились його незакомічені зміни (README, docs/...) - не
-комітити за нього; після відновлення спершу перевірити стан E90 (GET journal/PS0)
-і продовжити сесію 01a0f8bc... новим скриптом за зразком codex-resume-2026-10-02c.ps1.
-DSP, уточнення людини: мета - справжня паралельність (DSP асинхронно, ARM тим
-часом емулює), людина ставила так від початку. План етапу 6: після D0/D1 -
-SPU асинхронно на DSP за зразком upstream plugins/dfsound/spu_c64x.c і worker у
-spu.c; далі MDEC (декодування між DMA0 і DMA1, межа - пропускна здатність D1),
-розпакування образу/XA наперед. Растеризатор GPU не кандидат.
-Перевірити після перенесення: шляхи (на ноутбуці диски знову C:/D:, див.
-../CLAUDE.md), безпечний каталог git, IP телефонів, замок %TEMP%\ps1build.lock.
+RECOVERY POINT 2026-10-02 15:45 (the user moves the SSD to the laptop, work stopped). Icon A
+remains; on the N95 it is visible in the menu. smooth=1 in the code and in all N95 profiles. tilt:
+0 in the code; in the racing N95 profiles (Colin McRae 2.0, NFS Porsche, gt.txt) the user wants
+tilt=1 - it was left so (the files were restored byte for byte). deploy_net.ps1: an explicit -Ip
+does not scan the LAN (SymbianDeployDaemon 2743c6c). Codex was stopped by the orchestrator in the
+middle of a turn (the codex exec process was killed at about 15:40); in `TMS320C55x test` its
+uncommitted changes remained (README, docs/...) - do not commit them on its behalf; after the
+restoration, first check the state of the E90 (GET journal/PS0) and continue the session
+01a0f8bc... with a new script modelled on codex-resume-2026-10-02c.ps1. DSP, the user's
+clarification: the goal is true parallelism (the DSP works asynchronously, while the ARM emulates
+in the meantime); the user set it this way from the beginning. The plan of stage 6: after D0/D1 -
+SPU asynchronously on the DSP, modelled on the upstream plugins/dfsound/spu_c64x.c and a worker in
+spu.c; then MDEC (decoding between DMA0 and DMA1, the limit is the bandwidth of D1), unpacking of
+the image/XA in advance. The GPU rasteriser is not a candidate. Check after the move: paths (on the
+laptop the drives are again C:/D:, see ../CLAUDE.md), the safe git directory, the IP addresses of
+the phones, the lock %TEMP%\ps1build.lock.
 
-Ядро на GCCE 4.6.3 за замовчуванням з 2026-10-02 (рішення людини, коміт 2e59b51,
-CLAUDE.md §3 оновлено); run.ps1 без -CoreCc тепер перезбирає ядро типовим
-компілятором. На N95 release rel_463 (1 431 280 Б, SHA 9D3D910F...), людина
-перевіряє гру. Codex отримав дозвіл підміняти EXE на E90 сам (злам активний).
-Іконка застосунку закомічена 3264de7 (tools-patches/mkicon.js, src/symbian/gfx,
-icons.mk, LOCALISABLE_APP_INFO; run.ps1 -Resources доставляє .rsc/.mbm/_reg.rsc
-на E:). На N95 залито release з іконкою; людина має перезавантажити N95 і
-подивитися меню; запасний варіант - ресурси в C:
-esourcepps. Спостереження:
-одна внутрішня помилка GCCE 4.6.3 (segfault на psxbios.c), повтор пройшов -
-стежити, чи повториться (USB-диск або компілятор).
+The default core is GCCE 4.6.3 from 2026-10-02 (the user's decision, commit 2e59b51, CLAUDE.md §3
+updated); run.ps1 without -CoreCc now rebuilds the core with the default compiler. On the N95 the
+release rel_463 (1 431 280 B, SHA 9D3D910F...) is installed; the user checks the game. Codex was
+given permission to replace the EXE on the E90 itself (the hack is active). The application icon
+was committed as 3264de7 (tools-patches/mkicon.js, src/symbian/gfx, icons.mk,
+LOCALISABLE_APP_INFO; run.ps1 -Resources delivers .rsc/.mbm/_reg.rsc to E:). The release with the
+icon was uploaded to the N95; the user must restart the N95 and look at the menu; the fallback
+option is the resources in C:
+esourcepps. Observation:
+one internal error of GCCE 4.6.3 (segfault on psxbios.c), the repetition passed - watch whether it
+recurs (USB disk or compiler).
 
-Відкрите для людини: чи пройдено сценарії виправлень (пауза >20 хв,
-Save/Load після вибору іншої гри, фон, відсутній диск) - від цього залежить
-злиття fix/review-2026-10-01 і feat/menu-accordion у main/symbian.
+Open for the user: whether the fix scenarios were passed (pause >20 min, Save/Load after choosing
+another game, background, missing disc) - the merging of fix/review-2026-10-01 and
+feat/menu-accordion into main/symbian depends on this.
 
-Карта N95: bench.sav = crash_4700 (повертається скриптами). EXE на N95 -
-S2 (bench) після серії; для гри людиною залити реліз:
+Card of the N95: bench.sav = crash_4700 (returned by the scripts). The EXE on the N95 is S2 (bench)
+after the series; for the game the user uploads the release:
 `pwsh -NoProfile -File tools-patches/run.ps1 -Dev n95 -Ip 192.168.3.22
--Release -NoRun -Name rel` під замком.
+-Release -NoRun -Name rel` under the lock.
 
+18:31: C5 Warzone 64–66 completed 24291/24285/25260 ms, median 16.467 FPS / 82.335%, error 0 /
+cycle 1344460591. In total 60 runs / 20 triples. N95 Wing nav1 save 2500 = 1152610 bytes, SHOT
+only PSlogo/Loading; nav2 proc 84 load 10000 / save 13500 is in progress (session 41264). C5 Colin
+verify 67 early confirms the same Finland stage1; clean 68 is in progress (session of the new worker).
+18:37: C5 Colin 69–71 triple completed; the early and clean SHOT 67/68 accepted. N95 Wing nav2 save
+13500 = 1256101 bytes: the interactive hangar Go to FLIGHT CONTROL; nav3 proc 85 load 20000 / save
+23500 is in progress (session 12729). C5 next proc 72; Wing not yet accepted as a flight.
+18:46: N95 Warzone early 86 / clean 87 confirmed; probe 88 stock, triple 89–91 is in progress
+(session 15409), r1/r2 53940/54261 ms, error 0. C5 Wing nav4 proc 72 save 35000 = 1651233 bytes,
+only FlightControl/FlightDeck; nav5 proc 73 interactive load 40000 / save 47000 is in progress,
+Circle1 chose Attend BRIEFING (SHOT 01), Cross and Start for the briefing in step 2 (session 82152).
+18:48: N95 Warzone 89–91 completed; clock 88/92 stock. 66 runs / 22 triples. N95 next proc 93, only
+Wing is absent from the stock; cpu50 not yet applied. C5 Wing nav5 proc 73 Circle1 ->
+AttendBriefing, Cross/Start -> PickHobbes; step 3 Cross chooses the wingman and FlyMission.
+18:56: Wing nav6 proc 74 save 56000 = 1550798 bytes accepted after early 75/93 on the C5/N95: flight
+outside the hangar, speed 420, radar, weapon HUD. SHA 27728255...2312A7. clean 76/94 are in
+progress (sessions 60577 / new N95). All 12 canonical gameplay states found; Wing 6/10 starts.
+18:57: C5 cleanWing scenario connect WSA10060 before START, so there is no proc 76. INFO/PS/STATUS
+check 2 succeeded in 2 s, the earlier SCRIPT DONE 10, no live process. Transient problem resolved;
+cleanWing retry proc 76 (new session) starts. N95 clean 94 accepted by SHOT; probe 95 stock, Wing
+96–98 triple in progress (session 24418), after 99 planned.
+20:21: C5 all 12 triples completed, in total 72 runs / 24 triples; final 2 restoration 14/14 SHA
+identical, absences of STAT confirmed, EXE 4CE2 and sysHash 20 bytes 962048C4 read; BT KOMPUTER
+still authorized, it must be returned as the last action. N95 stock all 12 triples, before OC probe
+100 stock. ocgui 2.3 APP from Csysbin, m129/L3=6 AUTO/MPU2/KEEP yes, prepared, CONFIRM success m129
+live 129 st0, CORE 04360846 l3=6 dss1=8. Read-only probe 101 confirmed PLL 00081400/CORE 04360846/MPU
+00000002; core 495360 BUS 165120 kHz. The parser was corrected: it reads the actual registers, not
+the historical stock description. Next: cpu50 before probe 102.
+20:25: the C5 restoration is finally completed: 14/14 SHA, input/interp absent, EXE 4CE2, sysHash
+962048C4, KOMPUTER unauthorised as at the start, lock gone on c5-bt-final-restored.png; same
+connection Do+SHOT+GET, the last BT session, PAVLO unchanged. N95 cpu50 cast before probe 102
+correct, r1 client PID 8428 started 20:22:48 without stdout; bounded 220 s deadline 20:26:28,
+worker 71213 waiting, do not create a simultaneous phone client.
 
+2026-10-05 21:01: the N95 came back after the user switched it on manually. INFO confirmed a new
+uptime, daemon IDLE. The interrupted Cast log has no shutdown; not counted. Read-only registers
+after the return: stock m86 CORE04360644 L3=4. Through ocgui m129, MPU/2, L3/6, CORE04360846 were
+applied again; the register check is exact. KEEP ON EXIT = YES. The earlier N95-cpu50-cast-*
+artefacts were saved to interrupted-cpu50-2026-10-05-2027. The new cpu50 series starts with daemon
+proc3 (clock before), proc4 (r1).
 
+2026-10-05 21:05: the repeated cpu50 Castlevania r1 proc 4 lost access after WAITFG/SLEEP. The
+scenario exit 1 ObjectDisposedException, INFO .22 exit 1, scan exit 1. After three checks the access
+attempts were stopped. Valid runs 72. C5 restored 14/14; N95 18 files still not restored. The last
+registers m129 CORE04360846 from probe 3; the state after the loss of access is unknown. After access
+is restored, first return the 18 original files and check the registers. No unattended REBOOT, L3
+decrease or boot.dat write.
 
+2026-10-05 22:20: N95 found by scan, stock restart confirmed. 18/18 original files returned and
+checked by SHA256, input_prev/interp absent. The user allowed lower peripheral frequencies and
+forbade exceeding stock. Through the UI m129 CORE 04690C46 DSP 000023C6 was set, KEEP true, UI
+closed. DSP/SSI 165120, DSS 82560, VLYNQ 55040, L3 stock 165120. IVA3 is separate; the GUI does not
+support compensation: all other blocks stock or lower are NOT confirmed. The game was NOT launched.
+GET EXE timeout 45 s (38608 bytes), GET boot daemon unreachable, scan unreachable: after 3 stops.
+The files were restored; the current registers after the loss of access are unknown; 72 valid,
+cpu50=0. No REBOOT, L3 decrease, boot write, emu code changes.
 
-
-
-
-
-
-
-
-
-
-18:31: C5 Warzone64–66 завершена24291/24285/25260ms, медіана16.467FPS/82.335%, error0/cycle1344460591. Загалом60 прогонів/20 трійок. N95 Wing nav1 save2500=1152610байт, SHOT лише PSlogo/Loading; nav2 proc84 load10000/save13500 триває(session41264). C5 Colin verify67 early підтверджує ту саму Finlandstage1; clean68 триває(session нового worker).
-18:37: C5 Colin69–71 трійка завершена; ранній і чистий SHOT67/68 прийняті. N95 Wing nav2 save13500=1256101байт: інтерактивний ангар Go to FLIGHT CONTROL; nav3 proc85 load20000/save23500 триває(session12729). C5 наступнийproc72; Wing ще не прийнято як політ.
-18:46: N95 Warzone early86/clean87 підтверджені; probe88 stock, трійка89–91 триває(session15409), r1/r2 53940/54261ms,error0. C5 Wing nav4 proc72 save35000=1651233байт лише FlightControl/FlightDeck; nav5 proc73 interactive load40000/save47000 триває, Circle1 вибрав Attend BRIEFING (SHOT01), Cross і Start для брифінгу в step2(session82152).
-18:48: N95 Warzone89–91 завершена; clock88/92 stock. 66 прогонів/22 трійки. N95 наступнийproc93, лише Wing відсутній у stock; cpu50 ще не застосовано. C5 Wing nav5 proc73 Circle1->AttendBriefing, Cross/Start->PickHobbes; step3 Cross вибирає напарника й FlyMission.
-18:56: Wing nav6 proc74 save56000=1550798байт прийнята після early75/93 на C5/N95: політ позаангаром, швидкість420, радар, зброяHUD. SHA27728255...2312A7. clean76/94 тривають(sessions60577/новийN95). Усі12 канонічних gameplayстанів знайдено; Wing6/10 стартів.
-18:57: C5 cleanWing scénario connect WSA10060 avant START, donc aucunproc76. INFO/PS/STATUS check2 réussi en2s, ancienSCRIPT DONE10, pasdeprocessusvivant. Problème transitoire résolu; cleanWing retry proc76(sessionnew) démarre. N95 clean94 accepté SHOT; probe95 stock, Wing96–98 triple en cours(session24418), after99 prévu.
-20:21: C5 всі12трійок завершено, загалом72прогони/24трійки; final2ресторація14/14SHAідентичні, absencesSTATпідтверджені, EXE4CE2 і sysHash20байт962048C4 прочитані; BTKOMPUTERщеавторизований, требаостанньоюдієюповернути. N95stock всі12трійок, beforeOCprobe100stock. ocgui2.3APPзCsysbin, m129/L3=6AUTO/MPU2/KEEPтакпідготовлено, CONFIRMуспіхm129live129st0, CORE04360846l3=6dss1=8. Readonlyprobe101 підтвердив PLL00081400/CORE04360846/MPU00000002; ядро495360BUS165120кГц. Парсерпоправлено: береactualрегістри, неісторичнийstockопис. Даліcpu50beforeprobe102.
-20:25: C5 повернення остаточно завершено:14/14SHA, input/interpвідсутні, EXE4CE2, sysHash962048C4, KOMPUTERнеавторизованийякпочатково, lockgone наc5-bt-final-restored.png; sameconnectionDo+SHOT+GETостаннійBTсеанс, PAVLOнезмінений. N95cpu50castbeforeprobe102correct, r1clientPID8428started20:22:48 безstdout; bounded220sdeadline20:26:28, worker71213очікує, нестворюватиодночаснийphoneклієнт.
-
-2026-10-05 21:01: N95 повернувся після ручного увімкнення користувачем. INFO підтвердив новий uptime, daemon IDLE. Перерваний Cast журнал не має shutdown; не зарахований. Read-only регістри після повернення: stock m86 CORE04360644 L3=4. Через ocgui повторно застосовано m129, MPU/2, L3/6, CORE04360846; перевірка регістрів точна. KEEP ON EXIT = ТАК. Попередні N95-cpu50-cast-* артефакти збережено в interrupted-cpu50-2026-10-05-2027. Нова cpu50 серія починається з daemon proc3 (clock before), proc4 (r1).
-
-2026-10-05 21:05: повторний cpu50 Castlevania r1 proc4 утратив доступ після WAITFG/SLEEP. Сценарій exit1 ObjectDisposedException, INFO .22 exit1, scan exit1. Після трьох перевірок звернення зупинено. Дійсних прогонів72. C5 повернуто14/14; N9518 файлів ще не повернуто. Останні регістри m129 CORE04360846 з probe3; стан після втрати доступу невідомий. Після відновлення доступу спочатку повернути18 оригінальних файлів і перевірити регістри. Без автономного REBOOT, L3 decrease чи boot.dat write.
-
-2026-10-05 22:20: N95 знайдено scan, stock-перезапуск підтверджено. Повернуто18/18 оригінальних файлів і звіреноSHA256, input_prev/interp відсутні. Користувач дозволив нижчі периферійні частоти, заборонив перевищення stock. ЧерезUI виставленоm129 CORE04690C46 DSP000023C6, KEEP true, UIзакрито. DSP/SSI165120, DSS82560, VLYNQ55040, L3штатний165120. IVA3 окремий, GUIнепідтримуєкомпенсацію: всііншіблокиштатніабонижчі НЕпідтверджено. ГруНЕзапускали. GET EXEtimeout45s(38608bytes), GETbootdaemonunreachable, scanunreachable: після3стоп. Файлиповернуті, поточнірегістрипіслявтратидоступуневідомі;72valid,cpu50=0. БезREBOOT,L3decrease,bootwrite,emucodechanges.
-
-2026-10-05: offline completion audit повторно перевірив72runs/12states/24stockclockchecks/32readbackSHA/38screenshotrefs. complete=false. IVA керування GUIвідсутнє, поточнийдоступN95невідновленийзаостаннімscan. Статичнийclocktreeперевірено: GFXвідL3,CAMвідL4/fixed96MHz; цеНЕlive-registerproof. Безновихапаратнихзверненьпісля3невдач. Потрібніповерненнядоступу,повнапериферійнаперевірка,validcpu50серії,фінальнірегістри.
+2026-10-05: an offline completion audit again checked 72 runs / 12 states / 24 stock clock checks /
+32 readback SHA / 38 screenshot refs. complete=false. IVA: the GUI control is absent; the current
+N95 access was not restored by the last scan. The static clock tree was checked: GFX from L3,
+CAM from L4/fixed 96 MHz; this is NOT a live-register proof. No new hardware calls after 3
+failures. The restoration of access, a full peripheral check, valid cpu50 series and final
+registers are needed.
 2026-10-05 22:39: N95-useroc-cast three runs completed; user-installed clock registers unchanged before/after. Next proc12.
 2026-10-05 22:45: N95-useroc-colin three runs completed; user-installed clock registers unchanged before/after. Next proc19.
 2026-10-05 22:49: N95-useroc-colony three runs completed; user-installed clock registers unchanged before/after. Next proc26.

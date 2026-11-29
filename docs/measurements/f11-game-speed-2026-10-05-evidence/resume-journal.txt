@@ -1,11 +1,11 @@
-Роботу відновлено 00:55: обидва INFO відповіли.
-Під час SCRIPT команди керування виконуються в абсолютному foreground потоці.
-WAITFG PS1 помилково збігається з PS1 deploy daemon. Слід перевіряти UID e0001002.
+Work resumed at 00:55: both INFO commands answered.
+During SCRIPT the control commands run in the absolute foreground thread.
+WAITFG PS1 falsely matches the PS1 deploy daemon. The UID e0001002 must be checked.
 N95 caption PS1Emulator, C5 caption ps1stage1 (APPINFO/EXE release verified).
-SLEEP3000 був замалий для першого SHOT: на N95 він передував loadstate.
-SLEEP25000: на обох апаратах зафіксовано GT race з HUD; оригінальний GT bench SHA256 8AA4F9…
-Клавіші star x2 за UID-foreground дають volume step=0 ДО init/pass tStart.
-Окремий клієнт до C5 під час Scenario не відкриває COM12, бо його утримує головний клієнт.
-Н95 stock перед серією: uptime102707 m86 CORE04360644, повний ocprobe ==end==.
-Release не містить profile emuMs/shown. EmuMs слід чесно позначати н/д.
-За stable directFB pixB4, fxaa0, gl0 та dstH240 сума dsa rows /240 дає кількість блітів. Геометрія найбільшого прямокутника4:3 стала320x240 незалежно від PS1src. У BMP C5 фізичне поле240x320 обрізає правий край320x240, HUD/заїзд видимі.
+SLEEP 3000 was too short for the first SHOT: on the N95 it preceded loadstate.
+SLEEP 25000: on both phones a GT race with HUD was recorded; original GT bench SHA256 8AA4F9…
+The star x2 keys by UID-foreground give volume step=0 BEFORE init/pass tStart.
+A separate client to C5 during Scenario does not open COM12, because the main client holds it.
+N95 stock before the series: uptime 102707 m86 CORE04360644, full ocprobe ==end==.
+The release does not contain profile emuMs/shown. EmuMs must honestly be marked n/a.
+With stable directFB pixB4, fxaa0, gl0 and dstH240, the sum of dsa rows /240 gives the number of blits. The geometry of the largest rectangle 4:3 stayed 320x240 regardless of PS1src. In the C5 BMP the physical field 240x320 crops the right edge of 320x240; HUD/race are visible.

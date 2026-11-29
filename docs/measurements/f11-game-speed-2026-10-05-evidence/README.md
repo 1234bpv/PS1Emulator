@@ -1,9 +1,11 @@
-# Докази F11 — параметри розгону користувача
+# F11 evidence — the user's overclocking parameters
 
-Серії завершені:108 дійсних прогонів,36 трійок,12 ігор на C5/N95-stock/N95-useroc. Оригінальні файли повернуто32/32. Фінальні регістри користувача m111/CORE04360644/DSP000023C3, EXE та boot.dat перевірені.
+Series completed: 108 valid runs, 36 triples, 12 games on C5/N95-stock/N95-useroc. Original files restored: 32/32. Final user registers m111/CORE04360644/DSP000023C3; EXE and boot.dat verified.
 
-Останнє доручення користувача замінило початковий cpu50 на параметри, які він установив сам: m111, CPU426240kHz, CORE852480kHz, BUS213120kHz, DSS142080kHz, DSP284160kHz. Виконавець не змінював розгін під час цих серій. user-oc-baseline.json і N95-useroc-*-clock-* містять повні read-only перевірки регістрів до/після трійок. Це не режим cpu50 з початкового доручення; його невдалі спроби збережені окремо й не включені в accepted results.
+The user's latest instruction replaced the initial cpu50 with the parameters the user set personally: m111, CPU 426240 kHz, CORE 852480 kHz, BUS 213120 kHz, DSS 142080 kHz, DSP 284160 kHz. The executor did not change the overclocking during these series. user-oc-baseline.json and N95-useroc-*-clock-* contain full read-only register checks before and after the triples. This is not the cpu50 mode of the initial instruction; its failed attempts are kept separately and are not included in the accepted results.
 
-Основний звіт: ../f11-game-speed-2026-10-05.md. Підсумковий аудит: final-audit-useroc.json після завершення. summary-progress.json містить медіани й розкид; states/manifest.json —12 перевірених reusable gameplay-станів. export-verification.json містить SHA-256 усіх файлів поточного експорту. report-before-useroc.md, stand-stop snapshots, retry3 та completion-audit-current — історія попередніх спроб; їхні статуси не описують нові серії.
+Main report: ../f11-game-speed-2026-10-05.md. Final audit: final-audit-useroc.json, after completion. summary-progress.json contains the medians and the spread; states/manifest.json — 12 verified reusable gameplay states. export-verification.json contains the SHA-256 of all files of the current export. report-before-useroc.md, stand-stop snapshots, retry3 and completion-audit-current are the history of earlier attempts; their statuses do not describe the new series.
 
-Оригінальні EXE, образи ігор і повні резервні копії не перевидаються. Маніфести резервних копій включені. C5 BT-авторизація повернута; доказ c5-bt-final-restored.png. Кандидати навігації не підміняють прийняті стани. Посібник Wing Commander не перевидається.
+Original EXEs, game images and full backups are not republished. Backup manifests are included. The C5 BT authorisation was restored; evidence c5-bt-final-restored.png. Navigation candidates do not replace the accepted states. The Wing Commander manual is not republished.
+
+Logs, JSON and script files in this folder are raw evidence and are kept in their original form, including Ukrainian comments and messages.

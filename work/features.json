@@ -1,205 +1,205 @@
 {
- "_заборона": "Пункти цього переліку не вилучати й не переписувати. Стан змінювати лише на 'в роботі' або 'виконано', і лише після того, як перевірка з поля 'перевірка' пройшла. Нові пункти додавати в кінець.",
- "_стани": [
-  "невиконано",
-  "в роботі",
-  "виконано",
-  "закрито"
+ "_prohibition": "Items in this list are not removed or rewritten. Change the state only to 'in progress' or 'done', and only after the check in the 'check' field has passed. Add new items at the end.",
+ "_states": [
+  "not started",
+  "in progress",
+  "done",
+  "closed"
  ],
- "_рівні": {
-  "оркестратор": "головний агент: планування, межі підсистем, приймання",
-  "іменований": "підагент Claude Code зі сталим ім'ям і збереженим контекстом (programmer, tester, reviewer, researcher)",
-  "agy": "недовговічний виконавець agy-agent: атомарне самодостатнє доручення"
+ "_levels": {
+  "orchestrator": "main agent: planning, subsystem boundaries, acceptance",
+  "named": "Claude Code subagent with a fixed name and preserved context (programmer, tester, reviewer, researcher)",
+  "agy": "short-lived executor agy-agent: an atomic, self-contained assignment"
  },
- "версія": 1,
- "оновлено": "2026-10-08",
- "функції": [
+ "version": 1,
+ "updated": "2026-10-08",
+ "features": [
   {
-   "id": "F0-середовище",
-   "назва": "Одна команда підняття середовища",
-   "стан": "виконано",
-   "рівень": "іменований",
-   "залежить_від": [],
-   "кроки": [
-    "Звести наявний ручний порядок у один сценарій: ядро через abld, gpuasm-regen, gpu463-regen, stage1",
-    "Сценарій сам видаляє ps1stage1.exe перед складанням (пастка abld-stale-relink)",
-    "Кожен крок має власну межу часу і ненульовий код при невдачі"
+   "id": "F0-environment",
+   "name": "One command to set up the environment",
+   "state": "done",
+   "level": "named",
+   "depends_on": [],
+   "steps": [
+    "Consolidate the existing manual order into one script: core via abld, gpuasm-regen, gpu463-regen, stage1",
+    "The script itself deletes ps1stage1.exe before the build (the abld-stale-relink trap)",
+    "Each step has its own time limit and a non-zero code on failure"
    ],
-   "перевірка": "Сценарій завершується кодом 0 не довше 20 хв і дає ps1stage1.exe, новіший за час запуску; повторний запуск без змін коду дає той самий розмір байт у байт. 2026-09-20, холодна збірка: обʼєктне дерево (131 файл) і всі три бібліотеки видалено, run.ps1 -Core -Gpu відтворив усе однією командою за 33 с при дозволених 20 хв, код 0, і дав той самий EXE, що був до видалення. Кожен обʼєктний файл датований часом прогону, тобто збірка справді холодна. Повторюваність: 2026-09-20: обидва проходи дали 1379880 байтів і розійшлися рівно в 7 байтах заголовка образу - CRC заголовка (зміщення 20-23) і штамп часу складання (36-39); решта 1379840 байтів однакові, тобто нестабільний лише час складання",
-   "нотатка": "deploy.cmd зламаний, збірка досі робиться руками; без цього кроку кожна сесія починається зі з'ясування порядку"
+   "check": "The script finishes with code 0 in no more than 20 min and produces ps1stage1.exe, newer than the start of the run; a repeat run without code changes gives the same byte size, byte for byte. 2026-09-20, cold build: the object tree (131 files) and all three libraries were deleted, run.ps1 -Core -Gpu rebuilt everything in one command in 33 s against the 20 min allowed, code 0, and gave the same EXE as before the deletion. Each object file is dated by the run time, so the build really was cold. Repeatability: 2026-09-20: both passes gave 1379880 bytes and differed in exactly 7 bytes of the image header - the header CRC (offset 20-23) and the build timestamp (36-39); the other 1379840 bytes are identical, so only the build time is unstable",
+   "note": "deploy.cmd is broken, the build is still done by hand; without this step every session starts by working out the order"
   },
   {
-   "id": "F1-память",
-   "назва": "Залежність швидкодії від частоти пам'яті",
-   "стан": "виконано",
-   "рівень": "оркестратор",
-   "залежить_від": [
-    "F0-середовище"
+   "id": "F1-memory",
+   "name": "Dependence of speed on memory frequency",
+   "state": "done",
+   "level": "orchestrator",
+   "depends_on": [
+    "F0-environment"
    ],
-   "кроки": [
-    "Перезняти опорний прогін у теперішньому розігнаному стані N95 (множник 111, ядро 426.24, шина 213.12)",
-    "Знизити дільник шини ocprobe-ом при незмінному ядрі, зняти час прогону на кожній точці, три повтори",
-    "Змінити ядро при незмінній шині, стільки ж точок",
-    "Звести нахили і назвати частку кадру, обмежену пам'яттю"
+   "steps": [
+    "Re-record the reference run in the current overclocked N95 state (multiplier 111, core 426.24, bus 213.12)",
+    "Lower the bus divider with ocprobe at an unchanged core, record the run time at each point, three repeats",
+    "Change the core at an unchanged bus, the same number of points",
+    "Consolidate the slopes and name the share of the frame limited by memory"
    ],
-   "перевірка": "Таблиця з трьома повторами на точку, допуск узятий з повторів на незмінній конфігурації; кожен рядок містить виміряні частоти з регістрів, а не намір",
-   "нотатка": "Закрито 2026-09-21. Три повтори A (25012/24979/25040) і три D (45566/45474/45611) при тактуванні, звіреному з регістрів, плюс один прогін C (30357), більше якого бути не може, бо він коштує апарата до перезавантаження. Ядро тримає близько чотирьох пʼятих кадру, памʼять близько однієї пʼятої: пара A-D дає 16,2 відсотка емуляції незалежними від ядра, пара A-C дає 20,1 відсотка залежними від шини. Растеризатор залежить від ядра ще сильніше (шина 14 відсотків), виведення навпаки - шина 30,7 відсотка, але саме виведення це лише 11 відсотків кадру. Правило з проєкту розгону, ніби економія трафіку до памʼяті цінніша, для програмного растеризатора PS1 не діє. Подробиці - docs/measurements/f1-core-vs-memory-2026-09-19.md"
+   "check": "A table with three repeats per point, the tolerance taken from repeats at an unchanged configuration; each row contains the clock frequencies measured from the registers, not the intention",
+   "note": "Closed 2026-09-21. Three repeats A (25012/24979/25040) and three D (45566/45474/45611) at the clock configuration checked against the registers, plus one run C (30357), which cannot be repeated further because it costs the phone until a reboot. The core holds about four fifths of the frame, the memory about one fifth: the A-D pair gives 16,2 percent of emulation independent of the core, the A-C pair gives 20,1 percent dependent on the bus. The rasteriser depends on the core even more (bus 14 percent), and output the other way round - bus 30,7 percent, but output itself is only 11 percent of the frame. The rule from the overclocking project, that saving memory traffic is worth more, does not hold for the software PS1 rasteriser. Details: docs/measurements/f1-core-vs-memory-2026-09-19.md"
   },
   {
-   "id": "F2-звук",
-   "назва": "Правильна висота тону звуку",
-   "стан": "виконано",
-   "рівень": "іменований",
-   "залежить_від": [
-    "F0-середовище"
+   "id": "F2-sound",
+   "name": "Correct sound pitch",
+   "state": "done",
+   "level": "named",
+   "depends_on": [
+    "F0-environment"
    ],
-   "кроки": [
-    "Прогін з розгоном і frameskip 1, дивитись step і under у лозі",
-    "Якщо темп доходить до 100% реального часу - закріпити налаштування і перевірити на слух",
-    "Якщо ні - оцінити WSOLA заміром, а не міркуванням"
+   "steps": [
+    "A run with overclocking and frameskip 1, watch step and under in the log",
+    "If the pace reaches 100% of real time, fix the settings and check by ear",
+    "If not, assess WSOLA by measurement, not by reasoning"
    ],
-   "перевірка": "sndstats: відношення виданих семплів до реального часу в межах 0.95-1.05, under не росте протягом прогону",
-   "нотатка": "Розриви вже усунуто 2026-08-11; лишилася тільки висота. 2026-09-20, зведення наявних чисел: вікно стенду містить 10,13 с ігрового часу, і темп емуляції складає 0,60 реального на C5 та 0,40 на N95 при штатних 330 МГц. Розгін із frameskip 1 дає щонайбільше близько 0,7, тож гілка -досягти реального часу- відпадає за арифметикою, і лишається зміна висоти тону. Перший крок - прогін БЕЗ nosnd, бо поле step у всіх наявних логах нульове. 2026-09-20, знайдено в коді: висоту зміщує сам ресемплер у CSymSnd::UpdateRate (snd_symbian.cpp) - крок дорівнює темпу емуляції, і лінійний розтяг у Feed опускає тон рівно в стільки ж разів, тож безперервність і зміщена висота є одним перетворенням. Розбір - docs/decisions/f2-pitch-source.md. Третій шлях, знизити частоту SPU, закрито 2026-09-20 арифметикою: брак лежить в емульованому часі, а не в кількості семплів, тож лишилося двоє - WSOLA або повернення розривів. Ціну WSOLA тепер міряє аргумент стенду sndbench: він виконує кореляційний пошук і звітує мілісекунди ЦП на секунду звуку рядком wsolabench, не чіпаючи звукового шляху. Число буде верхньою оцінкою, бо зонд корелює обидва канали й накопичує в 64 бітах. 2026-09-21, заміряно на N95 при штатному тактуванні, три прогони: 4964, 4968, 5006 мс процесора на секунду звуку, розкид 0,8 відсотка. Оскільки емуляція йде зі швидкістю 0,40 реального часу, наївний повний пошук з-їдає 2000 мс процесора на секунду стінного часу, тобто вдвічі більше, ніж його є, і відпадає за арифметикою. Налаштована реалізація (один канал, грубий прохід з уточненням, парне множення SMLAD) дала б за розкладом економій 6-12 відсотків кадру, але це оцінка, а не замір. 2026-09-21 реалізовано й заміряно: здешевлений пошук коштує 205-207 мс на секунду звуку проти 4965-4973 у наївного, тобто у 24 рази менше й нижче за поставлену межу 300. У кадрах це близько 8 відсотків. Перемикач Preserve pitch у розділі SOUND, типово вимкнений, бо якості ще ніхто не чув. Лишилося одне прослуховування на апараті, після якого типове значення можна перемкнути. Прочитання коду після заміру показало межу самого числа: зонд міряє лише функцію пошуку зсуву, а перехресне згасання, копіювання хвоста й зсув буфера до заміру не входять, тож 205 мс це нижня оцінка повної ціни. Повну треба знімати різницею повного прогону з перемикачем і без нього. Алгоритм перевірено читанням: темп від знайденого зсуву не пливе, межі вхідного буфера сходяться. Повну ціну заміряно різницею повного прогону на N95, по три прогони: без WSOLA 23228 мс у середньому, з ним 28616, розкид у трійках 0,4 і 0,6 відсотка. Це 532 мс процесора на секунду звуку, тобто у 2,6 раза більше за 205, які дав ізольований зонд: зонд ганяє пошук на крихітному робочому наборі, що вміщається в кеш, а в справжньому кадрі кеш зайнятий станом емулятора. У кадрах це 23,2 відсотка, а не 8, і темп емуляції падає з 0,40 до приблизно 0,32. Тому типове значення лишається лінійним розтягом, а перемикач дає вибір тому, хто готовий платити. Щоб вимірювати це з стенду, додано аргумент wsola: у режимі командного рядка файл налаштувань не застосовується. Те саме заміряно на C5 по чотири прогони на стан: медіани 16429 без перетворення і 19167 з ним, тобто 270 мс на секунду звуку і 16,7 відсотка прогону. Два апарати узгоджуються: 532 проти 270, відношення 1,97 поряд із відношенням швидкості ядра 1,87 з F5, отже ціна масштабується зі швидкістю ядра. Безперервність не постраждала: under=1 з перетворенням і без нього, тобто одне спорожнення буфера на старті й жодного далі. Лишилося тільки почути якість 2026-09-22 закрито. Останнє відкрите питання, якість на слух, знято вимірюванням замість вуха: стендовий аргумент snddump пише в файл те, що справді йде в кільце відтворення, тож два прогони на C5 дали два записи по шість секунд, які порівнюються на ПК. У записі з перетворенням стоїть сильна періодична складова рівно на 200,45 Гц, тобто на частоті синтезного кроку KWsolaHop=220 при 44100: фільтр Герцеля з нормуванням на повну енергію дає 3,99 проти 0,22 без перетворення, тоді як сусідні частоти підіймаються лише в півтора раза. Це шов перехресного згасання, і причина в тому, що вікно пошуку KWsolaRange=441 кадр коротше за період звуку двигуна (40-60 Гц, тобто 735-1100 кадрів), тож зсуву, на якому хвиля продовжується, в ньому немає. Розширити пошук до одного періоду коштувало б учетверо більше, а бюджету немає вже зараз. Тому типовим лишається лінійний розтяг, а перемикач Preserve pitch лишається вимкненим і тепер має виміряну причину. Число з підагентового звіту, ніби стрибків між семплами у тридцять разів більше, за доказ не береться: поріг узято з запису без перетворення, який за побудовою плавніший, бо лінійний розтяг опускає всі частоти в 0,61 раза разом з похідною. Приймальна умова виконана в обох станах: under=1, вихідний потік рівно 44100 кадрів на секунду реального часу. Подробиці - docs/decisions/f2-pitch-source.md"
+   "check": "sndstats: the ratio of issued samples to real time within 0.95-1.05, under does not grow during the run",
+   "note": "The gaps were already fixed on 2026-08-11; only the pitch remains. 2026-09-20, consolidation of the existing numbers: the stand window contains 10,13 s of game time, and the emulation pace is 0,60 of real time on C5 and 0,40 on N95 at the stock 330 MHz. Overclocking with frameskip 1 gives at most about 0,7, so the branch 'reach real time' is ruled out by arithmetic, and changing the pitch remains. The first step is a run WITHOUT nosnd, because the step field in all existing logs is zero. 2026-09-20, found in the code: the pitch is shifted by the resampler itself in CSymSnd::UpdateRate (snd_symbian.cpp) - the step equals the emulation pace, and the linear stretch in Feed lowers the pitch by exactly the same factor, so the continuity and the shifted pitch are one and the same transformation. Analysis: docs/decisions/f2-pitch-source.md. The third path, lowering the SPU frequency, was closed on 2026-09-20 by arithmetic: the shortage lies in the emulated time, not in the number of samples, so two remain - WSOLA or restoring the gaps. The cost of WSOLA is now measured by the sndbench stand argument: it runs the correlation search and reports CPU milliseconds per second of sound on a wsolabench line, without touching the sound path. The number will be an upper estimate, because the probe correlates both channels and accumulates in 64 bits. 2026-09-21, measured on N95 at the stock clock, three runs: 4964, 4968, 5006 ms of CPU per second of sound, spread 0,8 percent. Since emulation runs at 0,40 of real time, a naive full search eats 2000 ms of CPU per second of wall-clock time, i.e. twice what is available, and is ruled out by arithmetic. The tuned implementation (one channel, a coarse pass with refinement, paired SMLAD multiplication) would, on the savings schedule, give 6-12 percent of the frame, but this is an estimate, not a measurement. 2026-09-21 implemented and measured: the cheapened search costs 205-207 ms per second of sound against 4965-4973 for the naive one, i.e. 24 times less and below the set limit of 300. In frames this is about 8 percent. The Preserve pitch switch in the SOUND section, off by default because nobody has heard the quality yet. One listening test on the phone remains, after which the default can be switched. Reading the code after the measurement showed the limit of the number itself: the probe measures only the offset search function, while cross-fade, tail copy and buffer shift were not included in the measurement, so 205 ms is a lower estimate of the full cost. The full cost must be taken as the difference between full runs with the switch and without it. The algorithm was checked by reading: the tempo from the found offset does not drift, the input buffer boundaries converge. The full cost was measured as the difference of full runs on N95, three runs each: without WSOLA 23228 ms on average, with it 28616, spread in the triples 0,4 and 0,6 percent. This is 532 ms of CPU per second of sound, i.e. 2,6 times more than the 205 that the isolated probe gave: the probe runs the search on a tiny working set that fits in cache, while in a real frame the cache is occupied by the emulator state. In frames this is 23,2 percent, not 8, and emulation speed drops from 0,40 to about 0,32. So the default value stays the linear stretch, and the switch gives the choice to whoever is willing to pay. To measure this from the stand, the wsola argument was added: in command-line mode the settings file is not applied. The same was measured on C5 with four runs per state: medians 16429 without conversion and 19167 with it, i.e. 270 ms per second of sound and 16,7 percent of the run. The two phones agree: 532 against 270, a ratio of 1,97 next to the core speed ratio of 1,87 from F5, so the cost scales with core speed. Continuity was not affected: under=1 with and without the conversion, i.e. one buffer emptying at the start and none after. Only the listening check remained. Closed 2026-09-22. The last open question, quality by ear, was settled by measurement instead of the ear: the stand argument snddump writes to a file what actually goes into the playback ring, so two runs on C5 gave two six-second recordings, which are compared on the PC. The recording with conversion has a strong periodic component at exactly 200,45 Hz, i.e. at the frequency of the synthesis step KWsolaHop=220 at 44100: a Goertzel filter normalised by total energy gives 3,99 against 0,22 without conversion, while the neighbouring frequencies rise only one and a half times. This is a cross-fade seam, and the reason is that the search window KWsolaRange=441 frames is shorter than the period of the engine sound (40-60 Hz, i.e. 735-1100 frames), so there is no offset in it at which the wave continues. Widening the search to one period would cost four times as much, and there is no budget for that now. So the linear stretch remains the default, the Preserve pitch switch stays off and now has a measured reason. A figure from a subagent's report, claiming thirty times more jumps between samples, is not taken as evidence: the threshold was taken from the recording without conversion, which is smoother by construction, because the linear stretch lowers all frequencies by 0,61 times together with the derivative. The acceptance condition is met in both states: under=1, the output stream is exactly 44100 frames per second of real time. Details: docs/decisions/f2-pitch-source.md"
   },
   {
-   "id": "F3-пресети",
-   "назва": "Пресети керування під тип гри",
-   "стан": "виконано",
-   "рівень": "іменований",
-   "залежить_від": [],
-   "кроки": [
-    "Три-чотири пресети поверх наявного ремапу: гонки, файтинг, RPG",
-    "Окремі базові розкладки для клавіатури N95 і C5",
-    "Пункт меню, що застосовує пресет і лишає подальшу правку користувачеві"
+   "id": "F3-presets",
+   "name": "Control presets by game type",
+   "state": "done",
+   "level": "named",
+   "depends_on": [],
+   "steps": [
+    "Three or four presets on top of the existing remap: racing, fighting, RPG",
+    "Separate base layouts for the N95 and C5 keyboards",
+    "A menu item that applies a preset and leaves further editing to the user"
    ],
-   "перевірка": "На апараті: вибір пресету міняє розкладку, вибір іншого повертає передбачуваний стан, per-game профіль переживає перезапуск",
-   "нотатка": "Решта тут суб-єктивна; завдання пресету - дати робочу відправну точку. 2026-09-21 закрито перевіркою на Nokia C5-00.2 через демон. Усі три вимоги поля перевірки доведені побайтними звірками файла налаштувань: застосування пресету міняє рядки btn*, інший пресет дає інший набір, повернення до першого дає той самий набір байт у байт, і набір переживає KILL з наступним запуском. Те саме окремо для базової розкладки клавіатури N95 і C5. Еталонний файл налаштувань повернуто на апарат і звірено, 445 байтів без розбіжностей. Відкрита дрібниця, не в умові приймання: тестувальник прочитав на знімках, ніби назви двох пресетів із чотирьох і назва базової розкладки не показуються. У коді обидві гілки рендерингу на місці, таблиці рядків повні й порядок збігається з переліком, тож це поки прочитання дрібного знімка, а не підтверджена вада. Потрібен один чіткий знімок екрана"
+   "check": "On the phone: choosing a preset changes the layout, choosing another one returns a predictable state, a per-game profile survives a restart",
+   "note": "The rest here is subjective; the task of a preset is to give a working starting point. 2026-09-21 closed by a check on Nokia C5-00.2 through the daemon. All three requirements of the check field are proven by byte-by-byte comparisons of the settings file: applying a preset changes the btn* lines, another preset gives a different set, returning to the first gives the same set byte for byte, and the set survives KILL with the next launch. The same separately for the base keyboard layout of N95 and C5. The reference settings file was returned to the phone and verified, 445 bytes with no differences. An open detail, not in the acceptance condition: the tester read on the screenshots that the names of two presets out of four and the name of the base layout are not shown. In the code both rendering branches are in place, the row tables are complete and the order matches the list, so for now this is a reading of a small screenshot, not a confirmed defect. One clear screenshot is needed"
   },
   {
-   "id": "F4-оснастка",
-   "назва": "Прибрати замірювальну оснастку з релізної збірки",
-   "стан": "виконано",
-   "рівень": "іменований",
-   "залежить_від": [
-    "F0-середовище"
+   "id": "F4-harness",
+   "name": "Remove the measurement harness from the release build",
+   "state": "done",
+   "level": "named",
+   "depends_on": [
+    "F0-environment"
    ],
-   "кроки": [
-    "Інвентаризувати: pmu_symbian.cpp, 32 виклики User::FastCounter у vout_symbian.cpp, стендові аргументи в stage1.cpp, потактовий JSONL",
-    "У форку: NDRC_LOAD_NOP_PROBE у new_dynarec.c і лічильники проб gpu_unai/gpulib (коміти ad9d2f2, ad94e53, 19ef5de)",
-    "Сховати все за одним прапорцем складання, а не вилучати назовсім",
-    "Наекранний лічильник кадрів лишається"
+   "steps": [
+    "Inventory: pmu_symbian.cpp, 32 calls of User::FastCounter in vout_symbian.cpp, stand arguments in stage1.cpp, the per-cycle JSONL",
+    "In the fork: NDRC_LOAD_NOP_PROBE in new_dynarec.c and the probe counters of gpu_unai/gpulib (commits ad9d2f2, ad94e53, 19ef5de)",
+    "Hide everything behind one build flag rather than removing it altogether",
+    "The on-screen frame counter stays"
    ],
-   "перевірка": "Побайтова рівність ps1_vram8000.bin (md5 d91f60986b801d13d5182c39aced7429) і cycle=394683185 після кожного кроку (до 2026-09-19 тут стояло cycle=394683187; на N95 і на C5 теперішній код дає 394683185 при тому самому дампі, тож константа була застарілою, а не дамп); релізна збірка не швидша за стендову лише в межах допуску",
-   "нотатка": "Приймання переперевірено 2026-09-21 на теперішньому дереві, тобто після всіх сьогоднішніх правок коду: прогін з dumpat8000 дав md5 d91f60986b801d13d5182c39aced7429 і cycle=394683185, обидва точно еталонні. Збірка на апараті - стендова 1381936 байтів."
+   "check": "Byte-for-byte equality of ps1_vram8000.bin (md5 d91f60986b801d13d5182c39aced7429) and cycle=394683185 after each step (until 2026-09-19 this read cycle=394683187; on N95 and on C5 the current code gives 394683185 with the same dump, so the constant was stale, not the dump); the release build is not faster than the stand build except within the tolerance",
+   "note": "Acceptance re-checked 2026-09-21 on the current tree, i.e. after all of today's code edits: a run with dumpat8000 gave md5 d91f60986b801d13d5182c39aced7429 and cycle=394683185, both exactly the reference values. The build on the phone is the stand build, 1381936 bytes."
   },
   {
    "id": "F5-c5",
-   "назва": "Замір емулятора на C5-00.2",
-   "стан": "виконано",
-   "рівень": "agy",
-   "залежить_від": [
-    "F4-оснастка"
+   "name": "Emulator measurement on C5-00.2",
+   "state": "done",
+   "level": "agy",
+   "depends_on": [
+    "F4-harness"
    ],
-   "кроки": [
-    "Поставити пакет з карти, запустити гру, зняти час кадру на тому самому стенді",
-    "Порівняти з N95 у штатному і розігнаному станах"
+   "steps": [
+    "Install the package from the card, launch the game, take the frame time on the same stand",
+    "Compare with N95 in the stock and overclocked states"
    ],
-   "перевірка": "Час кадру знятий у грі, а не в меню; три прогони, розкид записаний",
-   "нотатка": "Питання про компілятор ядра закрите 2026-09-20: шість прогонів по черзі на N95 при звіреному штатному тактуванні. csl343 дає total 25101 мс у середньому, gcce463 - 25039, різниця 0,25 відсотка при розкиді стенду 0,24, тобто її немає. На растеризаторі gcce463 програє 1,9 відсотка, і там трійки не перетинаються, тобто різниця справжня. EXE більший на 65 кілобайтів. Штатним лишається CSL 2005q1. Подробиці - docs/measurements/f5-core-compiler.md. 2026-09-21 закрито: однакова збірка 1385036 на обох апаратах, по три прогони стенду зі станом 7700, розкид не більший за 0,2 відсотка. C5 швидший у 1,39 раза в цілому, у 1,64 на емуляції і в 1,87 на растеризаторі, тобто ядро масштабується приблизно з частотою (600 проти 330, відношення 1,82). Але виведення кадру на C5 коштує 3000 мс проти 830 на N95, тобто в 3,6 раза дорожче, і через це C5 віддає більшу частину переваги. Частка виведення - 18 відсотків прогону на C5 проти 3 на N95. Подробиці - docs/measurements/f5-c5-vs-n95-2026-09-21.md"
+   "check": "Frame time taken in the game, not in the menu; three runs, spread recorded",
+   "note": "The question of the core compiler was closed 2026-09-20: six runs in turn on N95 with a verified stock clock. csl343 gives a total of 25101 ms on average, gcce463 - 25039, a difference of 0,25 percent against a stand spread of 0,24, i.e. there is none. On the rasteriser gcce463 loses 1,9 percent, and there the triples do not overlap, so that difference is real. The EXE is 65 kilobytes larger. The stock compiler remains CSL 2005q1. Details: docs/measurements/f5-core-compiler.md. 2026-09-21 closed: identical build 1385036 on both phones, three stand runs each with state 7700, spread no greater than 0,2 percent. C5 is 1,39 times faster overall, 1,64 on emulation and 1,87 on the rasteriser, i.e. the core scales roughly with frequency (600 against 330, a ratio of 1,82). But frame output on C5 costs 3000 ms against 830 on N95, i.e. 3,6 times more, and because of this C5 gives back most of its advantage. The output share is 18 percent of the run on C5 against 3 percent on N95. Details: docs/measurements/f5-c5-vs-n95-2026-09-21.md"
   },
   {
-   "id": "F6-сумісність",
-   "назва": "Матриця сумісності ігор",
-   "стан": "виконано",
-   "рівень": "іменований",
-   "залежить_від": [],
-   "кроки": [
-    "Десяток різних ігор до ігрового процесу",
-    "На кожну: запуск, звук, збереження стану, помічені збої",
-    "Результат у docs/measurements як нетлінний документ"
+   "id": "F6-compatibility",
+   "name": "Game compatibility matrix",
+   "state": "done",
+   "level": "named",
+   "depends_on": [],
+   "steps": [
+    "A dozen different games up to gameplay",
+    "For each: launch, sound, save state, noted crashes",
+    "The result in docs/measurements as a permanent document"
    ],
-   "перевірка": "Файл матриці містить рядок на гру з датою, версією збірки й станом; жоден рядок не спирається на один прогін там, де є збій",
-   "нотатка": "Усі дванадцять образів тепер мають рядок у матриці й усі завантажують саме свій диск, звірено рядком Loaded CD Image з розміром файла. Пʼять останніх зняті 2026-09-21 на C5: Star Trek 16974, Warzone 2100 17472, Wing Commander III 17192, WipEout 18206 мс на 1200 кадрів, усі без жодної події error. RC Helicopter завантажив диск, але прогін обірвався, і це не властивість гри: за годину та сама смерть спіткала всі ігри на тій самій збірці. Головна умова, знайдена сьогодні: числа достовірні лише на щойно перезавантаженому апараті, бо після півтора десятка запусків гинути починає все. 2026-09-21 закрито: після виправлення прямого запису всі дванадцять образів пройшли 1200 кадрів на N95, кожен із власним диском, звірено рядком Loaded CD Image з розміром файла. Часи 24201-25191 мс, крім Gran Turismo 32961. До виправлення на тому самому апараті гинули всі дванадцять. Матриця тепер має рядок на кожну гру для двох апаратів, і жоден рядок не спирається на один прогін там, де був збій."
+   "check": "The matrix file contains a row per game with the date, the build version and the state; no row relies on a single run where there is a crash",
+   "note": "All twelve images now have a row in the matrix, and all load exactly their own disc, verified by the Loaded CD Image line against the file size. The last five were taken on 2026-09-21 on C5: Star Trek 16974, Warzone 2100 17472, Wing Commander III 17192, WipEout 18206 ms for 1200 frames, all without a single error event. RC Helicopter loaded the disc, but the run broke off, and this is not a property of the game: within an hour the same death befell all the games on the same build. The main condition found today: the numbers are reliable only on a freshly rebooted phone, because after about fifteen launches everything starts to die. 2026-09-21 closed: after the direct-write fix all twelve images passed 1200 frames on N95, each with its own disc, verified by the Loaded CD Image line against the file size. Times 24201-25191 ms, except Gran Turismo 32961. Before the fix, all twelve were dying on the same phone. The matrix now has a row for each game for two phones, and no row relies on a single run where there was a crash."
   },
   {
-   "id": "F7-пакування",
-   "назва": "Відтворюване пакування релізу",
-   "стан": "виконано",
-   "рівень": "agy",
-   "залежить_від": [
-    "F4-оснастка"
+   "id": "F7-packaging",
+   "name": "Reproducible release packaging",
+   "state": "done",
+   "level": "agy",
+   "depends_on": [
+    "F4-harness"
    ],
-   "кроки": [
-    "Звести складання sis у один крок, обидва склади (min і full)",
-    "Дописати в README, що ставити на зламаний і на незламаний апарат"
+   "steps": [
+    "Merge the sis building into one step, both packages (min and full)",
+    "Add to the README what to install on a broken and on an unbroken phone"
    ],
-   "перевірка": "Команда дає обидва підписані пакети; встановлення full на апарат, який не бачив демона, не дає USER 23. Перша половина пройдена 2026-09-20: pack.ps1 однією командою дав ps1emu_min.sis 606224 і ps1emu_full.sis 606344 з релізної збірки (EXE 1355720), повноваження звірені з образу через elftran і дорівнюють нулю; пакувальник відмовляється пакувати стендову збірку без явного -AllowBench. Друга половина потребує апарата",
-   "нотатка": "Обидва склади описані в README, розділ Installing on a Phone: min для апарата, що вже має ресурс застосунку, full для того, що не має, разом зі способом зламу для S60v3 і для Belle FP2 2026-09-22: релізну збірку виправлено так, що вона несе SwEvent, пакети перезібрано з неї (min 607928, full 608048) і перевірено в EKA2L1 з профілем N95: 120 застосунків до встановлення, 121 після, у лозі запуску Process ps1stage1 capabilities: SwEvent, рамка відкрила ресурс ps1stage1.rsc на диску E, паніки немає в 736 рядках лога, після видалення знову 120. Лишилося встановлення на фізичний апарат, бо стенд не застосовує політику повноважень під час встановлення. Подробиці - docs/measurements/f7-package-2026-09-22.md 2026-09-22, остання нога закрита людиною: ps1emu_full.sis, покладений демоном у корінь картки N95, відкрито у файловому менеджері й встановлено. Попередження про самопідписаний сертифікат апарат не показав узагалі, встановлення пройшло без помилки, застосунок запустився з меню без паніки USER 23. Отже пакет із повноваженням SwEvent реальна платформа приймає, і саме це було єдиним, чого EKA2L1 перевірити не могла"
+   "check": "The command produces both signed packages; installing full on a phone that has not seen the daemon does not give USER 23. The first half passed 2026-09-20: pack.ps1 in one command gave ps1emu_min.sis 606224 and ps1emu_full.sis 606344 from the release build (EXE 1355720), the capabilities verified from the image through elftran and equal to zero; the packer refuses to pack the stand build without an explicit -AllowBench. The second half needs a phone",
+   "note": "Both packages are described in the README, section Installing on a Phone: min for a phone that already has the application resource, full for one that does not, together with the way to break it for S60v3 and for Belle FP2. 2026-09-22: the release build was fixed so that it carries SwEvent, the packages were rebuilt from it (min 607928, full 608048) and checked in EKA2L1 with an N95 profile: 120 applications before installation, 121 after, in the launch log Process ps1stage1 capabilities: SwEvent, the frame opened the resource ps1stage1.rsc on drive E, no panic in 736 lines of the log, and after removal back to 120. Installation on a physical phone remains, because the stand does not apply the capability policy during installation. Details: docs/measurements/f7-package-2026-09-22.md 2026-09-22, the last leg closed by a person: ps1emu_full.sis, placed by the daemon in the root of the N95 card, was opened in the file manager and installed. The phone did not show the self-signed certificate warning at all, the installation passed without an error, and the application launched from the menu without the USER 23 panic. So the platform really accepts a package with the SwEvent capability, and that was the only thing EKA2L1 could not check"
   },
   {
-   "id": "F8-бічні-клавіші",
-   "назва": "Бічні й додаткові клавіші апарата",
-   "стан": "виконано",
-   "рівень": "іменований",
-   "залежить_від": [],
-   "кроки": [
-    "Проба на апараті: записати в лог усе, що вдається перехопити (гучність, камера, клавіші плеєра)",
-    "За результатом проби - CaptureKey для того, що приходить клавішами, RemCon для того, що ні",
-    "Перехоплене завести в наявний ремап, гучність лишати системною до явного призначення"
+   "id": "F8-side-keys",
+   "name": "Side and extra keys of the phone",
+   "state": "done",
+   "level": "named",
+   "depends_on": [],
+   "steps": [
+    "Probe on the phone: log everything that can be intercepted (volume, camera, player keys)",
+    "Depending on the probe's result: CaptureKey for what arrives as key presses, RemCon for what does not",
+    "Feed what is intercepted into the existing remap, leaving the volume system-controlled until it is explicitly assigned"
    ],
-   "перевірка": "На апараті: призначена бічна клавіша дає натискання в грі, система при цьому не міняє гучність; після виходу з програми клавіші поводяться як завжди",
-   "нотатка": "2026-09-20: проба на N95 показала, що всі вісім бічних скан-кодів захоплюються через CaptureKeyUpAndDowns, щойно EXE дістав повноваження SwEvent - без нього кожен виклик віддає -46. Це спростовує припущення розвідки, ніби клавіші плеєра на N95 вимагають RemCon. Код готовий: бічна клавіша захоплюється лише поки її призначено, на сторінці призначення тримаються всі вісім (незахоплену клавішу неможливо призначити, бо вона не доходить), усі захоплення віддаються в деструкторі. Лишилася перевірка на апараті: потрібен прогін, під час якого людина натискає бічні клавіші. ВІДКРИТЕ ПИТАННЯ, яке має вирішити замір на C5: SwEvent у Symbian є системним повноваженням, а не таким, що його дає користувач при встановленні, і релізна збірка йде з CAPABILITY None, тож у ній захоплення відмовить. Додати SwEvent до релізу - ризик повернути ERR create -46, через який C5 не запускав стендову збірку. Поки що відмову видно в лозі рядком key: capture refused, а не мовчки. 2026-09-21, половину відкритого питання закрито без апарата: повноваження робочої збірки, прочитані з образу через elftran, дорівнюють 0x19134, а біт 12 у ньому і є SwEvent. Ця сама збірка щодня запускається і на N95, і на C5, тобто SwEvent у двійковому файлі цим апаратам не заважає. Страх спирався на ERR create -46, який згодом виявився наслідком не повноважень, а незаписаного SHA-1 у C: у теці sys hash. Лишається вужче питання: чи встановиться пакет sis, що несе SwEvent, бо встановлення перевіряє підпис окремо від запуску. Це потребує людини біля апарата 2026-09-22: вужче питання звузилося ще. Релізна збірка тепер несе SwEvent і нічого більше (elftran дає 00000000 00001000), тож захоплення в релізі більше не приречене на -46, як було досі. Процес, запущений з установленого пакета в EKA2L1, показує рядок capabilities: SwEvent. Передати аргумент keyprobe через командний рядок EKA2L1 не вдалося: --arg ця збірка не приймає ні до --app, ні після, а --help замість підказки вантажить систему. Застарілий коментар у app_symbian.cpp, який стверджував, що реліз SwEvent не несе, виправлено. Лишилося саме те, чого без рук не зробити: натискання фізичної клавіші 2026-09-22, замір на самому N95 з релізною збіркою: усі вісім бічних скан-кодів захоплюються і в ній, від 0xa2 з дескриптором 1179665 до 0xb9 з 1638424, тобто одного SwEvent досить і бічні клавіші в релізі живі. Прохід клавіші крізь захоплення заміряти з ПК не вдалося: доданий рядок keyprobe arrived у OfferKeyEventL не спрацював на жодному надісланому бічному скан-коді, тоді як права софт-клавіша дійшла і вивела застосунок. Три пояснення перевірено й відкинуто - блокування клавіатури, екранна заставка, підміна апарата клієнтом. Найімовірніше надісланий подієво 0xa2 і фізична клавіша на N95 - різні шляхи, тож негативний результат тут не читається як відповідь. Подробиці - docs/measurements/f8-side-keys-2026-09-22.md 2026-09-22, закрито натисканням пальцем на N95. Проба показала, що апарат надсилає зовсім інші скан-коди, ніж стояли в таблиці: прийшли 0xa9 (Device5), 0xac (Device8), 0xe2 (Application19) і 0xe6 (Application1D), а вгадані Device6, Device7 і Application2..5 не приходять ніколи, тобто всі призначення на них були мертві. Таблицю виправлено на заміряні коди. Прогін із виправленою таблицею: усі вісім захоплено з додатними дескрипторами, далі в лозі arrived scan=0xa9 на ms=1575843 і arrived scan=0xac на ms=1600840, тобто фізична бічна клавіша дійшла до застосунку при активному захопленні. Система її не бачила: через дванадцять секунд права софт-клавіша на ms=1613009 теж дійшла до нас і вивела програму, отже фокус лишався в застосунку і музичний програвач його не забирав. Друга половина умови теж заміряна - у лозі released=8, усі захоплення повернено системі при виході. Той самий прогін спростував давній коментар у коді: незахоплені бічні коди доходили до застосунку й до виправлення таблиці, тож захоплення потрібне не щоб отримати клавішу, а щоб відібрати її в системи. Подробиці - docs/measurements/f8-side-keys-2026-09-22.md"
+   "check": "On the phone: an assigned side key produces a press in the game, while the system does not change the volume; after exiting the program the keys behave as usual",
+   "note": "2026-09-20: the probe on N95 showed that all eight side scan codes are captured via CaptureKeyUpAndDowns as soon as the EXE got the SwEvent capability - without it every call returns -46. This refutes the reconnaissance's assumption that the player keys on N95 require RemCon. The code is ready: a side key is captured only while it is assigned, on the assignment page all eight are held (an uncaptured key cannot be assigned, because it does not arrive), and all captures are released in the destructor. What remains is a check on the phone: a run is needed during which a person presses the side keys. OPEN QUESTION, to be decided by the measurement on C5: SwEvent in Symbian is a system capability, not one the user grants at installation, and the release build ships with CAPABILITY None, so in it the capture would be refused. Adding SwEvent to the release risks bringing back ERR create -46, because of which C5 did not launch the stand build. For now the refusal is visible in the log as a key: capture refused line, rather than silently. 2026-09-21, half of the open question was closed without the phone: the capabilities of the working build, read from the image through elftran, equal 0x19134, and bit 12 in it is SwEvent. This same build is launched daily on both N95 and C5, so SwEvent in the binary does not hinder these phones. The fear rested on ERR create -46, which later turned out to be a consequence not of capabilities but of an unwritten SHA-1 in C: in the sys hash folder. A narrower question remains: whether a sis package carrying SwEvent installs, since installation checks the signature separately from launch. This needs a person next to the phone on 2026-09-22: the narrower question narrowed further. The release build now carries SwEvent and nothing else (elftran gives 00000000 00001000), so capture in the release is no longer doomed to -46, as it was until now. A process launched from the installed package in EKA2L1 shows the line capabilities: SwEvent. Passing the keyprobe argument through the EKA2L1 command line did not work: --arg is not accepted by this build either before or after --app, and --help loads the system instead of a hint. The outdated comment in app_symbian.cpp, which claimed that the release does not carry SwEvent, was corrected. What is left is what cannot be done without hands: pressing a physical key. On 2026-09-22, a measurement on the N95 itself with the release build: all eight side scan codes are captured in it too, from 0xa2 with descriptor 1179665 to 0xb9 with 1638424, i.e. one SwEvent is enough and the side keys in the release are alive. Passing a key through the capture could not be measured from the PC: the added line keyprobe arrived in OfferKeyEventL did not fire on any side scan code sent, while the right soft key arrived and brought up the application. Three explanations were checked and rejected: keyboard lock, screensaver, the client substituting the phone. Most likely the event-sent 0xa2 and the physical key on N95 are different paths, so the negative result here is not read as an answer. Details: docs/measurements/f8-side-keys-2026-09-22.md 2026-09-22, closed by a finger press on N95. The probe showed that the phone sends scan codes entirely different from those in the table: 0xa9 (Device5), 0xac (Device8), 0xe2 (Application19) and 0xe6 (Application1D) arrived, while the guessed Device6, Device7 and Application2..5 never arrive, so all assignments to them were dead. The table was corrected to the measured codes. Run with the corrected table: all eight captured with positive descriptors, then in the log arrived scan=0xa9 at ms=1575843 and arrived scan=0xac at ms=1600840, i.e. the physical side key reached the application while capture was active. The system did not see it: twelve seconds later the right soft key at ms=1613009 also reached us and brought up the program, so focus remained with the application and the music player did not take it. The second half of the condition is also measured: in the log released=8, all captures returned to the system on exit. The same run refuted an old comment in the code: uncaptured side codes did reach the application even before the table fix, so capture is needed not to receive the key but to take it away from the system. Details: docs/measurements/f8-side-keys-2026-09-22.md"
   },
   {
    "id": "F9-dsa-region",
-   "назва": "Повертати прямий запис у буфер екрана після переривання",
-   "стан": "виконано",
-   "рівень": "іменований",
-   "залежить_від": [
-    "F4-оснастка"
+   "name": "Restore direct screen-buffer writing after an interruption",
+   "state": "done",
+   "level": "named",
+   "depends_on": [
+    "F4-harness"
    ],
-   "кроки": [
-    "Після dsa abort і restart область малювання лишається неповною до кінця прогону, бо DrawingRegion оновлюється тільки в StartL",
-    "Періодично, не щокадру, пробувати dsaStartL заново, поки dsaCoversScreen дає хибу",
-    "Записати в лог, скільки разів і коли прямий запис повернувся"
+   "steps": [
+    "After dsa abort and restart the drawing region stays incomplete until the end of the run, because DrawingRegion is updated only in StartL",
+    "Periodically, not every frame, retry dsaStartL while dsaCoversScreen returns false",
+    "Log how many times and when direct writing has come back"
    ],
-   "перевірка": "Прогін стенду після навмисного переривання дає blitPresent того ж порядку, що й прогін без переривання (800 мс на 600 кадрів, не 2400)",
-   "нотатка": "Знайдено відтворюване переривання, але апарат його не переживає. На N95 будь-який прогін з dsa довший за десяток кадрів гине з EXIT -1059 WSERV: з savestate і без, зі стендовою і ранковою збіркою, із зондом тактування й без нього. У лозі перед смертю лише abort reason=1 і restart reason=1 err=0 active=1, тобто мій цикл повторних спроб навіть не встигає спрацювати. На E90, тобто на тому самому OMAP 2420 і тому самому коді, ті самі 200 кадрів з dsa проходять повністю (active=1, total=8950 мс). Отже це стан конкретного апарата після перезавантаження, а не дефект коду. Наступний крок - зʼясувати, що саме на N95 віднімає область екрана. 2026-09-21, виправлення попереднього запису: здогад про малювання у фоні записувався як спростований, але порівняння було хибним. Наступний прохід на поверненій збірці 1356020 дав той самий результат, що й на -виправленій-, тобто порівнювалися два стани апарата, а не дві збірки. Натомість виміряно накопичення: одразу після перезавантаження C5 проходять чотири гри з пʼяти, після пʼятнадцяти запусків гинуть усі незалежно від збірки, і лікує лише перезавантаження. Тому шукати треба ресурс, який застосунок бере й не віддає. 2026-09-21, чотири прогони на N95 за одне завантаження, збірка одна: перший запуск пройшов 200 кадрів з dsa чисто, вихід 0, blitPresent 216 мс; другий і третій, перервані клавішею меню з ПК, зависли на кадрі 7702 відразу після рядка dsa restart; шостий, який я не переривав, завис там само і закінчився EXIT -1059 WSERV. Отже смерть не перша подія: спершу процес перестає рухатися, лишаючись живим, і -1059 це вже реакція віконного сервера на клієнта, який його не обслуговує. Прикмета fore=0 не підтвердилася - її немає в жодному з чотирьох журналів. Приймальна умова F9 не виконана, бо прогін після переривання не доходить до кінця. Подробиці - docs/measurements/f9-dsa-restart-2026-09-21.md 2026-09-22 закрито. Переривання з ПК неможливе взагалі, і це заміряно: поки повноекранний прогін з прямим записом тримає екран, апарат не відповідає на жодну команду демона до кінця прогону, тож попереднє пояснення про клавішу меню було вужчим за правду. Тому переривання вбудовано в стендову збірку аргументом selfint. Чотири механізми з пʼяти нічого не переривали, і три з них давали бездоганні числа: лічильник, привʼязаний до показаних кадрів, спрацьовував за сто мілісекунд до кінця прогону; SetOrdinalPosition(-1) на власну групу вікон віконний сервер ігнорує; BringToForeground на завдання позаду теж. Спрацював пʼятий: застосунок сам надсилає клавішу меню через SimulateRawEvent, на що має право завдяки SwEvent. Доказом є дані віконного сервера, а не рядок про виклик: поле focus дорівнює 16 при власній групі 143, і так само через десять кадрів. За перериванням ідуть дві пари dsa abort і dsa restart, тобто пряме письмо уривалося двічі й двічі піднялося саме; прогін дійшов до 600 кадрів з кодом 0, виведення коштувало 755 мс разом із заповненням проти 2400 на віконному шляху. Те саме в усіх трьох прогонах. Смерті EXIT -1059 після переривання більше немає жодного разу, тоді як до виправлення гинув кожен перерваний прогін. Не доведено одне: TApaTask::BringToForeground на власну групу фокуса не повертає, тож сценарій повернення через перемикач задач лишається неперевіреним саме як перемикання. Подробиці - docs/measurements/f9-dsa-restart-2026-09-21.md"
+   "check": "A stand run after a deliberate interruption gives blitPresent of the same order as a run without interruption (800 ms for 600 frames, not 2400)",
+   "note": "A reproducible interruption was found, but the phone does not survive it. On N95 any run with dsa longer than a dozen frames dies with EXIT -1059 WSERV: with a save state and without, with the stand build and the morning build, with the clock probe and without. In the log before death there is only abort reason=1 and restart reason=1 err=0 active=1, i.e. my retry loop does not even have time to fire. On E90, that is on the same OMAP 2420 and the same code, the same 200 frames with dsa pass completely (active=1, total=8950 ms). So this is the state of a particular phone after a reboot, not a code defect. The next step is to find out what exactly on N95 takes away the screen area. 2026-09-21, correction of the previous entry: the guess about drawing in the background was recorded as refuted, but the comparison was wrong. The next pass on the returned build 1356020 gave the same result as on the -corrected-, i.e. two states of the phone were compared, not two builds. Instead, accumulation was measured: right after a reboot C5 gets through four of five games, after fifteen launches all die regardless of the build, and only a reboot cures it. So a resource that the application takes and does not return must be sought. 2026-09-21, four runs on N95 on one boot, one build: the first launch passed 200 frames with dsa cleanly, exit 0, blitPresent 216 ms; the second and third, interrupted by the menu key from the PC, hung at frame 7702 right after the dsa restart line; the sixth, which I did not interrupt, hung in the same place and ended with EXIT -1059 WSERV. So death is not the first event: first the process stops moving while remaining alive, and -1059 is already the window server's reaction to a client it does not serve. The fore=0 sign was not confirmed: it is absent from all four logs. F9's acceptance condition is not met, because the run after the interruption does not reach the end. Details: docs/measurements/f9-dsa-restart-2026-09-21.md 2026-09-22 closed. Interruption from the PC is impossible at all, and this was measured: while a full-screen run with direct writing holds the screen, the phone does not respond to any daemon command until the end of the run, so the earlier explanation about the menu key was narrower than the truth. Therefore the interruption is built into the stand build as the selfint argument. Four of the five mechanisms interrupted nothing, and three of them gave flawless numbers: a counter tied to displayed frames fired a hundred milliseconds before the end of the run; SetOrdinalPosition(-1) on its own window group is ignored by the window server; BringToForeground on a task behind also did nothing. The fifth worked: the application itself sends the menu key via SimulateRawEvent, which it is allowed to do thanks to SwEvent. The proof is the window server's data, not the call line: the focus field equals 16 with its own group 143, and the same ten frames later. Two pairs of dsa abort and dsa restart follow the interruption, i.e. direct writing was interrupted twice and rose again both times by itself; the run reached 600 frames with code 0, and the output cost 755 ms including filling, against 2400 on the window path. The same in all three runs. The EXIT -1059 death after an interruption no longer happens at all, whereas before the fix every interrupted run died. One thing is not proven: TApaTask::BringToForeground to its own focus group does not return focus, so the scenario of returning via the task switcher remains untested as a switch. Details: docs/measurements/f9-dsa-restart-2026-09-21.md"
   },
   {
    "id": "F10-gouraud-arm",
-   "назва": "Перевірити O2 Gouraud ARM після перенесення ПК",
-   "стан": "виконано",
-   "рівень": "іменований",
-   "залежить_від": [
-    "F0-середовище",
-    "F4-оснастка"
+   "name": "Verify O2 Gouraud ARM after the PC move",
+   "state": "done",
+   "level": "named",
+   "depends_on": [
+    "F0-environment",
+    "F4-harness"
    ],
-   "кроки": [
-    "Відтворити release baseline і candidate на поточному ПК",
-    "Перевірити еквівалентність ARM, повний кодоген і VRAM у GT та Crash; додатково WipEout",
-    "Виконати повторні release A/B без дампів на одному апараті й ухвалити або відхилити пробу",
-    "Повернути контрольні файли, узгодити SDK release, пакети, звіти й коміти"
+   "steps": [
+    "Reproduce release baseline and candidate on the current PC",
+    "Check ARM equivalence, full codegen and VRAM in GT and Crash; additionally WipEout",
+    "Run repeated release A/B without dumps on one phone, and accept or reject the probe",
+    "Return the control files, reconcile the SDK release, the packages, reports and commits"
    ],
-   "перевірка": "Повна ARM-еквівалентність; GT MD5 d91f60986b801d13d5182c39aced7429 і cycle=394683185; baseline/candidate VRAM Crash у кількох кадрах; фізичні A/B з медіаною і розкидом за однакових частот/DSA; жодного невирішеного P1. Неперевірений або нерозрізненний виграш не приймати.",
-   "нотатка": "2026-09-28 закрито. Пробу Gouraud +&r прийнято: 2 715 600 перевірок ARM-еквівалентності (Unicorn ARM1136, GCCE 4.6.3 на -O2/-O3/-Os) без розходжень проти 7287742; точний збіг VRAM GT 8000 (MD5 d91f60986b801d13d5182c39aced7429, cycle 394683185), Crash 4800/5000/5200 та WipEout 8500 на N95. Швидкодія N95 Crash 600 кадрів: медіана 30 164 ms проти 30 428 ms (дельта -264 ms / -0.87%). Коміт у pcsx_rearmed: cb47fc6cc5acabab56f4c88ebeb10167439170c8. Відхилено 8bpp спан poly_8bp_lgd0m0std_asm (медіана 30 255 ms vs 30 190 ms, +0.22% без виграшу); артефакти заархівовано. Оригінальні EXE/файли N95 та E90 відновлено. C5 не запускався через таймаут клієнта Bluetooth SPP під час GET (операції були лише на зчитування). Релізний бінарник 1 345 764 B і пакети зібрано й перевірено. Подробиці — docs/measurements/gouraud-arm-2026-09-28.md"
+   "check": "Full ARM equivalence; GT MD5 d91f60986b801d13d5182c39aced7429 and cycle=394683185; baseline/candidate VRAM Crash over several frames; physical A/B with median and spread at equal frequencies/DSA; no unresolved P1. Do not accept an unverified or indistinguishable gain.",
+   "note": "2026-09-28 closed. The Gouraud +&r probe was accepted: 2 715 600 ARM-equivalence checks (Unicorn ARM1136, GCCE 4.6.3 at -O2/-O3/-Os) with no divergences against 7287742; an exact VRAM match for GT 8000 (MD5 d91f60986b801d13d5182c39aced7429, cycle 394683185), Crash 4800/5000/5200 and WipEout 8500 on N95. N95 speed, Crash 600 frames: median 30 164 ms against 30 428 ms (delta -264 ms / -0.87%). Commit in pcsx_rearmed: cb47fc6cc5acabab56f4c88ebeb10167439170c8. The 8bpp span poly_8bp_lgd0m0std_asm was rejected (median 30 255 ms vs 30 190 ms, +0.22% with no gain); the artifacts were archived. The original EXE/files of N95 and E90 were restored. C5 was not run because of a Bluetooth SPP client timeout during GET (the operations were read-only). The release binary 1 345 764 B and the packages were built and verified. Details: docs/measurements/gouraud-arm-2026-09-28.md"
   },
   {
-   "id": "F11-нахил-журнал",
-   "назва": "Клавіша обнулення нахилу й перемикач журналу налагодження в меню",
-   "стан": "виконано",
-   "рівень": "оркестратор",
-   "залежить_від": [
-    "F0-середовище"
+   "id": "F11-tilt-log",
+   "name": "Tilt-reset key and debug log switch in the menu",
+   "state": "done",
+   "level": "orchestrator",
+   "depends_on": [
+    "F0-environment"
    ],
-   "кроки": [
-    "Рядок Tilt zero після кнопок PS1 у Controls..., типово C, зберігається як btn14, пресети його не чіпають",
-    "Пункт Debug log у System, глобальний як мова; щосекундний рядок dbg, події hitch і stall у ps1_stage1.jsonl",
-    "Переклади двох рядків меню й довідки на 33 мови, README: розділ Reporting a problem",
-    "Перевірка на N95: клавіша обнуляє нахил у грі; журнал пише dbg/hitch/stall; вимкнений журнал не пише нічого"
+   "steps": [
+    "The Tilt zero row after the PS1 buttons in Controls..., default C, is stored as btn14, presets do not touch it",
+    "The Debug log item in System, global like the language; a once-per-second dbg line, hitch and stall events in ps1_stage1.jsonl",
+    "Translations of the two menu and help lines into 33 languages; README: section Reporting a problem",
+    "Check on N95: the key resets the tilt in the game; the log writes dbg/hitch/stall; with the log disabled nothing is written"
    ],
-   "перевірка": "Збірка релізу й пакета без помилок; validate.js OK для 33 мов; на N95: після натискання C під нахилом стік повертається в центр (tilttrace або гра), у журналі з увімкненим перемикачем є рядки dbg раз на секунду і подія stall при штучній зупинці виводу (наприклад, системне вікно поверх гри), з вимкненим - жодного dbg.",
-   "нотатка": "2026-10-08: код, переклади й пакет готові; на апараті не перевірено - телефон був недосяжний з ПК. 2026-10-08: людина перевірила на N95 клавішу нахилу, журнал і обмежувач частоти (разом з ним додано в ту саму гілку) - усе гаразд. Випущено як alpha 1.4."
+   "check": "Release and package build without errors; validate.js OK for 33 languages; on N95: after pressing C under tilt, the stick returns to centre (tilttrace or the game); in the log with the switch on there are dbg lines once a second and a stall event when output is artificially stopped (for example a system window over the game); with it off, no dbg lines at all.",
+   "note": "2026-10-08: the code, translations and package are ready; not checked on the phone - the phone was unreachable from the PC. 2026-10-08: a person checked the tilt key on N95, the log and the frame-rate limiter (added to the same branch together with it) - all fine. Released as alpha 1.4."
   }
  ]
 }
