@@ -660,9 +660,9 @@ fixed every-second 1066. Both skip modes did the same rasterisation (`texHit` 84
 832 749, within 1 %), but the adaptive one showed 28 % more frames (*computed*: 1365 / 1066).
 
 **Verdict.** Confirmed; the menu offers `auto`, and the fixed values remain only as a fallback.
-These three runs used the GL path (`glrender swoff`, per their logs); the times above are the
-journal's wall-clock figures (`pass`); the profiler's `total` of the first run is 175 389 ms. The
-verdict rests on the counts of shown frames and on `texHit`. Source: development journal, 15 and
+These three runs used the GL path (`glrender swoff`, per their logs); the journal gives their
+wall-clock times (`pass`) as 187.8, 148.8 and 150.7 s, and the profiler's `total` of the first run
+is 175 389 ms. The verdict rests on the counts of shown frames and on `texHit`. Source: development journal, 15 and
 25 August 2026.
 
 ### 8.3 A hand-written conversion loop: −5.5 % in gameplay, nothing in the menus
