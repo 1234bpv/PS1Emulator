@@ -399,6 +399,9 @@ speed and is best left off for normal play.
 
 # Part 2. How it works
 
+The measurements behind this part, and the approaches that were tried and dropped, are
+described one by one in [`docs/RESEARCH.md`](docs/RESEARCH.md).
+
 ## Running generated code under Symbian platform security
 
 A dynamic recompiler writes machine code into memory and then executes it.
@@ -448,8 +451,8 @@ of 3%. On that phone the output path is therefore where further work pays off.
 
 Many games show far fewer pictures than the emulator produces frames, because
 the game itself decides when to flip its picture, and it counts emulated time
-to do so. In the Gran Turismo race replay the game shows a new picture on only
-41% of the emulated frames, independently of the phone's speed. Frameskip with
+to do so. On the Gran Turismo benchmark trace the game
+shows a new picture on only about 39% of the emulated frames. Frameskip with
 a fixed pattern makes this worse, not better: drawing every second frame cut
 the pictures actually seen from 14.4 to 9.0 per second. Only the adaptive
 `auto` mode, which decides frame by frame, is worth using.
@@ -558,6 +561,7 @@ project `SymbianDeployDaemon`.
 
 | File | Contents |
 |---|---|
+| [`docs/RESEARCH.md`](docs/RESEARCH.md) | What was tried and measured: 67 tested hypotheses, kept and rejected optimisations, and the traps of measuring on these phones. |
 | [`pcsx-rearmed-symbian-port-plan.md`](pcsx-rearmed-symbian-port-plan.md) | The port plan and the reasons behind its architectural decisions. |
 | [`docs/measurements/f11-game-speed-2026-10-05.md`](docs/measurements/f11-game-speed-2026-10-05.md) | The game speed series of 2026-10-05, with every run and its evidence. |
 | [`docs/measurements/f6-compat-matrix.md`](docs/measurements/f6-compat-matrix.md) | Which of the twelve test games start, reach gameplay and at what speed. |
