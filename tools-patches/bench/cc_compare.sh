@@ -7,7 +7,7 @@ set -u
 # the environment to point at wherever the two EXEs actually live.
 S="${S:?set S to a scratch folder}"
 D=/d/VsCodeProjects/SymbianProjects/SymbianDeployDaemon/tools/deploy_net.ps1
-IP=192.168.3.22
+IP=<n95-ip>
 REMOTE='E:\sys\bin\ps1stage1.exe'
 OCLOG='E:\ocprobe.log'
 RUNLOG='E:\PS1\logs\ps1_stage1.jsonl'

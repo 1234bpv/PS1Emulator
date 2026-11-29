@@ -35,7 +35,7 @@ not stop the work: the reports are in `plans/reports/`.
 - tester (Haiku, xhigh), C5 over Bluetooth COM12: 1.4, state and measurements of FF7, then Tekken and T2: a4da2ac9d0ee7616e
 - tester (Haiku, xhigh), N95 over Wi-Fi: slot 5, state and measurements of Tekken, then FF7 and T2: ad5640959bcc27400
 - programmer (Haiku, xhigh), publication/edit: cutting the paragraph s6:5 from video 1, subtitles in 34 languages: a96846f6224099e01
-- tester (Haiku, xhigh), E90 over Wi-Fi 192.168.3.21: T4, m104 and stock, if safe: a7941574073c1af6c
+- tester (Haiku, xhigh), E90 over Wi-Fi <e90-ip>: T4, m104 and stock, if safe: a7941574073c1af6c
 
 ## 2026-10-19, after Pavlo logged back into Claude Code (the sessions of 18.10 were lost)
 

@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$Name,[int]$NextId=0,[string]$Address='192.168.3.22',[string]$Baseline='')
+param([Parameter(Mandatory)][string]$Name,[int]$NextId=0,[string]$Address='<n95-ip>',[string]$Baseline='')
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/invoke-net.ps1"
 foreach($mode in @('engine','dsp')){

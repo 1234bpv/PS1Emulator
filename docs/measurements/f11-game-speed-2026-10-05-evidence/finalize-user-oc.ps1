@@ -1,4 +1,4 @@
-param([int]$NextId,[string]$Address='192.168.3.22')
+param([int]$NextId,[string]$Address='<n95-ip>')
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/invoke-net.ps1"
 & "$PSScriptRoot/audit-final.ps1" -RunsOnly -UserOverclock

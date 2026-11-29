@@ -21,7 +21,7 @@ screen, the phone does not answer any daemon command until the end of the run.
 This is not a fault and needs no treatment - simply do not wait for a reply
 during a run.
 
-Sign of success: `tools\deploy_net.ps1 -Ip 192.168.3.22 -Info` answers twice in
+Sign of success: `tools\deploy_net.ps1 -Ip <n95-ip> -Info` answers twice in
 succession, not every other time.
 
 ## 1. Full package on the phone: DONE 2026-09-22 (F7)

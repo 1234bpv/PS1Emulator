@@ -9,7 +9,7 @@ set -u
 # the environment to point it somewhere that outlives it.
 S="${S:?set S to a scratch folder}"
 D=/d/VsCodeProjects/SymbianProjects/SymbianDeployDaemon/tools/deploy_net.ps1
-# Transport: "-Ip 192.168.3.22" for the N95 over WiFi, "-Com COM12" for the C5
+# Transport: "-Ip <n95-ip>" for the N95 over WiFi, "-Com COM12" for the C5
 # over Bluetooth. The games live on the C5 card, so that is the default here.
 LINK="${LINK:--Com COM12}"
 CFG='E:\PS1\cfg\ps1_settings.txt'

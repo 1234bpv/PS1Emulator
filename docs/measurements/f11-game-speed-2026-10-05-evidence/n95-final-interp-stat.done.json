@@ -7,7 +7,7 @@
   "exitCode": 0,
   "args": [
     "-Ip",
-    "192.168.3.22",
+    "<n95-ip>",
     "-Cmd",
     "STAT E:\\PS1\\logs\\ps1_interp.txt"
   ]

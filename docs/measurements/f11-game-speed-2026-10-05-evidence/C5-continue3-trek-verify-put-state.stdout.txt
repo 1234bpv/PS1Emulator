@@ -1,4 +1,4 @@
-[net] direct RFCOMM C5 A8448113EA78 channel 13
+[net] direct RFCOMM C5 <bt-addr> channel 13
 [net] serial COM12 @ 115200 baud
 [net] PUT D:\VsCodeProjects\SymbianProjects\PS1Emulator\plans\runs\2026-10-05_game-speed\states\trek-flight.sav -> E:\PS1\saves\bench.sav (1ÿ835ÿ418 bytes)
 [net] .. 262ÿ144/1ÿ835ÿ418

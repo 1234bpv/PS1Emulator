@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$Name,[string]$Kind='Ip',[string]$Address='192.168.3.22',[Parameter(Mandatory)][string]$Command)
+param([Parameter(Mandatory)][string]$Name,[string]$Kind='Ip',[string]$Address='<n95-ip>',[Parameter(Mandatory)][string]$Command)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/invoke-net.ps1"
 $remote="E:\tester\$Name.bmp"

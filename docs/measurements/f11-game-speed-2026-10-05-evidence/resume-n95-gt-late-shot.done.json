@@ -7,7 +7,7 @@
   "exitCode": 0,
   "args": [
     "-Ip",
-    "192.168.3.22",
+    "<n95-ip>",
     "-GetFile",
     "E:\\tester\\f11_gt_state_late.bmp",
     "-OutFile",

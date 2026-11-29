@@ -9,3 +9,5 @@ Main report: ../f11-game-speed-2026-10-05.md. Final audit: final-audit-useroc.js
 Original EXEs, game images and full backups are not republished. Backup manifests are included. The C5 BT authorisation was restored; evidence c5-bt-final-restored.png. Navigation candidates do not replace the accepted states. The Wing Commander manual is not republished.
 
 Logs, JSON and script files in this folder are raw evidence and are kept in their original form, including Ukrainian comments and messages.
+
+Before publication, local network addresses, Bluetooth addresses and the names of the author's PC and devices were replaced in all files of this folder with placeholders such as `<n95-ip>`, `<lan>/24`, `<bt-addr>` and `<pc-bt-name>`; nothing else was changed.

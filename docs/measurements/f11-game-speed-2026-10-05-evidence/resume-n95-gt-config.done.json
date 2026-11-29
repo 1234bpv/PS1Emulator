@@ -7,7 +7,7 @@
   "exitCode": 0,
   "args": [
     "-Ip",
-    "192.168.3.22",
+    "<n95-ip>",
     "-PutFile",
     ".\\plans\\runs\\2026-10-05_game-speed\\stock-gt.txt",
     "-Remote",

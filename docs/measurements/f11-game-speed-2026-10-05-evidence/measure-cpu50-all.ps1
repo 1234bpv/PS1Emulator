@@ -15,7 +15,7 @@ foreach($game in $games) {
  $settings | Set-Content "$PSScriptRoot/stock-$($game.key).txt" -Encoding ascii
  foreach($upload in @(@("$PSScriptRoot/stock-$($game.key).txt",'E:\PS1\cfg\ps1_settings.txt'),@("$PSScriptRoot/states/$($game.state)",'E:\PS1\saves\bench.sav'))) {
   $tag="$name-upload-"+[IO.Path]::GetFileName($upload[0])
-  Invoke-BoundedNet -Name $tag -NetArgs @('-Ip','192.168.3.22','-PutFile',$upload[0],'-Remote',$upload[1]) -LimitSec 240
+  Invoke-BoundedNet -Name $tag -NetArgs @('-Ip','<n95-ip>','-PutFile',$upload[0],'-Remote',$upload[1]) -LimitSec 240
   $mark=Get-Content "$PSScriptRoot/$tag.done.json" -Raw | ConvertFrom-Json
   if($mark.timeout -or $mark.exitCode -ne 0){throw "Upload incomplete $tag"}
  }
@@ -25,7 +25,7 @@ foreach($game in $games) {
  $NextId++
  $stock=@($summary.series | Where-Object label -eq "N95-stock-$($game.key)")[0]
  $waitMs=[int](($stock.ms | Measure-Object -Maximum).Maximum+22000)
- & "$PSScriptRoot/measure-device.ps1" -Label $name -Kind Ip -Address 192.168.3.22 -NextId $NextId -Image $game.image -StateFrame $game.frame -WaitMs $waitMs
+ & "$PSScriptRoot/measure-device.ps1" -Label $name -Kind Ip -Address <n95-ip> -NextId $NextId -Image $game.image -StateFrame $game.frame -WaitMs $waitMs
  $NextId+=3
  & "$PSScriptRoot/read-clock.ps1" -Name "$name-clock-after" -Multiplier 129 -Core $Core
  $probeText=Get-Content "$PSScriptRoot/$name-clock-after-start.stdout.txt" -Raw

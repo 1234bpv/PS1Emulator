@@ -7,7 +7,7 @@
   "exitCode": 0,
   "args": [
     "-Ip",
-    "192.168.3.22",
+    "<n95-ip>",
     "-Scenario",
     ".\\plans\\runs\\2026-10-05_game-speed\\wipeout-driven-prepare.txt",
     "-ScenarioTimeoutSec",

@@ -4,7 +4,7 @@
 There are no new measured rows after this. The N95 remains stock; cpu50
 was not applied. The original files have NOT YET been returned after the
 current testing; the earlier restoration audits concern the previous phase.
-The temporary KOMPUTER authorisation in the C5 Bluetooth has also not yet been returned.
+The temporary <pc-bt-name-2> authorisation in the C5 Bluetooth has also not yet been returned.
 
 A stop under the rule of three attempts to eliminate a bench failure: local launch
 pwsh without profile, Windows PowerShell without profile (plain/encoded simple
@@ -31,7 +31,7 @@ Trek 3/10, Colin 7/10; other counters of the previous section are unchanged.
 Next work after restoring the local PowerShell: INFO/PS of both
 phones, check of Trek 23000 and Colin navigation 8; complete stock,
 only then cpu50. Before final completion, return the files and verify
-by SHA256 read-back, return the C5 KOMPUTER to the unauthorised
+by SHA256 read-back, return the C5 <pc-bt-name-2> to the unauthorised
 state as the last action; do not return the N95 to stock after cpu50.
 
 
@@ -43,6 +43,6 @@ normal launch within the client timeouts has not been restored.
 
 The separate C5 Cast proc38 was rejected because of a Bluetooth dialog:
 DSA covered=0 rgn=5, therefore its FPS was not accepted. The repeated triple
-proc41–43, after the temporary KOMPUTER authorisation, has the full DSA area
+proc41–43, after the temporary <pc-bt-name-2> authorisation, has the full DSA area
 and is included in the 48 runs. The rejected journals are kept separately.
 

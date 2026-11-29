@@ -7,7 +7,7 @@
   "exitCode": 0,
   "args": [
     "-Ip",
-    "192.168.3.22",
+    "<n95-ip>",
     "-PutFile",
     "D:\\VsCodeProjects\\SymbianProjects\\PS1Emulator\\plans\\runs\\2026-10-05_game-speed\\states\\wipeout-start.sav",
     "-Remote",

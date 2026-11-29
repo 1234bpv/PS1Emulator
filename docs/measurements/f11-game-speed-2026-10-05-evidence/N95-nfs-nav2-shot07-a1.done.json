@@ -8,7 +8,7 @@
   "client": "D:\\VsCodeProjects\\SymbianProjects\\SymbianDeployDaemon\\tools\\deploy_net.ps1",
   "args": [
     "-Ip",
-    "192.168.3.22",
+    "<n95-ip>",
     "-GetFile",
     "E:\\tester\\nfs-nav2-07.bmp",
     "-OutFile",

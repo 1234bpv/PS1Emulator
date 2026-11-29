@@ -162,7 +162,7 @@ once a second, hitch events (a frame or a pause outside the loop >= 150 ms) and 
 events (the shown-frame counter stands still for >= 1 s).
 Translations into 33 languages: plans/i18n-2026-10-08 (agy, validate.js OK). README:
 section Reporting a problem. Release and package built (EXE 1 537 640 B). NOT verified
-on the phone: the phone was unreachable (the PC was on another network, 100.93.5.0/24).
+on the phone: the phone was unreachable (the PC was on another network, <vpn-ip>/24).
 
 Review by the Sonnet reviewer (read-only): both P1 items fixed - the GL path counted
 held frames (glrHoldFrames) and frames under the system window were counted as shown
@@ -250,8 +250,8 @@ autostart will restore m111.
 accepted; Wing 56000 SHA 27728255...2312A7; navigation 6/10. C5 Wing 19985/20039/19984 ms,
 median 24.018 FPS / 100.075%, end cycle 3320140588 matches N95 stock. Audit of 72 runs /
 12 states / 24 stock clock checks passed. The C5 was finally restored: 14/14 SHA, input and
-interp absent, EXE 4CE2 sysHash 962048C4. The KOMPUTER authorization was cancelled in the
-last BT session at 20:24:42, the SHOT lock is gone, PAVLO unchanged. Do not connect to the
+interp absent, EXE 4CE2 sysHash 962048C4. The <pc-bt-name-2> authorization was cancelled in the
+last BT session at 20:24:42, the SHOT lock is gone, <pc-bt-name> unchanged. Do not connect to the
 C5 again without need.
 
 All N95 stock runs completed: before 95 / triple 96–98 / after 99 Wing. Before OC probe 100
@@ -265,7 +265,7 @@ no separate BUSGUARD line in the UI, and no protection was switched.
 The cpu50 cast-r1 scenario 20:22:48–20:26:23: SCRIPT started, WAITFG and SLEEP 86126; seven
 internal auto-reconnects of the client, ObjectDisposedException/System.Net.Sockets.NetworkStream,
 exit 1. JSONL, the full trace and the after-clock were not received; the run was not accepted.
-INFO at 20:26:53 gave: daemon not responding at 192.168.3.22. Scan 20:27:26–20:27:42 gave: no
+INFO at 20:26:53 gave: daemon not responding at <n95-ip>. Scan 20:27:26–20:27:42 gave: no
 daemon found on the LAN. After 3 checks the phone was no longer polled. The cause of the loss of
 access, the hang or the reboot is not established. taskComplete=false, cpu50 valid 0/36, the
 current 18 N95 files are still NOT restored. The last uploads were stock-Castlevania/settings
@@ -285,9 +285,9 @@ stand-stop.json describe the blocker.
 ### F11 continuation, 2026-10-05 17:44 — the bench recovered
 
 The local PowerShell starts in 0.18 s. C5 INFO/PS replied, Trek nav3 SCRIPT DONE 29; the full
-trace was received. N95 found by scan INFO at the same 192.168.3.22, screen 320x240, script
+trace was received. N95 found by scan INFO at the same <n95-ip>, screen 320x240, script
 N95-colin-nav7 DONE 20. The first check gave a false unreachability because of -Ip
-192.168.3.22:2323: the client expects only the IP, port 2323 is separate/default. From then on
+<n95-ip>:2323: the client expects only the IP, port 2323 is separate/default. From then on
 only an explicit plain IP. C5 Trek 23000 accepted: early FB proc 52 and a clean SHOT proc 53
 confirmed the ship/HUD. Triple 54–56 completed 23623/23858/23601 ms, median 25.399 FPS / 84.663%,
 error 0, cycle 2031675182. New state 1835418 bytes in the manifest; in total 51 runs / 17 triples.
@@ -317,7 +317,7 @@ Accepted 48 runs in 16 triples for eight games on C5/N95-stock.
 No new measured lines since then. The N95 remains stock; cpu50
 is not applied. The original files are still NOT restored after the
 current testing; the earlier restoration audits concern the earlier phase.
-The temporary KOMPUTER authorization in the C5 Bluetooth has also not yet been restored.
+The temporary <pc-bt-name-2> authorization in the C5 Bluetooth has also not yet been restored.
 
 A stop under the rule of three attempts to eliminate a bench failure: the local launch of
 pwsh without a profile, Windows PowerShell without a profile (the plain and the encoded
@@ -344,17 +344,17 @@ A fresh simple command at 15:58 again gave no reply within 10 s; a normal launch
 client timeouts has not been restored.
 
 A separate C5 Cast proc 38 was rejected because of a Bluetooth dialog: DSA covered=0 rgn=5, so
-its FPS was not accepted. The repeat triple proc 41–43 after the temporary KOMPUTER authorization
+its FPS was not accepted. The repeat triple proc 41–43 after the temporary <pc-bt-name-2> authorization
 has the full DSA area and is included in the 48 runs. The rejected logs are saved separately.
 
 Next work after the local PowerShell is restored: INFO/PS of both phones, a check of Trek 23000
 and Colin navigation 8; finish the stock, and only then cpu50. Before the final completion,
-return the files and verify the SHA256 by reading back; return the C5 KOMPUTER to the
+return the files and verify the SHA256 by reading back; return the C5 <pc-bt-name-2> to the
 unauthorized state as the last action; after cpu50, do not return the N95 to stock.
 
 ### F11 continuation, 2026-10-05 — journal up to the local failure
 
-The C5 transfers files via direct RFCOMM A8448113EA78, the channel from the SDP record
+The C5 transfers files via direct RFCOMM <bt-addr>, the channel from the SDP record
 «PS1 deploy daemon» (13); the local copy of the PC client, the emulator and the original
 client were not changed. The initial C5 bench.sav was checked by a full GET+SHA256
 8AA4F9A...62D13. The EXEs of both phones were checked: 1431280/4CE2F972...99EE4.
@@ -390,13 +390,13 @@ The previous C5-clean settings PUT gave WSA10060, the connection WSA10051; the s
 start. INFO at 14:58:35 replied, the repeated PUT succeeded. The verification helper now checks
 the settings/scenario markers before the GET, and does not download artifacts that were not
 created after a failed launch.
-At 15:19, for the paired device KOMPUTER (the name of this PC), the item «Вст. як авторизований» (Set as authorized) was
+At 15:19, for the paired device <pc-bt-name-2> (the name of this PC), the item «Вст. як авторизований» (Set as authorized) was
 temporarily switched on in BTUI UID10005951, confirmed by a separate SHOT: c5-bt-peer-options-v2.png
 (before), c5-bt-authorize-local-peer.png (confirmation), c5-bt-authorized.png (after, the lock
-next to KOMPUTER). This removed the repeated connection requests: C5-authorized-cast-verify.png is
+next to <pc-bt-name-2>). This removed the repeated connection requests: C5-authorized-cast-verify.png is
 clean, proc 40 WAITFG succeeded. IMPORTANT: after all measurements and the reverse SHA256
-readings, return KOMPUTER to the NOT-authorized state via BTUI; c5-bt-authorization-change.json.
-PAVLO is another row of paired devices; its authorization was not changed.
+readings, return <pc-bt-name-2> to the NOT-authorized state via BTUI; c5-bt-authorization-change.json.
+<pc-bt-name> is another row of paired devices; its authorization was not changed.
 The earlier C5 Cast proc 38 was rejected into rejected-cast-dsa-overlay/: covered 0 rgn 5 after
 the BT dialog; the shown FPS is not proven. The new triple C5-cast proc 41–43 completed:
 34565/35309/35204 ms, 34.087 FPS / 56.812%, error 0, cycle 3442875179. C5 RC proc 45–47
@@ -424,8 +424,8 @@ Branch measure/game-speed, no push. On the C5, at the user's request, the EXE an
 C:\sys\hash\ps1stage1.exe were replaced with the finished alpha1.3; the N95 already had
 this release. Both EXEs were checked by GET: 1431280 bytes, SHA256
 4CE2F9720F00FA69A8E2C262B2CFED6393E9B4197AC6B8B80E6FF3E6F0099EE4.
-The code and builds were not changed. C5 COM12/A8448113EA78;
-N95 WiFi 192.168.3.22:2323, the common twelve disc images.
+The code and builds were not changed. C5 COM12/<bt-addr>;
+N95 WiFi <n95-ip>:2323, the common twelve disc images.
 
 At 00:55 control was restored: SCRIPT via UID e0001002. Obtained
 15 valid runs of 1200 PS1 frames, error 0 in each:
@@ -788,7 +788,7 @@ All eleven features of the list F0-F10 are done.
 The work was continued from the uncommitted trial `+&r` in `gpuLightingTXTGouraudARM`; the
 acceptance state is still open. The environment was moved to H: together with the SDK/toolchain.
 The build scripts are adapted to the neighbouring directories; the old Bluetooth COM ports are
-not used. The N95 replied INFO at 192.168.3.22. Before the changes, the EXE from the phone and
+not used. The N95 replied INFO at <n95-ip>. Before the changes, the EXE from the phone and
 the SDK, `bench.sav` and `ps1_input.rec` were saved in `plans/runs/2026-09-27_gouraud/`. Both
 EXEs match by SHA-256, 1 345 764 bytes; this differs from the size of the last described release,
 so the A/B requires a fresh base build. `ocprobe patcher engine` read MPU 330240 and BUS 165120 kHz;
@@ -815,7 +815,7 @@ received. The scenario was not run again; the next action is to fetch these two 
 connection is restored. At present the N95 has the baseline EXE and the archived GT bench.sav; the
 original EXE/state/trace have backup copies in plans/runs/2026-09-27_gouraud/.
 
-The E90 is reachable at 192.168.3.21 (800x352, IDLE), but the daemon returns -46 for
+The E90 is reachable at <e90-ip> (800x352, IDLE), but the daemon returns -46 for
 C:/E:/sys/bin, so backup and replacement of the EXE are unavailable. Only GT.PBP is present;
 Crash/WipEout, bench.sav and input.rec are absent. Nothing was changed on the E90. Evidence:
 plans/runs/2026-09-28_gouraud_e90/.
@@ -1257,7 +1257,7 @@ feat/menu-accordion into main/symbian depends on this.
 
 Card of the N95: bench.sav = crash_4700 (returned by the scripts). The EXE on the N95 is S2 (bench)
 after the series; for the game the user uploads the release:
-`pwsh -NoProfile -File tools-patches/run.ps1 -Dev n95 -Ip 192.168.3.22
+`pwsh -NoProfile -File tools-patches/run.ps1 -Dev n95 -Ip <n95-ip>
 -Release -NoRun -Name rel` under the lock.
 
 18:31: C5 Warzone 64–66 completed 24291/24285/25260 ms, median 16.467 FPS / 82.335%, error 0 /
@@ -1282,15 +1282,15 @@ check 2 succeeded in 2 s, the earlier SCRIPT DONE 10, no live process. Transient
 cleanWing retry proc 76 (new session) starts. N95 clean 94 accepted by SHOT; probe 95 stock, Wing
 96–98 triple in progress (session 24418), after 99 planned.
 20:21: C5 all 12 triples completed, in total 72 runs / 24 triples; final 2 restoration 14/14 SHA
-identical, absences of STAT confirmed, EXE 4CE2 and sysHash 20 bytes 962048C4 read; BT KOMPUTER
+identical, absences of STAT confirmed, EXE 4CE2 and sysHash 20 bytes 962048C4 read; BT <pc-bt-name-2>
 still authorized, it must be returned as the last action. N95 stock all 12 triples, before OC probe
 100 stock. ocgui 2.3 APP from Csysbin, m129/L3=6 AUTO/MPU2/KEEP yes, prepared, CONFIRM success m129
 live 129 st0, CORE 04360846 l3=6 dss1=8. Read-only probe 101 confirmed PLL 00081400/CORE 04360846/MPU
 00000002; core 495360 BUS 165120 kHz. The parser was corrected: it reads the actual registers, not
 the historical stock description. Next: cpu50 before probe 102.
 20:25: the C5 restoration is finally completed: 14/14 SHA, input/interp absent, EXE 4CE2, sysHash
-962048C4, KOMPUTER unauthorised as at the start, lock gone on c5-bt-final-restored.png; same
-connection Do+SHOT+GET, the last BT session, PAVLO unchanged. N95 cpu50 cast before probe 102
+962048C4, <pc-bt-name-2> unauthorised as at the start, lock gone on c5-bt-final-restored.png; same
+connection Do+SHOT+GET, the last BT session, <pc-bt-name> unchanged. N95 cpu50 cast before probe 102
 correct, r1 client PID 8428 started 20:22:48 without stdout; bounded 220 s deadline 20:26:28,
 worker 71213 waiting, do not create a simultaneous phone client.
 

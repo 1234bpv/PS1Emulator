@@ -1,4 +1,4 @@
-[net] direct RFCOMM C5 A8448113EA78 channel 13
+[net] direct RFCOMM C5 <bt-addr> channel 13
 [net] serial COM12 @ 115200 baud
 [net] > KEY lsk
 [net] < OK key 0xa4 x1

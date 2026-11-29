@@ -8,7 +8,7 @@
   "client": "D:\\VsCodeProjects\\SymbianProjects\\SymbianDeployDaemon\\tools\\deploy_net.ps1",
   "args": [
     "-Ip",
-    "192.168.3.22",
+    "<n95-ip>",
     "-Do",
     "KEY right press 1 100; SHOT E:\\tester\\N95-return-oc-keep-enabled.bmp 1"
   ]

@@ -7,7 +7,7 @@
   "exitCode": 0,
   "args": [
     "-Ip",
-    "192.168.3.22",
+    "<n95-ip>",
     "-PutFile",
     ".\\plans\\runs\\2026-10-05_game-speed\\c5-backup\\saves\\BENCH.SAV",
     "-Remote",

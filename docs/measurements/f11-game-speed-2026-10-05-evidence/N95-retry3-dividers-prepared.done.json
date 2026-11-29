@@ -8,7 +8,7 @@
   "client": "D:\\VsCodeProjects\\SymbianProjects\\SymbianDeployDaemon\\tools\\deploy_net.ps1",
   "args": [
     "-Ip",
-    "192.168.3.22",
+    "<n95-ip>",
     "-Do",
     "KEY down press 4 100; KEY right press 1 100; KEY down press 3 100; KEY right press 4 100; KEY down press 2 100; KEY right press 6 100; KEY down press 1 100; KEY right press 2 100; SHOT E:\\tester\\N95-retry3-dividers-prepared.bmp 1"
   ]

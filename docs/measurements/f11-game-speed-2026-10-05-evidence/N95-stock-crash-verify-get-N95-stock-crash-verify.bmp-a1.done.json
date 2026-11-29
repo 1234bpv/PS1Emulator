@@ -7,7 +7,7 @@
   "exitCode": 0,
   "args": [
     "-Ip",
-    "192.168.3.22",
+    "<n95-ip>",
     "-GetFile",
     "E:\\tester\\N95-stock-crash-verify.bmp",
     "-OutFile",

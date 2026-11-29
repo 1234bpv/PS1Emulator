@@ -1751,7 +1751,7 @@
   ],
   "bootDatSha256": "3522F5C7A85D48D8807EE8E776CCC73999CBA8C70611EF66FA106C7CF1003FF3",
   "c5PeerAuthorization": {
-    "peer": "KOMPUTER",
+    "peer": "<pc-bt-name-2>",
     "originalAuthorized": false,
     "authorized": false,
     "visuallyVerified": true,
@@ -1760,7 +1760,7 @@
     "selectedAction": "c5-bt-final-untrust-selected.png",
     "after": "c5-bt-final-restored.png",
     "sameConnectionShotAndGet": true,
-    "otherPeer": "PAVLO unchanged",
+    "otherPeer": "<pc-bt-name> unchanged",
     "lastC5Connection": "c5-bt-final-untrust-and-proof.done.json"
   },
   "n95FinalMultiplier": 111,

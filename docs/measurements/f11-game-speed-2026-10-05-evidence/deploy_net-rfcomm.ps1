@@ -155,12 +155,12 @@ function Connect-Daemon($ip, $port) {
 # serial stream supports too. A default ReadTimeout matters: the serial stream
 # starts at InfiniteTimeout, and a stuck read would then hang forever.
 function Open-SerialPort($com, $baud) {
-    if($com -ne 'COM12'){throw 'This local RFCOMM adapter is bound to verified C5 COM12/MAC A8448113EA78'}
+    if($com -ne 'COM12'){throw 'This local RFCOMM adapter is bound to verified C5 COM12/MAC <bt-addr>'}
     if(-not ('C5RfcommStream' -as [type])){Add-Type -Path (Join-Path $PSScriptRoot 'rfcomm-stream.cs')}
-        $cache=Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Devices\a8448113ea78\CachedServices'
+        $cache=Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Devices\<bt-addr>\CachedServices'
     $channels=@(foreach($v in $cache.PSObject.Properties | Where-Object Value -is [byte[]]) { $b=$v.Value; if([Text.Encoding]::ASCII.GetString($b).Contains('PS1 deploy daemon')) {for($i=0;$i -lt $b.Length-4;$i++){if($b[$i] -eq 0x19 -and $b[$i+1] -eq 0 -and $b[$i+2] -eq 3 -and $b[$i+3] -eq 8){$b[$i+4]}}}})
     if($channels.Count -ne 1){throw 'C5 daemon RFCOMM channel ambiguous or absent'}
-    Write-Host "[net] direct RFCOMM C5 A8448113EA78 channel $($channels[0])"
+    Write-Host "[net] direct RFCOMM C5 <bt-addr> channel $($channels[0])"
     return [C5RfcommStream]::Open([uint32]$channels[0])
 }
 

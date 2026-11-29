@@ -8,7 +8,7 @@
   "client": "D:\\VsCodeProjects\\SymbianProjects\\SymbianDeployDaemon\\tools\\deploy_net.ps1",
   "args": [
     "-Ip",
-    "192.168.3.22",
+    "<n95-ip>",
     "-Do",
     "WAITFG 0xE0001011 15000; SLEEP 1500; SHOT E:\\tester\\N95-cpu50-ui-open-correct.bmp 1"
   ]

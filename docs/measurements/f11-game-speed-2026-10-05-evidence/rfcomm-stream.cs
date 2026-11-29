@@ -23,7 +23,7 @@ public sealed class C5RfcommStream:Stream {
    handle=socket(32,1,3);if(handle.ToInt64()==-1)throw Error("Bluetooth socket");
    int buffer=1048576;setsockopt(handle,0xffff,0x1002,ref buffer,4);
    ReadTimeout=readTimeout;WriteTimeout=writeTimeout;
-   var address=new BthAddress{family=32,address=0xA8448113EA78UL,service=Guid.Empty,port=channel};
+   var address=new BthAddress{family=32,address=0x<bt-addr>UL,service=Guid.Empty,port=channel};
    if(connect(handle,ref address,Marshal.SizeOf(typeof(BthAddress)))!=0)throw Error("Bluetooth connect C5");
   }catch{Dispose(true);throw;}
  }

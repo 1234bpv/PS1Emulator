@@ -1,4 +1,4 @@
-param([int]$NextId,[string]$Address='192.168.3.22',[switch]$SkipCompleted)
+param([int]$NextId,[string]$Address='<n95-ip>',[switch]$SkipCompleted)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/invoke-net.ps1"
 $baseline="$PSScriptRoot/user-oc-baseline.json"

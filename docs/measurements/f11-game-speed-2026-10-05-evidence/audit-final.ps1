@@ -95,7 +95,7 @@ foreach($device in @('c5','n95')){
  }
 }
 $bt=Get-Content "$PSScriptRoot/c5-bt-authorization-restored.json" -Raw | ConvertFrom-Json
-Assert ($bt.peer -eq 'KOMPUTER' -and $bt.authorized -eq $false -and $bt.visuallyVerified) 'C5 BT peer authorization not restored'
+Assert ($bt.peer -eq '<pc-bt-name-2>' -and $bt.authorized -eq $false -and $bt.visuallyVerified) 'C5 BT peer authorization not restored'
 $bootPrefix=if($UserOverclock){'useroc'}else{'n95'}
 $bootBefore=(Get-FileHash "$PSScriptRoot/$bootPrefix-boot-before.dat" -Algorithm SHA256).Hash
 $bootAfter=(Get-FileHash "$PSScriptRoot/$bootPrefix-boot-after.dat" -Algorithm SHA256).Hash

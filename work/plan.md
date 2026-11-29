@@ -89,7 +89,7 @@ new. Measurements were already wasted twice for exactly this reason.
 In `SymbianOverclock` the bus divider is controlled from the PC by the
 daemon, without opening the application on the phone:
 
-    tools\deploy_net.ps1 -Host 192.168.3.22 -Run "E:\sys\bin\ocprobe.exe patcher clocks mult=111 l3=4 sec=300"
+    tools\deploy_net.ps1 -Host <n95-ip> -Run "E:\sys\bin\ocprobe.exe patcher clocks mult=111 l3=4 sec=300"
 
 It was measured that lowering `l3div` from 4 to 8 removes 44.9% of the memory
 bandwidth on the N95 with the core unchanged. This gives a clean lever: vary
@@ -297,8 +297,8 @@ and stage 2 are led by two Claude programmers on Sonnet in the same working
 tree, with the files split between them; the hardware A/B measurements on the
 N95 are done by the orchestrator. The DSP work (D0–D2), on the user's
 instruction, is led by a separate Codex agent on GPT 6.1 Sol in the folder
-`TMS320C55x test`. The phones are divided: the N95 (192.168.3.22) is for the
-emulator only, the E90 (192.168.3.21) is for the DSP only. Physical actions on
+`TMS320C55x test`. The phones are divided: the N95 (<n95-ip>) is for the
+emulator only, the E90 (<e90-ip>) is for the DSP only. Physical actions on
 the phones are requested from the user by whoever owns the phone; Codex writes
 its requests to `TMS320C55x test/work/HELP_NEEDED.md`.
 

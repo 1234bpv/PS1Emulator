@@ -22,7 +22,7 @@ Line
 Line '## Умови'
 Line
 Line 'Початок серій: 2026-10-05, Europe/Helsinki. Гілка measure/game-speed; без push. Емулятор alpha 1.3, EXE 1 431 280 байтів, SHA-256 `4CE2F9720F00FA69A8E2C262B2CFED6393E9B4197AC6B8B80E6FF3E6F0099EE4`. EXE обох апаратів перевірено повним GET. Код емулятора не змінювали й не перезбирали.'
-Line 'C5: Bluetooth A8448113EA78, SDP-канал13, прямий RFCOMM через локальний клієнт COM12. N95: WiFi 192.168.3.22:2323, AP Huawei. Обидві картки мають ті самі 12 образів; назви та розміри зафіксовані в games.json.'
+Line 'C5: Bluetooth <bt-addr>, SDP-канал13, прямий RFCOMM через локальний клієнт COM12. N95: WiFi <n95-ip>:2323, AP Huawei. Обидві картки мають ті самі 12 образів; назви та розміри зафіксовані в games.json.'
 Line 'C5 працює штатно. N95-stock: m86, ЦП 330,24 МГц, шина 165,12 МГц, MPU/2, L3/4, CORE04360644. Усі 12 штатних серій завершені перед розгоном.'
 Line 'За останнім дорученням користувача третя конфігурація — його власні встановлені параметри, а не початковий cpu50. Їх виконавець не змінював: m111, ЦП 426,24 МГц, CORE 852,48 МГц, L3/4, шина 213,12 МГц, DSS1/6 = 142,08 МГц, DSP/3 = 284,16 МГц. Вищі частоти шини й периферії є частиною цієї обраної конфігурації. Попередню вимогу не перевищувати периферійні частоти замінило пряме доручення тестувати параметри користувача.'
 Line ('Повний початковий набір: '+(Evidence 'user-oc-baseline.json')+'. Регістри: `CM_CLKSEL1_PLL=0006F400`, `CM_CLKSEL2_PLL=00000002`, `CM_CLKSEL_MPU=00000002`, `CM_CLKSEL1_CORE=04360644`, `CM_CLKSEL_DSP=000023C3`, `SDRC_RFR_CTRL0=0004DA01`, `SDRC_ACTIM_A_0=BADDC4C6`.')
@@ -80,7 +80,7 @@ foreach($game in $games){foreach($side in @('before','after')){
  if(Test-Path "$PSScriptRoot/$ocName.json"){Line ('- '+(Evidence "$ocName-engine.log")+'; '+(Evidence "$ocName-dsp.log"))}
 }}
 if($Final){
- Line 'Початкові файли й профілі повернуто та звірено зворотним SHA-256-читанням: C5 14/14, N95 18/18. Початково відсутні input_prev/interp та C5 input відсутні заSTAT. C5 залишено з оновленим релізним EXE; тимчасову авторизацію KOMPUTER скасовано, PAVLO не змінювали.'
+ Line 'Початкові файли й профілі повернуто та звірено зворотним SHA-256-читанням: C5 14/14, N95 18/18. Початково відсутні input_prev/interp та C5 input відсутні заSTAT. C5 залишено з оновленим релізним EXE; тимчасову авторизацію <pc-bt-name-2> скасовано, <pc-bt-name> не змінювали.'
  Line ((Evidence 'c5-final2-restoration-verification.json')+'; '+(Evidence 'n95-final2-restoration-verification.json')+'; '+(Evidence 'c5-bt-final-restored.png'))
  Line 'EXE повторно прочитані й мають релізнийSHA-256. N95 залишено з параметрами користувача: m111, CORE04360644, DSP000023C3. Фінальні регістри перевірені після повернення файлів. boot.dat збігається заSHA-256 до й після цієї серії; його виконавець не записував.'
  Line ((Evidence 'N95-useroc-final-engine.log')+'; '+(Evidence 'N95-useroc-final-dsp.log')+'; '+(Evidence 'final-audit-useroc.json'))

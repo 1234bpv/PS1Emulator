@@ -8,7 +8,7 @@
   "client": "D:\\VsCodeProjects\\SymbianProjects\\SymbianDeployDaemon\\tools\\deploy_net.ps1",
   "args": [
     "-Ip",
-    "192.168.3.22",
+    "<n95-ip>",
     "-Do",
     "ENDAPP 0xE0001011; PS ocgui; START E:\\sys\\bin\\ocprobe.exe patcher dsp 1; SLEEP 2000"
   ]

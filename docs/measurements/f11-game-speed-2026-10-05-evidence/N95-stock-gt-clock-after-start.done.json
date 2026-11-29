@@ -7,7 +7,7 @@
   "exitCode": 0,
   "args": [
     "-Ip",
-    "192.168.3.22",
+    "<n95-ip>",
     "-Do",
     "START E:\\sys\\bin\\ocprobe.exe patcher engine; SLEEP 2000"
   ]

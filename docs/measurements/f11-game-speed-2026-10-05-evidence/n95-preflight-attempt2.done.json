@@ -7,7 +7,7 @@
   "exitCode": 1,
   "args": [
     "-Ip",
-    "192.168.3.22",
+    "<n95-ip>",
     "-Do",
     "LS E:\\PS1\\games\\; LS E:\\PS1\\cfg\\; LS E:\\PS1\\saves\\; FG; STAT E:\\PS1\\logs\\ps1_input.rec; STAT E:\\PS1\\logs\\ps1_interp.txt"
   ]

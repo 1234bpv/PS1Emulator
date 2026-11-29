@@ -1,5 +1,5 @@
 {
-  "peer": "KOMPUTER",
+  "peer": "<pc-bt-name-2>",
   "originalAuthorized": false,
   "authorized": false,
   "visuallyVerified": true,
@@ -8,6 +8,6 @@
   "selectedAction": "c5-bt-final-untrust-selected.png",
   "after": "c5-bt-final-restored.png",
   "sameConnectionShotAndGet": true,
-  "otherPeer": "PAVLO unchanged",
+  "otherPeer": "<pc-bt-name> unchanged",
   "lastC5Connection": "c5-bt-final-untrust-and-proof.done.json"
 }

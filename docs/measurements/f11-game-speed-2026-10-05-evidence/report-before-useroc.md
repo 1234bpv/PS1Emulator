@@ -31,7 +31,7 @@ Confirmed registers: [CORE/PLL/MPU](f11-game-speed-2026-10-05-evidence/N95-retry
 After the change the phone lost access already during preparation, without launching the emulator:
 
 1. GET EXE 22:18:58–22:19:43: timeout=true, limit 45 s, only 38608 of 1431280 bytes; the final EXE is not verified, a partial file is not evidence.
-2. GET boot.dat 22:19:43–22:19:45: `daemon not responding at 192.168.3.22`, exitCode1; the final boot.dat was not received.
+2. GET boot.dat 22:19:43–22:19:45: `daemon not responding at <n95-ip>`, exitCode1; the final boot.dat was not received.
 3. Scan 22:20:03–22:20:19: `no daemon found on the LAN - is it running and on WiFi?`, exitCode1.
 
 After three failures the access attempts were stopped. The cause is not established; the failure is now recorded without launching the game, so it cannot be attributed to Castlevania. The current registers after the loss of access are unknown. The data remain 72 stock runs, cpu50=0. The new parameters do not replace the previous configuration in the report. The emulator code was not changed; REBOOT and reduction of L3 were not performed. Further actions require restoring access and a way to check or compensate IVA through the permitted UI.
@@ -49,8 +49,8 @@ The EXEs of both phones were verified with a full GET. On the C5, per the user's
 the old EXE was replaced with the ready release and the matching C:\sys\hash\ps1stage1.exe
 (SHA-1 962048C437A7D6770CE095C695EFC8A0829882C6). The emulator code was not changed or rebuilt.
 
-C5: Bluetooth A8448113EA78, COM12, direct RFCOMM to the SDP service
-PS1 deploy daemon, channel 13. N95: WiFi 192.168.3.22:2323.
+C5: Bluetooth <bt-addr>, COM12, direct RFCOMM to the SDP service
+PS1 deploy daemon, channel 13. N95: WiFi <n95-ip>:2323.
 Both memory cards carry the same twelve disc images; names and sizes are in games.json.
 The C5 is at stock settings. N95-stock: m=86, core 330240 kHz, bus 165120 kHz,
 L3=4, CM_CLKSEL1_CORE=04360644. Full read-only ocprobe journals
@@ -229,14 +229,14 @@ source; VBlank 60 and the FPS of later ports do not replace the native PS1 frequ
 
 ### Repeated restoration and stop, 2026-10-05 21:05
 
-After the user's report that the N95 had been switched on, INFO at 20:53:26 answered at 192.168.3.22: tick1604352, startTick1556547, boot0, IDLE, PS ps1stage1=0. The new uptime confirmed a restart after the previous session. The executor did not perform the restart. [Journal of the interrupted first run obtained](f11-game-speed-2026-10-05-evidence/N95-return-failed-cast.jsonl) ends with loadstate17500 rc0 and clocks start, without shutdown, pass or exit: the run is invalid. The first artifacts with the prefix N95-cpu50-cast are kept in interrupted-cpu50-2026-10-05-2027/. Historical references of the first incident with such names should be read in that subfolder.
+After the user's report that the N95 had been switched on, INFO at 20:53:26 answered at <n95-ip>: tick1604352, startTick1556547, boot0, IDLE, PS ps1stage1=0. The new uptime confirmed a restart after the previous session. The executor did not perform the restart. [Journal of the interrupted first run obtained](f11-game-speed-2026-10-05-evidence/N95-return-failed-cast.jsonl) ends with loadstate17500 rc0 and clocks start, without shutdown, pass or exit: the run is invalid. The first artifacts with the prefix N95-cpu50-cast are kept in interrupted-cpu50-2026-10-05-2027/. Historical references of the first incident with such names should be read in that subfolder.
 
 [Registers after return](f11-game-speed-2026-10-05-evidence/N95-return-clock.log) are stock: m86, PLL00056400, MPU2, CORE04360644, L3=4. RESTORE STOCK is not needed. Via ocgui, m129, MPU/2, L3/6 were prepared again; KEEP ON EXIT = ТАК (YES), APPLY and CONFIRM. After the restart the arrow keys worked in the normal orientation; all unintended movements were kept as snapshots. [Full check after the switch](f11-game-speed-2026-10-05-evidence/N95-return-cpu50-switch-clock.log): m129, PLL00081400, MPU2, CORE04360846, L3=6, core 495360 kHz, bus 165120 kHz. Before the series probe3 confirmed the same registers.
 
 The repeated Castlevania r1, proc4, again lost the connection after WAITFG and the start of SLEEP 86126. Three checks:
 
 1. N95-cpu50-cast-r1-scenario: 21:01:43–21:05:20, seven `link lost while scripting - reconnecting ...`; the GET trace ended with `ObjectDisposedException`, `System.Net.Sockets.NetworkStream`; exitCode1, timeout=false, limit 220 s.
-2. N95-return-connect-check2: 21:05:27–21:05:29, `daemon not responding at 192.168.3.22 (explicit -Ip, not scanning; use -Ip scan to search)`; exitCode1.
+2. N95-return-connect-check2: 21:05:27–21:05:29, `daemon not responding at <n95-ip> (explicit -Ip, not scanning; use -Ip scan to search)`; exitCode1.
 3. N95-return-connect-check3-scan: 21:05:29–21:05:45, `no daemon found on the LAN - is it running and on WiFi?`; exitCode1.
 
 After three checks the access attempts were stopped. The repetition at the same stage is recorded, but the cause is not established: the transport messages themselves do not prove a power or processor failure. Valid runs remain 72, cpu50=0. The post-series registers, the final boot.dat and the return of 18 N95 files are unavailable. The C5 was not touched; its final return is valid. No autonomous REBOOT, L3 reduction or boot.dat write was performed. This section describes the latest state; the history of the first stop is kept below.
@@ -247,8 +247,8 @@ After three checks the access attempts were stopped. The repetition at the same 
 All 12 games were measured on the C5 and N95-stock: 72 valid runs, 24 triples. After the successful switch to cpu50 the first Castlevania scenario lost the WiFi connection. The JSONL, the full trace and the post-series registers were not received; the run is not accepted. Checks:
 
 1. N95-cpu50-cast-r1-scenario, 20:22:48–20:26:23: SCRIPT started; after WAITFG and SLEEP 86126 the client wrote seven times `link lost while scripting - reconnecting ...`; receiving the journal ended with `ObjectDisposedException`, `System.Net.Sockets.NetworkStream`, exitCode=1. The client returned on its own to the limit of 220 s.
-2. INFO for 192.168.3.22, 20:26:53–20:26:55: `daemon not responding at 192.168.3.22 (explicit -Ip, not scanning; use -Ip scan to search)`, exitCode=1.
-3. `-Ip scan -Device n95 -Info`, 20:27:26–20:27:42: a scan of all networks, including 192.168.3.0/24, ended with `no daemon found on the LAN - is it running and on WiFi?`, exitCode=1.
+2. INFO for <n95-ip>, 20:26:53–20:26:55: `daemon not responding at <n95-ip> (explicit -Ip, not scanning; use -Ip scan to search)`, exitCode=1.
+3. `-Ip scan -Device n95 -Info`, 20:27:26–20:27:42: a scan of all networks, including <lan>/24, ended with `no daemon found on the LAN - is it running and on WiFi?`, exitCode=1.
 
 After these three checks the calls to the phone were stopped under the task rule. The cause of the loss of access is not established; a freeze or reboot of the phone is not proven. The exact stdout/stderr and markers carry the prefixes of the three checks above; [machine description of the stop](f11-game-speed-2026-10-05-evidence/stand-stop.json).
 
@@ -261,8 +261,8 @@ The new frame17500 state shows Richter with the HUD on the stairs and is used fo
 Nav4 Cast did not save the required frame; the earlier bench is not accepted as a new state.
 The separate C5 Cast proc38 was excluded because of a BT dialog: covered0/rgn5, the shown FPS is not proven.
 Artifacts: rejected-cast-dsa-overlay/. The accepted repeated triple proc41–43 has covered1.
-During the series the paired KOMPUTER in the C5 BTUI was temporarily authorised; originally it was unauthorised.
-After the final read-back of the files, the KOMPUTER authorisation was returned to its initial state: the lock disappeared; PAVLO was not changed. Evidence: c5-bt-authorization-restored.json and c5-bt-final-restored.png.
+During the series the paired <pc-bt-name-2> in the C5 BTUI was temporarily authorised; originally it was unauthorised.
+After the final read-back of the files, the <pc-bt-name-2> authorisation was returned to its initial state: the lock disappeared; <pc-bt-name> was not changed. Evidence: c5-bt-authorization-restored.json and c5-bt-final-restored.png.
 
 Earlier large GETs of the C5 through the virtual COM lost blocks of 1008 bytes
 and waited for the announced size until the timeout. This did not mean that the phone had disconnected:
@@ -280,7 +280,7 @@ The navigation limit is 10 attempts per game; bench failures — at most three c
 
 ## File restoration and artifacts
 
-**C5: finally restored and verified 14/14 original files and profiles, SHA-256 identical.** input, input_prev and interp are absent per STAT. The release EXE was re-read: 1431280 bytes, SHA-256 4CE2F972…99EE4. C:/sys/hash/ps1stage1.exe contains the required 20 bytes of SHA-1 962048C4…9882C6. The temporary KOMPUTER authorisation was revoked in the last BT session; SHOT and GET were performed in the same connection. PAVLO remained authorised.
+**C5: finally restored and verified 14/14 original files and profiles, SHA-256 identical.** input, input_prev and interp are absent per STAT. The release EXE was re-read: 1431280 bytes, SHA-256 4CE2F972…99EE4. C:/sys/hash/ps1stage1.exe contains the required 20 bytes of SHA-1 962048C4…9882C6. The temporary <pc-bt-name-2> authorisation was revoked in the last BT session; SHOT and GET were performed in the same connection. <pc-bt-name> remained authorised.
 
 [C5, 14 checks](f11-game-speed-2026-10-05-evidence/c5-final2-restoration-verification.json), [BT after return](f11-game-speed-2026-10-05-evidence/c5-bt-final-restored.png).
 
